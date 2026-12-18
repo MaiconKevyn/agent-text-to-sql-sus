@@ -11,7 +11,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from src import api
-from src.chats import ChatInexistente, Conversas, Rodada
+from src.chats import ChatInexistente, Conversas, Rodada, routes as chat_routes
 from src.paineis import Filtro, Paineis, Widget
 from src.themes import Armazem, Bloco
 
@@ -72,7 +72,7 @@ class PersistenciaTest(TestCase):
             assumptions=["UF de residência"],
         )
         url = f"/api/chats/{chat.id}"
-        with patch.object(api, "conversas", self.chats), TestClient(api.app) as client:
+        with patch.object(chat_routes, "conversas", self.chats), TestClient(api.app) as client:
             for _ in range(2):
                 resposta = client.post(url + "/turns", json=rodada)
                 self.assertEqual(resposta.status_code, 201)
@@ -85,6 +85,19 @@ class PersistenciaTest(TestCase):
         self.assertEqual(velha["text"], "10")
         self.assertTrue(pendente["clarifyGeography"])
         self.assertEqual({k: nova[k] for k in rodada}, rodada)
+
+    def test_ciclo_da_conversa_via_http(self):
+        with patch.object(chat_routes, "conversas", self.chats), TestClient(api.app) as client:
+            nova = client.post("/api/chats")
+            self.assertEqual(nova.status_code, 201)
+            chave = nova.json()["id"]
+            url = f"/api/chats/{chave}"
+            self.assertEqual([c["id"] for c in client.get("/api/chats").json()], [chave])
+            self.assertEqual(client.get(url).json()["turns"], [])
+            client.delete(url).raise_for_status()
+            self.assertEqual(client.get("/api/chats").json(), [])
+            self.assertEqual(client.get(url).status_code, 404)
+            self.assertEqual(client.post(url + "/turns", json={"question": "Total?"}).status_code, 404)
 
     def test_falha_e_exclusao(self):
         chat = self.chats.criar()

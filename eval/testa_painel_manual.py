@@ -3,8 +3,7 @@
 O menu manual não tem modelo no caminho, então não há nenhuma etapa em que
 alguém leia o SQL antes de ele rodar. A prova de que ele está certo tem de vir
 daqui: TODO campo, com TODO tipo de controle que ele oferece, e uma amostra
-larga de gráficos — cada um montado, validado e executado sobre as 144 milhões
-de linhas.
+larga de gráficos — cada um montado, validado e executado no SIHRD9.
 
     python eval/testa_painel_manual.py           # rápido: filtros + amostra
     python eval/testa_painel_manual.py --tudo    # todo campo × toda medida

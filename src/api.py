@@ -10,9 +10,8 @@ Rotas:
     GET  /api/ask?q=…         eventos do agente via SSE
     GET  /api/investigate?q=… investigação com várias consultas, via SSE
 
-O SSE usa GET porque `EventSource` no navegador só faz GET. Cada evento é uma
-linha `data: {...}` com o mesmo formato que o frontend já consome — o contrato
-está em `frontend/src/lib/types.ts` (`StreamEvent`).
+Conversas, temas e painéis registram rotas em cada pacote. O cliente lê os
+eventos SSE com fetch. O contrato StreamEvent fica em frontend/src/lib/types.ts.
 """
 from __future__ import annotations
 
@@ -20,17 +19,17 @@ import functools
 import logging
 from collections.abc import Iterator
 
-import yaml
 from fastapi import Body, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from . import concepts, websearch
-from .chats import ChatInexistente, Conversas, Rodada as RodadaChat
+from .chats.routes import router as chats
 from .config import settings
 from .http_shared import agente, historico, sse
 from .investigation import Investigador
 from .paineis.routes import router as dashboards
+from .schema_context import load_schema
 from .storage import DocumentoInexistente
 from .themes.routes import router as themes
 
@@ -82,9 +81,6 @@ async def documento_removido(request: Request, exc: DocumentoInexistente):
     return JSONResponse({"error": "O item não existe mais."}, status_code=404)
 
 
-conversas = Conversas()
-
-
 @functools.cache
 def investigador() -> Investigador:
     return Investigador(agente())
@@ -114,7 +110,7 @@ def _schema_payload() -> dict:
     estáticos durante a execução do servidor.
     """
     db = agente().db
-    doc = yaml.safe_load(open(settings.schema_file, encoding="utf-8"))
+    doc = load_schema()
     proibidas = set(doc["forbidden_tables"])
 
     def colunas_do_banco(nome: str) -> list[dict]:
@@ -249,51 +245,7 @@ def status_busca() -> JSONResponse:
     )
 
 
-# ---- conversas salvas -----------------------------------------------------
-#
-# O chat é RASCUNHO: salvo para você poder voltar, não para acumular. Quem fecha
-# a aba sem querer deixou de perder a conversa — só isso. A conversa salva NÃO
-# vira contexto de outra conversa; essa propriedade é do tema.
-
-
-@app.get("/api/chats")
-def listar_chats() -> JSONResponse:
-    return JSONResponse([c.para_json(com_rodadas=False) for c in conversas.listar()])
-
-
-@app.post("/api/chats")
-def criar_chat() -> JSONResponse:
-    return JSONResponse(conversas.criar().para_json(), status_code=201)
-
-
-@app.get("/api/chats/{chat_id}")
-def ler_chat(chat_id: str) -> JSONResponse:
-    try:
-        return JSONResponse(conversas.ler(chat_id).para_json())
-    except ChatInexistente:
-        return JSONResponse({"error": "Conversa não encontrada."}, status_code=404)
-
-
-@app.post("/api/chats/{chat_id}/turns")
-def acrescentar_rodada(chat_id: str, corpo: dict = Body(...)) -> JSONResponse:
-    """Salva uma rodada assim que ela termina.
-
-    Incremental e não ao fechar a aba: quem fecha não avisa antes, e é
-    justamente aí que a conversa se perderia.
-    """
-    try:
-        chat = conversas.acrescentar(chat_id, RodadaChat.de_json(corpo))
-        return JSONResponse(chat.para_json(com_rodadas=False), status_code=201)
-    except ChatInexistente:
-        return JSONResponse({"error": "Conversa não encontrada."}, status_code=404)
-
-
-@app.delete("/api/chats/{chat_id}")
-def apagar_chat(chat_id: str) -> JSONResponse:
-    conversas.apagar(chat_id)
-    return JSONResponse({"ok": True})
-
-
+app.include_router(chats)
 app.include_router(themes)
 app.include_router(dashboards)
 

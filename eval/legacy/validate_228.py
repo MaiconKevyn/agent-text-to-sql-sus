@@ -9,7 +9,7 @@ correto. Cada caso passa por quatro checagens:
   4. ARMADILHAS?   não cai nas armadilhas conhecidas do SIH-RD
                    (SEXO=2, CID com ponto, INNER JOIN tempo, ...)
 
-Saída: eval/validation_228.json com o veredito de cada caso.
+Saída: eval/legacy/validation_228.json com o veredito de cada caso.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.db import Database  # noqa: E402
 

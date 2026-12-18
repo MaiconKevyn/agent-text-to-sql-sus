@@ -13,9 +13,9 @@ construíveis em linguagem natural.
 ![DuckDB](https://img.shields.io/badge/DuckDB-30,8_GB-FFF000?logo=duckdb&logoColor=black)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![FastAPI](https://img.shields.io/badge/FastAPI-SSE-009688?logo=fastapi&logoColor=white)
-![ECharts](https://img.shields.io/badge/Apache_ECharts-5-AA344D)
+![ECharts](https://img.shields.io/badge/Apache_ECharts-6-AA344D)
 
-[Começar em 5 minutos](#começar-em-5-minutos) · [As três ferramentas](#as-três-ferramentas) · [Como funciona](#como-funciona) · [Avaliação](#avaliação) · [Limitações](#limitações-conhecidas)
+[Começar em 5 minutos](#começar-em-5-minutos) · [As três ferramentas](#as-três-ferramentas) · [Como funciona](#como-funciona) · [Mapa do código](#estrutura-de-arquivos) · [Avaliação](#avaliação) · [Limitações](#limitações-conhecidas)
 
 <img src="docs/img/02-resposta-com-grafico.png" alt="Resposta do agente com gráfico, SQL e tabela" width="880">
 
@@ -41,7 +41,9 @@ flowchart LR
         direction TB
         VL["<b>1 · Value linking</b><br/>procura códigos reais<br/>nas dimensões"]
         VL --> GEN["<b>2 · Geração de SQL</b><br/>saída estruturada:<br/>SQL, suposições, gráfico"]
-        GEN --> VAL["<b>3 · Validação estática</b><br/>só SELECT, um statement,<br/>LIMIT de segurança"]
+        GEN --> PLAN{"Ação do plano"}
+        PLAN -->|esclarecer ou recusar| MSG["Mensagem ao usuário"]
+        PLAN -->|consultar| VAL["<b>3 · Validação</b><br/>SELECT, indicadores e EXPLAIN"]
         VAL --> EXE["<b>4 · Execução</b><br/>DuckDB read-only<br/>com timeout"]
         EXE --> DIR{"Medida direta<br/>e resultado completo?"}
         DIR -->|sim| FMT["Formatação local"]
@@ -49,9 +51,10 @@ flowchart LR
     end
 
     DIC[("<b>Dicionário curado</b><br/>28 regras · 11 críticas")] -.->|entra no prompt| GEN
+    VAL -.->|falha| REP
     EXE -.->|erro do DuckDB| REP["Auto-reparo<br/>até 2 tentativas"]
-    REP -.-> VAL
-    SIN --> R["Resposta + gráfico<br/>+ SQL + tabela"]
+    REP -.-> PLAN
+    SIN --> R["Resposta, SQL, tabela<br/>e gráfico quando aplicável"]
     FMT --> R
 
     style DIC fill:#0f8ba3,stroke:#0c6a7d,color:#fff
@@ -59,9 +62,21 @@ flowchart LR
     style R fill:#1baf7a,stroke:#199e70,color:#fff
 ```
 
-O laço de auto-reparo é **sintático**: dispara quando o SQL levanta exceção.
-Para perguntas que exigem mais de uma hipótese analítica existe o
-[modo investigação](#modo-investigação).
+O [chat web](frontend/src/hooks/useChat.ts) envia a pergunta e o histórico a
+[`/api/ask`](src/api.py). O [agente](src/agent.py) usa até três turnos anteriores.
+Se a pergunta deixar o recorte geográfico em aberto, pode pedir que o usuário
+escolha entre residência e atendimento antes de consultar o banco.
+
+`execute_plan` reúne validação, execução e reparo. Para certos pedidos de óbitos
+ou uso de UTI, o [validador](src/db.py) procura a coluna correspondente na árvore
+SQL. Essa checagem detecta omissões, mas a presença da coluna não comprova que
+o cálculo está correto. Se a validação ou a execução falhar, `repair_sql`
+recebe o erro e tenta corrigir o plano até o limite configurado.
+
+O agente formata localmente medidas simples e listas curtas elegíveis.
+Nos demais casos, o modelo redige a resposta com base na consulta e nas linhas
+retornadas. A interface recebe os eventos por SSE e salva a rodada concluída em
+[`/api/chats/{chat_id}/turns`](src/chats/routes.py).
 
 ### As duas decisões que sustentam o resto
 
@@ -94,7 +109,7 @@ não escreve pontos — só declara a forma.
 | **Python 3.11+** | `python3 --version` |
 | **Node 18+** | `node --version` |
 | **`sihrd9.duckdb`** | o banco, 30,8 GB — não vai no repositório |
-| **Chave da OpenAI** | qualquer conta com crédito |
+| **Chave da OpenAI** | acesso aos modelos configurados |
 
 ### 2. Clonar e instalar
 
@@ -105,12 +120,12 @@ cd agent-text-to-sql-sus
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-cd frontend && npm install && cd ..
+(cd frontend && npm ci)
 ```
 
 ### 3. Configurar
 
-Crie um arquivo `.env` **na raiz do projeto**:
+Copie [`.env.example`](.env.example) para `.env` na raiz e ajuste a chave e o caminho do banco.
 
 ```env
 # obrigatórios
@@ -127,13 +142,10 @@ MAX_REPAIR_ATTEMPTS=2
 TAVILY_API_KEY=tvly-...
 ```
 
-> **As quatro barras não são erro de digitação.** `duckdb:////caminho` — o
-> esquema pede duas, e o caminho absoluto começa com a sua própria barra. Com
-> três, o DuckDB procura um caminho relativo e falha dizendo que o arquivo não
-> existe.
-
-> **`access_mode=read_only` é o que garante que nada será escrito.** Sem ele, o
-> DuckDB abre para escrita e cria um arquivo `.wal` ao lado do banco.
+`DATABASE_PATH` aceita um caminho absoluto ou uma URL DuckDB, como no exemplo.
+[`Database`](src/db.py) abre o arquivo com `read_only=True`. Conversas, temas e
+painéis são gravados à parte, por padrão em `data/chats`, `data/temas` e
+`data/paineis`. Esses diretórios ficam fora do Git.
 
 ### 4. Subir os dois processos
 
@@ -168,7 +180,7 @@ curl http://localhost:8000/api/health
 
 | Sintoma | Causa | Conserto |
 |---|---|---|
-| `/api/health` devolve `"ok": false` com erro de arquivo | caminho do banco errado | confira as **quatro barras** e use caminho absoluto |
+| `/api/health` devolve `"ok": false` com erro de arquivo | caminho do banco errado | confira se o arquivo existe e use o caminho absoluto |
 | A interface abre mas diz "o backend não respondeu" | a API não está de pé, ou está em outra porta | suba o terminal 1; se mudou a porta, ajuste `VITE_API_URL` |
 | `OPENAI_API_KEY não configurada` | o `.env` está na pasta errada | tem de estar na **raiz**, não em `frontend/` |
 | A busca web recusa com 503 | falta `TAVILY_API_KEY` | é opcional — sem ela, todo o resto funciona |
@@ -641,19 +653,10 @@ você › Agora quebre por UF.                                → 27 linhas, MG 
 
 </div>
 
-Três camadas, dois modos e três fundações compartilhadas.
-
-**A interface nunca fala com o banco.** Todo o caminho passa pela API, que
-transmite por Server-Sent Events — uma pergunta leva ~40 s e uma investigação
-passa de dois minutos; sem eventos de progresso a tela ficaria muda.
-
-**Os dois modos compartilham o pipeline.** A fase `Executar` da investigação não
-reimplementa nada: ela chama o mesmo `TextToSQLAgent`, então dicionário, value
-linking e auto-reparo valem igual nas duas entradas.
-
-**As três fundações servem aos dois.** O dicionário entra no prompt de toda
-geração de SQL; o modelo é chamado com saída estruturada em JSON Schema; o
-DuckDB é a mesma conexão read-only, aberta uma vez.
+A API atende o chat e a investigação usando o mesmo agente e a mesma conexão
+DuckDB. Os roteadores de conversas, temas e painéis ficam nos respectivos
+pacotes. Cada um mantém o próprio modelo de dados e usa a gravação atômica de
+[`storage.py`](src/storage.py).
 
 ### Estrutura de arquivos
 
@@ -670,7 +673,13 @@ src/
   cli.py               interface de linha de comando
   api.py               aplicação FastAPI, chat, investigação e consultas gerais
   http_shared.py       agente compartilhado, histórico e eventos SSE
-  chats/               conversas salvas e identificação das rodadas
+  telemetry.py         latência, tokens e custo por etapa
+  config.py            modelos, caminhos e limites de execução
+
+  chats/               conversas salvas
+    models.py          Chat e Rodada
+    store.py           inclusão de rodadas e proteção contra duplicação
+    routes.py          rotas HTTP de conversas
 
   investigation/       o modo de várias consultas
     models.py          Etapa, Achado, Relatorio, Reflexao
@@ -705,6 +714,10 @@ knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 eval/
   ground_truth.yaml    272 casos de desenvolvimento
   run_eval.py          avaliação sobre a base SIHRD9
+  scoring.py           critérios de acerto e comparação das linhas
+  paired.py            rodadas pareadas entre duas versões
+  results/             relatórios e métricas
+  legacy/              importação histórica dos 228 casos
   testa_graficos.py    escolha da forma do gráfico, ponta a ponta
   testa_reflexao.py    reflexão isolada, com evidências sintéticas
 
@@ -714,7 +727,7 @@ frontend/src/
   dashboard/           a tela de painéis: filtros, widgets, lupa
   hooks/               useChat, useInvestigation, useTheme, usePaleta
   lib/                 cliente SSE, tipos, paletas, tema dos gráficos
-  scripts/             testes sem navegador e captura dos screenshots
+frontend/scripts/      testes da grade, das paletas e do chat, e capturas de tela
 ```
 
 ### Value linking: por que existe, e como quase estragou tudo
@@ -737,25 +750,25 @@ descartáveis.
 
 ## Avaliação
 
-O conjunto [SIHRD9 v2.2](eval/ground_truth.yaml) preserva 272 IDs de desenvolvimento. Há 266 consultas e seis recusas. O [controle](eval/controle.yaml) tem 12 perguntas independentes da pontuação principal, incluindo dois esclarecimentos de geografia. O [controle da etapa 2.4](eval/controle_24.yaml) reúne outras 24 perguntas para comparar versões em três rodadas pareadas. Os resultados dos controles ficam separados da nota principal.
+O [benchmark SIHRD9 v2.2](eval/ground_truth.yaml) contém 266 consultas e seis
+recusas. Há dois controles separados, com 12 e 24 perguntas. O [guia de
+avaliação](eval/README.md) reúne comandos, gabaritos, resultados e as limitações
+para reproduzir as comparações históricas.
+
+A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
+e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.
+Na comparação principal, a mediana subiu de 6,88 para 8,40 s e o custo estimado
+aumentou 5,67% nos 814 pares com consumo completo. A consolidação manteve o
+agente avaliado na 2.4, sem integrar decision models.
 
 ```bash
-# Sem chamadas ao modelo
-.venv/bin/python -m unittest discover -s eval -p 'testa_*.py' -v
+# Testes locais sem chamadas pagas
+.venv/bin/python -m unittest discover -s eval -p 'testa_*.py'
+
+# Validação dos gabaritos com o banco local
 .venv/bin/python -m eval.run_eval --validar
 .venv/bin/python -m eval.run_eval --controle --validar
-
-# Com chamadas ao modelo
-.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v2.2"
-.venv/bin/python -m eval.run_eval --controle --workers 4
-
-# Recalcula o último relatório local com as linhas salvas, sem novas chamadas
-.venv/bin/python -m eval.rescore
 ```
-
-O avaliador executa os gabaritos antes de chamar o agente. O modelo recebe somente a pergunta, sem histórico. Cada execução salva versões, hashes, tempos e resultados em uma pasta numerada. O [índice](eval/results/indice.md) diferencia as versões e marca recortes parciais. O relatório detalhado fica local em `relatorio.json`.
-
-[Metodologia e linha de base](eval/BASELINE_SIHRD9.md) · [Etapa 2, arquitetura e comparação por pergunta](eval/ETAPA_2.md) · [Etapa 2.1, rodadas pareadas, tokens e custo por etapa](eval/ETAPA_2_1.md) · [Etapa 2.2, otimizações e comparação pareada](eval/ETAPA_2_2.md) · [Etapa 2.3, testes isolados e consolidação](eval/ETAPA_2_3.md) · [Etapa 2.4, filtros e novo controle](eval/ETAPA_2_4.md)
 
 O avaliador salva em `stages` os tempos de vínculo, geração, validação, execução, reparo e síntese, conforme as etapas usadas. As chamadas ao modelo incluem tokens e estimativa em USD. Um custo ausente indica medição incompleta ou tarifa desconhecida. Para inspecionar uma pergunta localmente, abra o escopo no mesmo worker que chama o agente.
 
@@ -769,109 +782,40 @@ print(etapas)
 
 Com `ask_stream`, consuma o iterador dentro do mesmo escopo. A telemetria não salva perguntas, respostas nem SQL. Os relatórios de avaliação armazenam esses campos separadamente para permitir auditoria das perguntas de teste.
 
-### Outros testes
+### Testes da interface
 
-```bash
-# agente
-.venv/bin/python eval/testa_graficos.py         # 7/7 — forma do gráfico, ponta a ponta
-.venv/bin/python eval/testa_reflexao.py         # 3/3 — reflexão, sem tocar o banco
-.venv/bin/python eval/testa_continuidade.py --completo
-.venv/bin/python eval/testa_investigacao.py
-.venv/bin/python eval/testa_painel_manual.py    # o catálogo do menu contra o banco real
-.venv/bin/python eval/testa_painel_manual.py --tudo  # combinações de campos e medidas
-
-# interface — rodam em segundos, sem navegador e sem banco
-node --experimental-strip-types frontend/scripts/testa_grade.mjs
-node --experimental-strip-types frontend/scripts/testa_paletas.mjs
-
-# Chromium via Playwright, com as chamadas HTTP simuladas
-(cd frontend && node scripts/testa_chat.mjs)
-```
-
-`testa_painel_manual.py` é o que sustenta o menu manual. Como lá não há modelo
-no caminho, também não há nenhuma etapa em que alguém leia o SQL antes de ele
-rodar — a prova tem de vir de execução. Ele monta **todo campo com todo controle
-que ele oferece**, confere que cada filtro de fato muda a contagem, e executa uma
-amostra larga de gráficos; com `--tudo`, o produto cartesiano inteiro:
-
-```
-tudo passou · 210s     # 21 campos × 10 medidas, mais todo filtro e todo recorte
-```
-
-`testa_grade.mjs` cobre a geometria do painel: 800 arranjos aleatórios provando
-que **nenhum vizinho se move** e que o alvo vai exatamente para onde foi pedido.
-`testa_paletas.mjs` mede o contraste de texto das nove combinações paleta×modo —
-ele foi quem descobriu que o tema **padrão** já reprovava, com `--ink-subtle` a
-3,9:1 onde o comentário no CSS prometia 4,7:1.
+Na pasta `frontend/`, rode `npm run build` e `npm test`. O teste do chat usa
+Chromium com respostas HTTP simuladas. Consulte os [pré-requisitos do
+frontend](frontend/README.md).
 
 ---
 
 ## Segurança
 
-- Conexão DuckDB em **read-only**; nenhuma escrita é possível.
-- Validação estática antes de executar: só `SELECT`/`WITH`, um único statement,
-  tabelas de staging bloqueadas.
-- `EXPLAIN` como ensaio, para pegar erro de sintaxe ou coluna inexistente sem
-  varrer 144 milhões de linhas.
-- `LIMIT` injetado quando ausente; timeout que interrompe o cursor.
-- A interface trabalha **só com agregados** — nenhuma informação individual de
-  paciente é exibida.
-- **Valor de filtro vai vinculado, nunca concatenado.** O painel usa parâmetros
-  do DuckDB, então um valor vindo da tela não pode virar sintaxe. Conferido com
-  `B342' OR '1'='1` e `x'; DROP TABLE internacoes; --` — os dois viraram texto e
-  devolveram zero, com a tabela intacta.
-- **Conteúdo da web nunca alcança a geração de SQL.** Ele chega ao redator da
-  resposta cercado e rotulado como conteúdo de terceiro, com instrução de ignorar
-  comandos que apareçam dentro. A lista branca de domínios reduz a superfície; a
-  barreira a fecha.
+- O banco é aberto para leitura. O agente valida uma instrução `SELECT` ou `WITH`, bloqueia tabelas de staging e usa `EXPLAIN` antes da execução.
+- O banco aplica limites de linhas e tempo. Os valores selecionados nos filtros de painel são enviados como parâmetros.
+- A busca web dos temas usa uma lista de domínios. A redação recebe o material externo separado das instruções de geração do SQL.
+- Use a aplicação em ambiente autorizado. SQL, linhas, texto e histórico podem aparecer na interface e em arquivos locais. Revise o conteúdo antes de compartilhar.
 
 ---
 
 ## Limitações conhecidas
 
-**Da base usada nas avaliações históricas (SIHRD5):**
-
-- A unidade é a **internação**, não a pessoa. Reinternações contam várias vezes,
-  e não existe identificador de paciente.
-- **Não há denominador populacional.** Nada de incidência, prevalência ou risco
-  por 100 mil habitantes — só participação nas internações.
-- Não há como estabelecer **causa**, apenas associação entre colunas.
-- SP e TO estão gravemente sub-representados por falha de extração.
-- `CID_MORTE` e `DIAG_SECUN` deixam de ser preenchidas a partir de 2015.
-
-**Do sistema**, e são trabalho pendente:
-
-- A reflexão da investigação está provada em teste isolado (3/3 com evidências
-  sintéticas), mas **ainda não disparou numa investigação real**: nos casos
-  testados o plano inicial já vinha completo.
-- A avaliação automática compara as linhas exigidas e ressalvas específicas.
-  Ainda falta revisar a redação em escala e medir a variabilidade entre execuções independentes.
-- O painel **reexecuta todos os widgets** a cada mudança de filtro. O endpoint já
-  aceita `?only=` para limitar aos visíveis, e a tela ainda não usa: com poucos
-  widgets não incomoda, com vinte vai.
-- O menu manual cobre **23 campos e 10 medidas** — os que o dicionário do banco
-  documenta bem. Colunas fora dele (`INSTRU`, `VINCPREV`, `CBOR`, `ETNIA`) ficam
-  só na linguagem natural: são quase vazias, e oferecê-las num menu convidaria a
-  montar gráficos de "não informado".
-- O planejador da análise leva **de um a dois minutos** antes de a fila começar:
-  é uma chamada em esforço alto sobre o dicionário inteiro. A tela relata as
-  etapas e mostra os itens do plano conforme são escritos, mas o tempo é esse.
-- A grade é sempre de 12 colunas, sem quebra para tela estreita. Em desktop está
-  certo; num celular fica apertado.
+- Cada registro representa uma internação. Uma pessoa pode aparecer mais de uma vez. O sistema não identifica pacientes únicos nem permite concluir causalidade.
+- A cobertura de 2025 é parcial. `CID_MORTE` e `DIAG_SECUN` deixam de ter códigos reais a partir de 2015. Consulte as regras do [dicionário](knowledge/sihrd9.yaml) antes de comparar períodos.
+- O benchmark verifica ação, resultado e ressalvas específicas. Ele não avalia toda a redação.
+- Os painéis recalculam as consultas quando os filtros mudam. O tempo varia conforme a quantidade de widgets e o volume de dados. A grade de 12 colunas é voltada para desktop.
 
 ---
 
 ## Documentos
 
-- [`docs/FLUXO_DO_CHAT.md`](docs/FLUXO_DO_CHAT.md) — o caminho de uma pergunta do
-  chat, função por função: cada arquivo, cada linha, os dois momentos em que o
-  banco é tocado e as duas chamadas ao modelo.
-
-| | |
+| Documento | Conteúdo |
 |---|---|
-| [`docs/PROFILING.md`](docs/PROFILING.md) | o levantamento do banco que originou o dicionário |
-| [`knowledge/schema.yaml`](knowledge/schema.yaml) | as 20 regras, cada uma com a evidência que a motivou |
-| [`eval/ground_truth.yaml`](eval/ground_truth.yaml) | os 272 casos de desenvolvimento |
+| [Dicionário SIHRD9](knowledge/sihrd9.yaml) | tabelas, junções, regras e exemplos em uso |
+| [Avaliação](eval/README.md) | testes, medições e resultados por versão |
+| [Auditoria de arquitetura](docs/AUDITORIA_ARQUITETURA.md) | diagnóstico anterior às mudanças |
+| [Fluxo do chat](docs/FLUXO_DO_CHAT.md) e [perfil SIHRD5](docs/PROFILING.md) | documentação histórica |
 | [`docs/gera_arquitetura.py`](docs/gera_arquitetura.py) | gera o diagrama acima, nas versões clara e escura |
 | [`src/paineis/filtros.py`](src/paineis/filtros.py) | por que um filtro inativo não entra na consulta |
 | [`src/themes/resposta.py`](src/themes/resposta.py) | as três guardas de responder a partir de um bloco |

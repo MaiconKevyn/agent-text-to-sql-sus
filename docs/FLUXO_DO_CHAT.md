@@ -1,5 +1,7 @@
 # O caminho de uma pergunta, função por função
 
+> Registro histórico da versão anterior à separação das rotas. O [fluxo atual](../README.md#como-funciona) e o [mapa de arquivos](../README.md#estrutura-de-arquivos) descrevem o SIHRD9.
+
 Este documento acompanha **uma pergunta do chat**, do momento em que alguém
 aperta Enter até a última letra da resposta aparecer na tela — nomeando cada
 função, o arquivo e a linha em que ela vive, o que recebe, o que devolve e por

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import api
 from src.agent import ChatSession, GEOGRAPHY_QUESTION, TextToSQLAgent, Turn
-from src.chats.store import Conversas
+from src.chats import Conversas, routes as chat_routes
 
 
 class GeographyTest(TestCase):
@@ -33,7 +33,7 @@ class GeographyTest(TestCase):
             self.assertEqual(session.history, [])
 
     def test_http_history_after_reopening_chat(self):
-        with TemporaryDirectory() as temp, patch.object(api, "conversas", Conversas(temp)), patch.object(
+        with TemporaryDirectory() as temp, patch.object(chat_routes, "conversas", Conversas(temp)), patch.object(
             api, "agente", return_value=self.agent
         ), patch.object(self.agent, "generate_sql", return_value=self.plan) as planner, TestClient(api.app) as client:
             response = client.get("/api/ask", params={"q": self.question})

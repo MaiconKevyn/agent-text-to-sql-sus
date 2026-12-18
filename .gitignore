@@ -26,7 +26,7 @@ __pycache__/
 .DS_Store
 
 # ---------------------------------------------------------------------------
-# Banco de dados — o arquivo DuckDB tem 15 GB e mora fora do projeto
+# Banco de dados — o arquivo DuckDB fica fora do projeto
 # ---------------------------------------------------------------------------
 *.duckdb
 *.duckdb.wal
@@ -34,7 +34,7 @@ __pycache__/
 
 # ---------------------------------------------------------------------------
 # Artefatos de avaliação regeráveis.
-# `gold_snapshot.json` e `validation_228.json` FICAM versionados: são o
+# `gold_snapshot.json` e `legacy/validation_228.json` FICAM versionados: são o
 # resultado conferido de cada gold e a auditoria da importação.
 # ---------------------------------------------------------------------------
 # O detalhe caso a caso de cada execução: 400 KB por rodada, e regerável a
@@ -67,10 +67,5 @@ data/paineis/
 
 # Respostas e SQL locais das rodadas pareadas
 eval/results/*/rodada_*/
-eval/results/etapa_21/snapshot_009/
-
-# Snapshot local da etapa 2.1 (somente fontes e dicionário)
-eval/results/etapa_22/snapshot_21/
-eval/results/etapa_23/snapshot_22/
+eval/results/*/snapshot_*/
 eval/results/etapa_23/isolados/
-eval/results/etapa_24/snapshot_23/

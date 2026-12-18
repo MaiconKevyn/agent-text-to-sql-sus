@@ -13,8 +13,8 @@ alterado só porque o modelo discordou; isso seria ajustar a régua ao resultado
   4. INNER JOIN     dimensões com códigos órfãos (cid, instrucao) perdem linhas
                     em silêncio. O dicionário manda LEFT JOIN nesses casos.
 
-    python -m eval.fix_golds          # mostra o que mudaria
-    python -m eval.fix_golds --apply
+    python -m eval.legacy.fix_golds          # mostra o que mudaria
+    python -m eval.legacy.fix_golds --apply
 """
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.db import Database  # noqa: E402
 
-GT = Path(__file__).resolve().parent / "ground_truth.yaml"
+GT = Path(__file__).resolve().parents[1] / "ground_truth.yaml"
 
 # O LIMIT do gold é mantido quando a pergunta pede um top-N explícito
 # ("os 10 maiores") OU um superlativo singular ("qual o município com maior…",

@@ -67,7 +67,7 @@ Usei `gpt-6-luna` para SQL e resposta, DuckDB 1.5.5 e a mesma conexão de leitur
 
 A nota combina ação, resultado exigido, presença de resposta e ressalvas previstas. O tempo de `ask` inclui fila, banco, reparos e redação. As [tarifas fixas](../src/telemetry.py) permitem comparar consumo reportado, sem estimar uso ausente, máquina local ou fatura. Os intervalos usam 2.000 reamostragens por pergunta, mantendo cada par e suas repetições juntos. Não capturam toda a variação entre sessões. A [2.3 histórica](ETAPA_2_3.md) teve 798/816 e mediana de 7,24 s. O comparativo deste relatório usa a reexecução contemporânea.
 
-Os CSVs permitem consultar as medições. Para recalculá-las, use as respostas brutas e a cópia da 2.3 preservadas localmente. O executor retoma checkpoints. Uma pasta nova gera chamadas pagas.
+O código medido foi salvo no commit `453ac65`. A separação posterior das rotas HTTP mudou os hashes dos arquivos. Use esse commit para reprocessar a medição histórica com os arquivos locais. Os CSVs permitem consultar as medições. Para recalculá-las, use as respostas brutas e a cópia da 2.3 preservadas localmente. O executor retoma checkpoints. Uma pasta nova gera chamadas pagas.
 
 ```bash
 .venv/bin/python -m unittest discover -s eval -p 'testa_*.py'

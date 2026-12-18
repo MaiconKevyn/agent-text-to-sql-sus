@@ -1,6 +1,6 @@
 # Onde a Decisions API ajuda o chatbot do SIH-RD
 
-**Decisão recomendada.** Testar primeiro a classificação de pedidos de painel. No chat, medir geografia em paralelo ao gerador e manter a decisão atual até validar os casos difíceis. Preservar o contexto completo como padrão. Os experimentos estão isolados em [eval/piloto_decisions.py](../eval/piloto_decisions.py).
+Este [piloto exploratório](../eval/piloto_decisions.py) usa perguntas sintéticas e roda separadamente. O chat, os temas e os painéis publicados continuam sem decision models. Consulte o [fluxo em uso](../README.md#como-funciona).
 
 ## O que medimos
 

@@ -1,0 +1,58 @@
+# Avaliação do SIHRD9
+
+Execute os comandos na raiz do repositório, após [configurar o projeto](../README.md#começar-em-5-minutos). O caminho mais curto para verificar uma alteração é rodar os testes locais e validar os gabaritos no banco. A validação não chama o modelo.
+
+| Conjunto | Consultas | Recusas | Esclarecimentos | Finalidade |
+|---|---:|---:|---:|---|
+| [Desenvolvimento](ground_truth.yaml) | 266 | 6 | 0 | Comparação principal, com um exemplo literal do prompt |
+| [Controle inicial](controle.yaml) | 6 | 4 | 2 | Regressões conhecidas |
+| [Controle da 2.4](controle_24.yaml) | 18 | 4 | 2 | Combinações inéditas na 2.4, agora já observadas |
+
+## O que rodar
+
+```bash
+# Testes com dados temporários e respostas simuladas
+.venv/bin/python -m unittest discover -s eval -p 'testa_*.py'
+
+# DuckDB local, sem chave da API
+.venv/bin/python -m eval.run_eval --validar
+.venv/bin/python -m eval.run_eval --controle --validar
+.venv/bin/python eval/testa_painel_manual.py
+.venv/bin/python eval/testa_painel_manual.py --tudo
+```
+
+`--tudo` cobre o produto dos campos e medidas do painel e pode levar vários minutos. Para a interface, consulte os [testes do frontend](../frontend/README.md).
+
+Os próximos comandos fazem **chamadas pagas**. Escolha o teste da área modificada.
+
+```bash
+.venv/bin/python -m eval.run_eval --controle --workers 4
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v2.2"
+.venv/bin/python eval/testa_reflexao.py
+.venv/bin/python eval/testa_continuidade.py --completo
+.venv/bin/python eval/testa_investigacao.py
+
+# Requer a API local na porta 8000, configurável por EVAL_ASK_URL
+.venv/bin/python eval/testa_graficos.py
+```
+
+## Como ler uma execução
+
+[run_eval.py](run_eval.py) valida os casos e executa os gabaritos antes da inferência. O modelo recebe somente a pergunta. [scoring.py](scoring.py) verifica a ação, as colunas exigidas, a associação entre valores, a multiplicidade das linhas e as ressalvas especificadas. A nota automática não substitui a revisão do texto.
+
+O [índice](results/indice.md) aponta para os resumos. Os relatórios completos com perguntas, consultas e respostas ficam locais. Com esses arquivos, `.venv/bin/python -m eval.rescore` recalcula a última medição sem chamadas pagas. [build_gold.py](build_gold.py) regrava o snapshot de gabaritos e só é necessário quando o conjunto muda.
+
+## Comparações pareadas
+
+| Relatório | Escopo |
+|---|---|
+| [Baseline](BASELINE_SIHRD9.md) | Gabaritos e critérios do SIHRD9 |
+| [2](ETAPA_2.md) | Simplificação da arquitetura |
+| [2.1](ETAPA_2_1.md) | Telemetria por etapa |
+| [2.2](ETAPA_2_2.md) | Otimizações avaliadas em conjunto |
+| [2.3](ETAPA_2_3.md) | Testes isolados e consolidação seletiva |
+| [2.4](ETAPA_2_4.md) | Validação de indicadores e novo controle |
+
+[paired.py](paired.py) alterna AB e BA em três rodadas. [summarize_pairs.py](summarize_pairs.py) verifica hashes e recalcula as notas. Para uma cópia recém-clonada, use os [CSVs do conjunto principal](results/etapa_24/rodadas.csv) e do [controle](results/controle_24/rodadas.csv). Reexecutar o protocolo histórico requer os relatórios locais 9 e 11, os arquivos brutos das rodadas para a sumarização e o snapshot da versão A para novas chamadas. O commit `453ac65` preserva o código medido na 2.4 antes da reorganização HTTP.
+
+Os scripts e dados da importação histórica dos 228 casos estão em [legacy/](legacy/). O [piloto de Decisions](../docs/DECISION_ENGINE.md) é um experimento separado, sem integração ao agente.

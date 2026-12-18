@@ -1,9 +1,6 @@
 # Perfilagem do banco SIH-RD
 
-Tudo aqui foi medido diretamente no arquivo
-`/Users/maiconkevyn/PycharmProjects/databases/datasus/sihrd5.duckdb`
-(15,4 GB, DuckDB, aberto em modo read-only). Reproduza com
-`python -m eval.build_gold` e com as consultas citadas.
+Este levantamento histórico usa o SIHRD5. Os números e as consultas abaixo correspondem a essa versão. Consulte o [dicionário SIHRD9](../knowledge/sihrd9.yaml) para o esquema atual e a [avaliação](../eval/README.md) para validar os gabaritos.
 
 ## 1. Estrutura
 

@@ -10,8 +10,8 @@ Nada é importado às cegas. Cada caso passa por uma decisão explícita:
 As correções sistemáticas são aplicadas por regra; as pontuais estão na tabela
 `DECISOES`, cada uma com o motivo.
 
-    python -m eval.merge_228            # gera eval/ground_truth_merged.yaml
-    python -m eval.merge_228 --apply    # e substitui eval/ground_truth.yaml
+    python -m eval.legacy.merge_228            # gera eval/ground_truth_merged.yaml
+    python -m eval.legacy.merge_228 --apply    # e substitui eval/ground_truth.yaml
 """
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.db import Database  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 SRC = AQUI / "ground_truth_228.json"
-BASE = AQUI / "ground_truth.yaml"
-OUT = AQUI / "ground_truth_merged.yaml"
+BASE = AQUI.parent / "ground_truth.yaml"
+OUT = AQUI.parent / "ground_truth_merged.yaml"
 
 # --------------------------------------------------------------------------
 # 1. RECUSAR — a base não tem o dado. Viram casos de refusal, que são os mais

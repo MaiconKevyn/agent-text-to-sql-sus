@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types scripts/testa_grade.mjs && node --experimental-strip-types scripts/testa_paletas.mjs && node scripts/testa_chat.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

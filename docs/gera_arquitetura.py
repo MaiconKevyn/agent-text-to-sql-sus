@@ -170,7 +170,7 @@ def desenha(t: Tema) -> str:
                 ("Chat", "streaming"),
                 ("Gráfico", "ECharts"),
                 ("Relatório", "investigação"),
-                ("Schema", "20 regras"),
+                ("Schema", "28 regras"),
                 ("Debug", "trace"),
             ],
         )
@@ -208,9 +208,9 @@ def desenha(t: Tema) -> str:
     passos = [
         ("1", "Value linking", "casa termos com códigos reais das dimensões"),
         ("2", "Geração de SQL", "saída estruturada: SQL + suposições + gráfico"),
-        ("3", "Validação estática", "só SELECT · um statement · LIMIT · EXPLAIN"),
+        ("3", "Validação estática", "SELECT · indicadores · EXPLAIN"),
         ("4", "Execução", "DuckDB read-only, com timeout"),
-        ("5", "Síntese", "texto com as ressalvas obrigatórias"),
+        ("5", "Resposta", "formatação local ou síntese pelo modelo"),
     ]
     for i, (num, nome, det) in enumerate(passos):
         py = ly + 46 + i * 43
@@ -276,9 +276,9 @@ def desenha(t: Tema) -> str:
     fw = (L - 80 - 32) / 3
     fundacoes = [
         (
-            t.dado, t.dado_suave, "knowledge/schema.yaml",
+            t.dado, t.dado_suave, "knowledge/sihrd9.yaml",
             "DICIONÁRIO CURADO",
-            ["20 regras · 8 críticas", "domínios, armadilhas e", "colunas inutilizáveis"],
+            ["28 regras · 11 críticas", "domínios, armadilhas e", "colunas inutilizáveis"],
         ),
         (
             t.acento, t.acento_suave, "OpenAI · saída estruturada",
@@ -288,7 +288,7 @@ def desenha(t: Tema) -> str:
         (
             t.positivo, t.positivo_suave, "DuckDB · read-only",
             "DADOS",
-            ["144.386.772 internações", "15,4 GB · 2007-2023", "SIH-RD do DATASUS"],
+            ["211.824.495 internações", "30,8 GB · 2008-2025", "SIH-RD do DATASUS"],
         ),
     ]
     for i, (cor, fundo, sub, titulo, linhas) in enumerate(fundacoes):

@@ -12,8 +12,8 @@ ambas produzem falha sem que ninguém tenha errado SQL:
      é `gold ⊆ predição`, a coluna sobrando no gold reprovava a resposta certa.
      A correção é o gold devolver o que a pergunta pede.
 
-    python -m eval.disambiguate            # dry-run
-    python -m eval.disambiguate --apply
+    python -m eval.legacy.disambiguate            # dry-run
+    python -m eval.legacy.disambiguate --apply
 """
 from __future__ import annotations
 
@@ -24,17 +24,13 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from eval import resultados  # noqa: E402
 from eval.run_eval import results_match  # noqa: E402
 from src.db import Database  # noqa: E402
 
-GT = Path(__file__).resolve().parent / "ground_truth.yaml"
-# A execução mais recente de eval/results/ — resolvido na hora do uso, e não
-# na importação, para o módulo não travar num caminho que ainda não existe.
-REPORT = resultados.ultimo_relatorio()
-
+GT = Path(__file__).resolve().parents[1] / "ground_truth.yaml"
 TOP_N = 10  # N padrão adotado para ranking aberto
 LIMITES_TIPICOS = {5, 10, 15, 20, 25, 50, 100}
 
@@ -117,7 +113,11 @@ def main() -> int:
         return 2
 
     casos = {c["id"]: c for c in doc["cases"]}
-    rep = json.loads(REPORT.read_text(encoding="utf-8"))
+    report = resultados.ultimo_relatorio()
+    if report is None:
+        print("Sem relatório local para a migração.")
+        return 2
+    rep = json.loads(report.read_text(encoding="utf-8"))
     db = Database()
 
     mudancas: list[tuple[str, str]] = []

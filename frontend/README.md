@@ -5,15 +5,22 @@ português, vê a consulta gerada, a tabela de resultados e — com o modo de
 depuração ligado — todo o rastro entre a pergunta e a resposta.
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 npm run build
 npm run typecheck
 ```
 
+Para testar a grade, as paletas e o chat, use Node 22.6+ e rode estes comandos em `frontend/`. O teste de navegador usa Chromium com respostas HTTP simuladas.
+
+```bash
+npx playwright install chromium
+npm test
+```
+
 ## Conectado ao agente real
 
-Não há mock. O frontend fala com a API em `http://localhost:8000` — os números
+Em desenvolvimento, o frontend fala com a API em `http://localhost:8000` — os números
 na tela saem do SIHRD9, consultados no momento.
 
 Suba os dois processos:

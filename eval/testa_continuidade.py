@@ -56,7 +56,9 @@ def testa_isolamento() -> bool:
     ok = True
 
     if "continuidade" in SQL_SCHEMA["properties"]:
-        print("  FALHA  o schema base ganhou `continuidade` — a avaliação seria afetada")
+        print(
+            "  FALHA  o schema base ganhou `continuidade` — a avaliação seria afetada"
+        )
         ok = False
     else:
         print("  ok     schema base não tem `continuidade`")
@@ -65,7 +67,9 @@ def testa_isolamento() -> bool:
         print("  FALHA  `continuidade` virou obrigatório no schema base")
         ok = False
     else:
-        print(f"  ok     obrigatórios do schema base inalterados: {sorted(SQL_SCHEMA['required'])}")
+        print(
+            f"  ok     obrigatórios do schema base inalterados: {sorted(SQL_SCHEMA['required'])}"
+        )
 
     if "continuidade" not in SQL_SCHEMA_COM_HISTORICO["properties"]:
         print("  FALHA  o schema com histórico não tem o campo")
@@ -82,13 +86,31 @@ def testa_isolamento() -> bool:
     else:
         print("  ok     os dois schemas só diferem por `continuidade`")
 
-    # E a avaliação, de fato, não passa histórico.
-    fonte = (Path(__file__).parent / "run_eval.py").read_text()
-    if "agent.ask(case[\"question\"])" in fonte:
-        print("  ok     run_eval.py chama ask() sem histórico")
-    else:
-        print("  ATENÇÃO  não encontrei a chamada esperada em run_eval.py — confira à mão")
+    # A chamada do avaliador é verificada com um agente simulado em testa_benchmark.
     return ok
+
+
+def declaracao_coerente(cont: dict, deve_manter: bool) -> bool:
+    """O esclarecimento retoma o pedido pendente. Avalie a transição original pelos filtros."""
+    tipo = cont.get("kind")
+    mantidos = " ".join(cont.get("kept", [])).upper()
+    descartados = " ".join(cont.get("dropped", [])).upper()
+
+    def covid(texto):
+        return MARCA_COVID in texto or "COVID" in texto or "CORONAV" in texto
+
+    if deve_manter:
+        return tipo == "acompanhamento" and covid(mantidos) and not covid(descartados)
+    # O pedido de custo pode ser 'nova' em relação ao SQL sobre COVID
+    # ou 'acompanhamento' do pedido de custo que aguardava a perspectiva.
+    if tipo == "nova":
+        return not mantidos and covid(descartados)
+    return (
+        tipo == "acompanhamento"
+        and bool(mantidos)
+        and not covid(mantidos)
+        and covid(descartados)
+    )
 
 
 def testa_comportamento() -> bool:
@@ -109,23 +131,46 @@ def testa_comportamento() -> bool:
     passou = 0
     for pergunta, deve_manter, porque in CONTINUACOES:
         r = agente.ask(pergunta, history=historico)
-        sql = " ".join((r.sql or "").split())
+        if not r.clarify_geography or r.sql or r.result is not None:
+            print(f"  FALHA {pergunta} — esperava esclarecer a perspectiva primeiro")
+            continue
+        r = agente.ask(
+            "Pelo local de residência.",
+            history=[*historico, Turn(pergunta, None, True)],
+        )
+        sql = " ".join((r.sql or "").upper().split())
         manteve = MARCA_COVID in sql
 
         cont = getattr(r, "continuity", None) or {}
         tipo = cont.get("kind", "(não declarou)")
         descartado = cont.get("dropped", [])
 
-        # O acerto é o SQL fazer o certo E a declaração bater com o SQL.
-        certo = manteve == deve_manter
-        coerente = (tipo == "acompanhamento") == manteve if tipo != "(não declarou)" else False
+        # A escolha de residência acompanha a pergunta imediatamente anterior,
+        # inclusive quando essa pergunta iniciou um novo assunto.
+        certo = bool(r.result and r.result.rows and "MUNIC_RES" in sql)
+        if deve_manter:
+            certo = certo and manteve and "MORTE" in sql
+        else:
+            certo = (
+                certo
+                and not manteve
+                and "MORTE" not in sql
+                and "VAL_TOT" in sql
+                and "AVG(" in sql
+                and ("RS" in sql or "RIO GRANDE DO SUL" in sql)
+            )
+        coerente = declaracao_coerente(cont, deve_manter)
         ok = certo and coerente
+
         passou += ok
 
         print(f"\n  {'OK   ' if ok else 'FALHA'} {pergunta}")
         print(f"         ({porque})")
         print(f"         esperava manter={deve_manter} · manteve={manteve}")
-        print(f"         declarou: {tipo}" + (f" · descartou {descartado}" if descartado else ""))
+        print(
+            f"         declarou: {tipo}"
+            + (f" · descartou {descartado}" if descartado else "")
+        )
         if not certo:
             print(f"         SQL: {sql[:150]}")
         if certo and not coerente:
@@ -140,7 +185,9 @@ def main() -> int:
     if "--completo" in sys.argv:
         ok = testa_comportamento() and ok
     else:
-        print("\n(use --completo para testar também o comportamento, que gasta chamadas de LLM)")
+        print(
+            "\n(use --completo para testar também o comportamento, que gasta chamadas de LLM)"
+        )
     return 0 if ok else 1
 
 

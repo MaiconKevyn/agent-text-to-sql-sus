@@ -27,7 +27,7 @@ function lerFlag(chave: string, padrao: boolean): boolean {
 }
 
 export default function App() {
-  const { messages, busy, send, regenerate, setFeedback, stop, clear, abrir: abrirChat, chatAtual, versao } = useChat();
+  const { messages, busy, send, regenerate, setFeedback, stop, clear, abrir: abrirChat, chatAtual, versao, tentarSalvar, dispensarAviso } = useChat();
   const [aba, setAba] = useState<Aba>("chats");
   const composer = useRef<ComposerHandle>(null);
 
@@ -190,7 +190,19 @@ export default function App() {
             />
             <div className="border-t border-line bg-canvas/85 px-3 py-3 backdrop-blur-md sm:px-5">
               <div className="mx-auto max-w-3xl">
+                {tentarSalvar && (
+                  <div role="alert" className="mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
+                    <span>Não foi possível confirmar o salvamento da resposta.</span>
+                    <button type="button" className="font-medium text-accent" disabled={busy} onClick={tentarSalvar}>
+                      Tentar salvar novamente
+                    </button>
+                    <button type="button" className="text-ink-muted underline" disabled={busy} onClick={dispensarAviso}>
+                      Continuar sem salvar
+                    </button>
+                  </div>
+                )}
                 <Composer
+                  bloqueado={!!tentarSalvar}
                   ref={composer}
                   busy={busy}
                   onSend={perguntar}

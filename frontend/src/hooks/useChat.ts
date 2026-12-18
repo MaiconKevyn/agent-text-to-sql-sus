@@ -58,7 +58,13 @@ export function useChat() {
   const [chatAtual, setChatAtual] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
 
+  const [pendente, setPendente] = useState<Partial<ChatTurn> | null>(null);
+  const salvando = useRef(false);
+
   const salvarRodada = useCallback(async (rodada: Partial<ChatTurn>) => {
+    if (salvando.current) return;
+    salvando.current = true;
+    setBusy(true);
     try {
       if (!chatId.current) {
         const c = await createChat();
@@ -66,10 +72,14 @@ export function useChat() {
         setChatAtual(c.id);
       }
       await appendTurn(chatId.current, rodada);
-      setVersao((v) => v + 1);  // a barra lateral reflete o título novo
+      setPendente(null);
+      setVersao((v) => v + 1);
     } catch {
-      // Não salvar é ruim; derrubar a resposta que o usuário acabou de receber
-      // é pior. O erro fica silencioso de propósito.
+      // Reutilizar o mesmo id permite repetir um POST cuja confirmação se perdeu.
+      setPendente(rodada);
+    } finally {
+      salvando.current = false;
+      setBusy(false);
     }
   }, []);
 
@@ -85,7 +95,7 @@ export function useChat() {
       // a `setMessages`. Um atualizador tem de ser puro, e o StrictMode — que
       // os invoca duas vezes justamente para expor impureza — gravou a mesma
       // conversa duas vezes. Efeito colateral não mora em atualizador.
-      const rodada: Partial<ChatTurn> = { question: pergunta };
+      const rodada: Partial<ChatTurn> = { id: crypto.randomUUID?.() ?? uid() + uid(), question: pergunta };
       try {
         for await (const ev of ask(pergunta, {
           signal: ctrl.signal,
@@ -115,6 +125,7 @@ export function useChat() {
               patch(respostaId, (m) => ({ ...m, payload: { ...m.payload, result: ev.result } }));
               break;
             case "continuity":
+              rodada.continuity = ev.continuity;
               patch(respostaId, (m) => ({
                 ...m,
                 payload: { ...m.payload, continuity: ev.continuity },
@@ -130,6 +141,9 @@ export function useChat() {
                 ...m,
                 payload: { ...m.payload, assumptions: ev.assumptions },
               }));
+              break;
+            case "clarify_geography":
+              rodada.clarifyGeography = true;
               break;
             case "refused":
               patch(respostaId, (m) => ({ ...m, payload: { ...m.payload, refused: true } }));
@@ -157,22 +171,19 @@ export function useChat() {
                   s.state === "ativo" ? { ...s, state: "falhou" } : s,
                 ),
               }));
-              break;
+              return;
             case "done":
-              patch(respostaId, (m) => {
-                // Só rodada com SQL executável serve de base para o próximo
-                // acompanhamento; uma recusa não deixa nada para reaproveitar.
-                if (m.payload?.sql) {
-                  historico.current = [
-                    ...historico.current,
-                    { question: pergunta, sql: m.payload.sql },
-                  ].slice(-HISTORICO);
-                }
-                return { ...m, status: "pronto" };
-              });
-              break;
+              patch(respostaId, (m) => ({ ...m, status: "pronto" }));
+              if (rodada.clarifyGeography || (rodada.sql && rodada.result)) {
+                historico.current = [...historico.current, {
+                  question: pergunta, sql: rodada.sql ?? null, clarifyGeography: rodada.clarifyGeography,
+                }].slice(-HISTORICO);
+                await salvarRodada(rodada);
+              }
+              return;
           }
         }
+        if (!ctrl.signal.aborted) throw new Error("A conexão terminou antes de completar a resposta.");
       } catch (erro) {
         if (ctrl.signal.aborted) return;
         const offline = erro instanceof BackendOffline;
@@ -191,10 +202,10 @@ export function useChat() {
           steps: m.steps.map((s) => (s.state === "ativo" ? { ...s, state: "falhou" } : s)),
         }));
       } finally {
-        setBusy(false);
-        abort.current = null;
-        // Uma gravação por rodada, depois que o stream fechou.
-        if (!ctrl.signal.aborted && rodada.sql) void salvarRodada(rodada);
+        if (abort.current === ctrl) {
+          setBusy(false);
+          abort.current = null;
+        }
       }
     },
     [patch, salvarRodada],
@@ -203,7 +214,7 @@ export function useChat() {
   const send = useCallback(
     (texto: string) => {
       const pergunta = texto.trim();
-      if (!pergunta || busy) return;
+      if (!pergunta || busy || pendente) return;
       const resposta = novaRespostaVazia(pergunta);
       setMessages((ms) => [
         ...ms,
@@ -212,19 +223,19 @@ export function useChat() {
       ]);
       void consumir(pergunta, resposta.id);
     },
-    [busy, consumir],
+    [busy, pendente, consumir],
   );
 
   /** Refaz uma resposta do agente, preservando a pergunta que a originou. */
   const regenerate = useCallback(
     (id: string) => {
-      if (busy) return;
+      if (busy || pendente) return;
       const alvo = messages.find((m) => m.id === id);
       if (!alvo || alvo.role !== "agent") return;
       patch(id, () => ({ ...novaRespostaVazia(alvo.sourceQuestion), id }));
       void consumir(alvo.sourceQuestion, id);
     },
-    [busy, consumir, messages, patch],
+    [busy, pendente, consumir, messages, patch],
   );
 
   const setFeedback = useCallback(
@@ -244,24 +255,35 @@ export function useChat() {
     );
   }, []);
 
+  const podeTrocar = useCallback(() => {
+    if (salvando.current) return false;
+    if (pendente && !window.confirm("Sair sem salvar a última resposta?")) return false;
+    setPendente(null);
+    abort.current?.abort();
+    return true;
+  }, [pendente]);
+
   /** Começa uma conversa nova. A anterior fica salva e acessível na barra. */
   const clear = useCallback(() => {
-    abort.current?.abort();
+    if (!podeTrocar()) return;
     historico.current = [];
     chatId.current = null;
     setChatAtual(null);
     setMessages([]);
-  }, []);
+  }, [podeTrocar]);
 
   /** Retoma uma conversa salva: reconstrói as mensagens e o histórico. */
   const abrir = useCallback(async (id: string) => {
-    abort.current?.abort();
+    if (!podeTrocar()) return;
+    const pedido = new AbortController();
+    abort.current = pedido;
     const c = await readChat(id);
+    if (abort.current !== pedido || pedido.signal.aborted) return;
     chatId.current = c.id;
     setChatAtual(c.id);
     historico.current = (c.turns ?? [])
-      .filter((t) => t.sql)
-      .map((t) => ({ question: t.question, sql: t.sql }))
+      .filter((t) => t.clarifyGeography || (t.sql && t.result))
+      .map((t) => ({ question: t.question, sql: t.sql, clarifyGeography: t.clarifyGeography }))
       .slice(-HISTORICO);
     setMessages(
       (c.turns ?? []).flatMap((t) => [
@@ -287,9 +309,11 @@ export function useChat() {
         },
       ]),
     );
-  }, []);
+  }, [podeTrocar]);
 
   return {
+    tentarSalvar: pendente ? () => salvarRodada(pendente) : null,
+    dispensarAviso: () => setPendente(null),
     messages, busy, send, regenerate, setFeedback, stop, clear,
     abrir, chatAtual, versao,
   };

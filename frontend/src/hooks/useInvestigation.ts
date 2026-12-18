@@ -54,9 +54,10 @@ export function useInvestigation() {
             setErro(ev.message);
             break;
           case "done":
-            break;
+            return;
         }
       }
+      if (!c.signal.aborted) setErro("A conexão terminou antes de concluir a investigação.");
     } catch (e) {
       // Um `abort` é intencional — o usuário fechou o painel ou começou outra
       // investigação. Mostrar "AbortError: BodyStreamBuffer was aborted" na

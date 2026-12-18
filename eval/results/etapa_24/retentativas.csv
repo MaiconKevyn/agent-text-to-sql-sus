@@ -1,0 +1,5 @@
+id,round,order,side,error,correct,elapsed_s,cost_usd,retry_correct,retry_s,retry_usd
+proc_partos_cesarea_vs_normal,1,BA,A,RateLimitError,0,146.9069,,1,7.1345,0.00056828
+proc_partos_cesarea_vs_normal,1,BA,B,,1,9.2706,0.00057089,1,8.0941,0.00056543
+proc_partos_cesarea_vs_normal,3,BA,A,RateLimitError,0,151.5932,,1,6.4113,0.00055978
+proc_partos_cesarea_vs_normal,3,BA,B,,1,7.8392,0.00067263,1,7.8499,0.00065893

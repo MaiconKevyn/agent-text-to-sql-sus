@@ -8,14 +8,14 @@ from collections.abc import Iterator
 from ..agent import TextToSQLAgent
 from . import phases, report
 from .contracts import MAX_ETAPAS, MAX_ETAPAS_REFLEXAO
-from .models import Achado, Etapa, Relatorio
+from .models import Etapa, Relatorio
 
 
 class Investigador:
     """Responde uma pergunta com várias consultas, em vez de uma só.
 
     O agente de pergunta única faz UMA hipótese analítica. O laço que ele tem
-    (`_execute_with_repair`) é sintático: só dispara quando o SQL levanta
+    (`execute_plan`) é sintático: só dispara quando o SQL levanta
     exceção. Uma query que roda e responde a coisa errada passa batido.
 
     Aqui o laço é analítico — plano, execução paralela e uma rodada de reflexão

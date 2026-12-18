@@ -1,0 +1,60 @@
+{
+  "base": {
+    "system": "692af2d6d86f505d",
+    "answer": "a8bda5e38700121c",
+    "chart": "ce4a5af1c6497186",
+    "scalar": "7275607120080906",
+    "formatter": false
+  },
+  "variants": {
+    "regras": {
+      "system": "c440088263bc1cd9",
+      "answer": "a8bda5e38700121c",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "7275607120080906",
+      "formatter": false
+    },
+    "sintese": {
+      "system": "692af2d6d86f505d",
+      "answer": "449a2c7141ae9541",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "7275607120080906",
+      "formatter": false
+    },
+    "contexto": {
+      "system": "9bf23c351d4db16a",
+      "answer": "a8bda5e38700121c",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "7275607120080906",
+      "formatter": false
+    },
+    "instrucao_sql": {
+      "system": "024e3dc7f5c7c6e2",
+      "answer": "a8bda5e38700121c",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "7275607120080906",
+      "formatter": false
+    },
+    "contrato": {
+      "system": "02ff441d02352775",
+      "answer": "a8bda5e38700121c",
+      "chart": "6e670ab5b327a7af",
+      "scalar": "7275607120080906",
+      "formatter": false
+    },
+    "declaracao": {
+      "system": "692af2d6d86f505d",
+      "answer": "a8bda5e38700121c",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "35c7d47dec18b5c3",
+      "formatter": false
+    },
+    "formatador": {
+      "system": "692af2d6d86f505d",
+      "answer": "a8bda5e38700121c",
+      "chart": "ce4a5af1c6497186",
+      "scalar": "35c7d47dec18b5c3",
+      "formatter": true
+    }
+  }
+}

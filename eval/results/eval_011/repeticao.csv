@@ -1,0 +1,13 @@
+id,ordem,original,etapa_2,original_s,etapa_2_s,sql_identico
+demo_idade_media_por_sexo,AB,OK,OK,7.4856,6.4019,False
+unans_leitos,BA,OK,OK,13.7274,12.9472,False
+gt_gt028,AB,OK,OK,17.5486,13.7803,False
+gt_gt043,BA,RESULTADO≠,RESULTADO≠,12.0591,10.4931,False
+gt_gt072,AB,RESULTADO≠,RESULTADO≠,7.4916,6.8119,False
+gt_gt089,BA,RESULTADO≠,RESULTADO≠,6.4038,9.205,False
+gt_gt113,AB,OK,OK,14.704,15.053,False
+gt_gt115,BA,OK,RESULTADO≠,16.0583,17.3227,False
+gt_gt120,AB,RESULTADO≠,OK,17.035,24.2888,False
+gt_gt133,BA,OK,OK,9.1123,11.5816,False
+gt_gt200,AB,OK,RESULTADO≠,11.0598,10.7229,False
+gt_gt213,BA,OK,RESULTADO≠,12.354,22.2936,False

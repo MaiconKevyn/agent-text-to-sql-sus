@@ -50,11 +50,11 @@ ESQUEMA = {
             "type": "string",
             "description": (
                 "SELECT que devolve as opções ou os limites, e nada mais. "
-                "Para 'faixa' e 'data': SELECT min(col), max(col) FROM internacoes "
+                "Para 'faixa' e 'data': SELECT min(col), max(col) FROM internacao "
                 "WHERE <sanidade>. "
                 "Para escolha/múltipla, TRÊS colunas nesta ordem — código, rótulo "
                 "legível e contagem: SELECT i.SEXO, s.DESCRICAO, count(*) FROM "
-                "internacoes i LEFT JOIN sexo s ON s.SEXO = i.SEXO GROUP BY 1,2 "
+                "internacao i LEFT JOIN sexo s ON s.SEXO = i.SEXO GROUP BY 1,2 "
                 "ORDER BY 3 DESC LIMIT 40. O rótulo é o que aparece no botão; sem "
                 "ele a pessoa vê '1' e '3' e não sabe qual é qual. Se a coluna não "
                 "tiver dimensão, repita o próprio valor como rótulo. Sem `?`."
@@ -94,8 +94,7 @@ metade dos widgets não terá aquele join, e o filtro quebraria neles.
 ## AS OPÇÕES VÊM DO BANCO, NÃO DE VOCÊ
 
 `dominio_sql` é executado, e o que ele devolver é o que aparece na tela. Não \
-escreva rótulos: se SEXO tem 1 e 3, é isso que a pessoa vai ver — e a `nota` é \
-onde você explica o que significam.
+invente códigos ou rótulos. Para sexo, consulte a dimensão sexo e use a descrição.
 
 Para 'faixa', ponha na consulta o recorte de sanidade que a base exige: idade \
 tem registro de 0 a 120 que é plausível, e valores fora disso são lixo.
@@ -109,7 +108,7 @@ da tela parada, e não tem como saber por quê.
 
 ## RECUSE QUANDO NÃO DER
 
-Filtro por hospital, por nome de médico, por raça se a coluna não existir: \
+Para um filtro sem campo correspondente, como nome de médico: \
 possivel=false com o motivo. Um filtro que não filtra é pior que a ausência \
 dele, porque a pessoa acredita que aplicou."""
 

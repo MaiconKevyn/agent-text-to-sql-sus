@@ -13,16 +13,14 @@ load_dotenv(ROOT / ".env")
 
 @dataclass(frozen=True)
 class Settings:
-    database_path: str = os.getenv("DATABASE_PATH", "")
+    database_path: str = os.getenv("DATABASE_PATH", str(ROOT.parent / "databases" / "sihrd9.duckdb"))
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
 
-    # Modelo usado para gerar SQL. gpt-5 dá o melhor resultado; gpt-5-mini
-    # custa uma fração e foi o usado na avaliação registrada no README.
-    sql_model: str = os.getenv("SQL_MODEL", "gpt-5-mini")
+    sql_model: str = os.getenv("SQL_MODEL", "gpt-6-luna")
     # Modelo para redigir a resposta final — tarefa mais leve.
-    answer_model: str = os.getenv("ANSWER_MODEL", "gpt-5-mini")
+    answer_model: str = os.getenv("ANSWER_MODEL", "gpt-6-luna")
 
-    schema_file: Path = ROOT / "knowledge" / "schema.yaml"
+    schema_file: Path = ROOT / "knowledge" / "sihrd9.yaml"
     ground_truth_file: Path = ROOT / "eval" / "ground_truth.yaml"
 
     # Teto de linhas devolvidas ao LLM para ele interpretar.

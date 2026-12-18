@@ -112,6 +112,10 @@ def apara_colunas(case: dict, manter: list[int]) -> str | None:
 def main() -> int:
     aplicar = "--apply" in sys.argv
     doc = yaml.safe_load(GT.read_text(encoding="utf-8"))
+    if doc.get("version"):
+        print("Migração histórica. O conjunto versionado SIHRD9 deve ser revisado diretamente.")
+        return 2
+
     casos = {c["id"]: c for c in doc["cases"]}
     rep = json.loads(REPORT.read_text(encoding="utf-8"))
     db = Database()

@@ -103,12 +103,12 @@ ESQUEMA_ROTA = {
 SISTEMA_ROTA = """Você decide para onde vai uma pergunta feita dentro de um tema \
 de investigação sobre internações hospitalares do SUS.
 
-O QUE O BANCO TEM: SIH/SUS (AIH de internação), 2007 a 2024, 144 milhões de \
+O QUE O BANCO TEM: SIH/SUS (AIH de internação), 2008 a 2025, mais de 211 milhões de \
 registros. Diagnóstico (CID-10), procedimento, UF, município, sexo, idade, \
 óbito na internação, valor pago, dias de permanência, caráter da internação.
 
 O QUE O BANCO NÃO TEM: mortes fora do hospital (o SIM é outra base), casos \
-notificados, população para calcular taxa por habitante, vacinação, atendimento \
+notificados, vacinação, atendimento \
 ambulatorial, rede privada sem SUS, portarias, notas técnicas, mudanças de \
 regra de preenchimento, literatura.
 

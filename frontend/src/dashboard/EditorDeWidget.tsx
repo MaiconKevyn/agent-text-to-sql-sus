@@ -525,7 +525,7 @@ function AbaExibicao({
           className="mt-1 block font-semibold leading-none tracking-tight text-ink [font-variant-numeric:tabular-nums]"
           style={{ fontSize: `${escala * 30}px` }}
         >
-          144.386.772
+          211.824.495
         </span>
         {!compacto && (
           <span className="mt-1 block text-[11px] text-ink-subtle">rótulo da coluna</span>

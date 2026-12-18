@@ -82,6 +82,7 @@ export function ThemeChat({ tema, onFixou }: { tema: Theme; onFixou: () => void 
     const i = rodadas.length;
     setRodadas((rs) => [...rs, { pergunta, ...RODADA_VAZIA }]);
 
+    const turn: Turn = { question: pergunta, sql: null };
     try {
       for await (const ev of askInTheme(tema.id, pergunta, { history: historico.current })) {
         switch (ev.type) {
@@ -111,7 +112,11 @@ export function ThemeChat({ tema, onFixou }: { tema: Theme; onFixou: () => void 
           case "search_failed":
             atualiza(i, (r) => ({ ...r, buscando: false, buscaErro: ev.message }));
             break;
+          case "clarify_geography":
+            turn.clarifyGeography = true;
+            break;
           case "sql":
+            turn.sql = ev.sql;
             atualiza(i, (r) => ({ ...r, sql: ev.sql }));
             break;
           case "result":
@@ -130,15 +135,10 @@ export function ThemeChat({ tema, onFixou }: { tema: Theme; onFixou: () => void 
             atualiza(i, (r) => ({ ...r, erro: ev.message, pronta: true }));
             break;
           case "done":
-            atualiza(i, (r) => {
-              if (r.sql) {
-                historico.current = [
-                  ...historico.current,
-                  { question: pergunta, sql: r.sql },
-                ].slice(-HISTORICO);
-              }
-              return { ...r, pronta: true, buscando: false, lendoTema: false };
-            });
+            if (turn.clarifyGeography || turn.sql) {
+              historico.current = [...historico.current, turn].slice(-HISTORICO);
+            }
+            atualiza(i, (r) => ({ ...r, pronta: true, buscando: false, lendoTema: false }));
             break;
         }
         fim.current?.scrollIntoView({ block: "end" });

@@ -1,0 +1,13 @@
+--- a/knowledge/sihrd9.yaml
++++ b/knowledge/sihrd9.yaml
+@@ -372,7 +372,9 @@
+           e DIAGSEC1 até DIAGSEC9 unidos por OR, sem separar por ano. Cada
+           campo válido satisfaz NOT IN ('', '0000'). Há sobreposição em 2014.
+           Conte cada internação uma única vez. Avise sobre a mudança de cobertura.
+-        - Para causas de óbitos exija MORTE e CID_MORTE NOT IN ('', '0000').
++        - Para medir o preenchimento de CID_MORTE, filtre apenas CID_MORTE
++          NOT IN ('', '0000'). Um código preenchido não garante MORTE.
++          Para contar óbitos ou suas causas, exija também MORTE.
+         - Causa do óbito: CID_MORTE só existe de 2008 a 2014. Restrinja a esse
+           período e diga isso. Depois de 2014 a única aproximação é DIAG_PRINC
+           das internações com MORTE — o motivo da internação, não a causa da

@@ -24,7 +24,7 @@ from typing import Any
 from .config import settings
 from .db import Database
 from .llm import complete
-from .value_linker import _MIN_TERM_LEN, _STOPWORDS, strip_accents
+from .value_linker import _STOPWORDS, strip_accents
 
 # Quantos candidatos por fonte. Acima disso o painel vira uma lista que ninguém
 # lê, e a escolha deixa de ser uma conferência para virar um trabalho.
@@ -218,8 +218,8 @@ def _candidatos_procedimento(db: Database, padrao: str) -> list[Candidato]:
         WHERE regexp_matches(strip_accents(lower(NOME_PROC)), '\\b({padrao})')
         LIMIT {LIMITE_POR_FONTE}
     )
-    SELECT a.PROC_REA, a.NOME_PROC, COUNT(i.PROC_REA) AS n
-    FROM achados a LEFT JOIN internacoes i ON i.PROC_REA = a.PROC_REA
+    SELECT a.PROC_REA, a.NOME_PROC, COUNT(DISTINCT i.N_AIH) AS n
+    FROM achados a LEFT JOIN internacao_procedimento i ON i.PROC_REA = a.PROC_REA
     GROUP BY 1, 2 ORDER BY 3 DESC
     """
     return [
@@ -247,7 +247,7 @@ def _candidatos_cid(db: Database, padrao: str) -> list[Candidato]:
         SELECT a.CID, a.DESCRICAO, a.TP_NIVEL, a.DS_GRUPO,
                COUNT(i.DIAG_PRINC) AS n
         FROM achados a
-        LEFT JOIN internacoes i
+        LEFT JOIN internacao i
                ON i.DIAG_PRINC = a.CID
                OR (a.TP_NIVEL = 'CAT' AND LEFT(i.DIAG_PRINC, 3) = a.CID)
         GROUP BY 1, 2, 3, 4
@@ -374,6 +374,9 @@ def _condicao(selecionados: list[Candidato]) -> str:
     partes = []
     for coluna, codigos in por_coluna.items():
         lista = ", ".join(f"'{c}'" for c in sorted(set(codigos)))
+        if coluna == "PROC_REA":
+            partes.append(f"N_AIH IN (SELECT N_AIH FROM internacao_procedimento WHERE PROC_REA IN ({lista}))")
+            continue
         alvo = "LEFT(DIAG_PRINC,3)" if coluna == "DIAG_PRINC_CAT" else coluna
         partes.append(f"{alvo} IN ({lista})")
     return " OR ".join(partes)
@@ -388,7 +391,7 @@ def contar(db: Database, selecionados: list[Candidato]) -> int:
     cond = _condicao(selecionados)
     if not cond:
         return 0
-    sql = f"SELECT COUNT(*) FROM internacoes WHERE {cond}"
+    sql = f"SELECT COUNT(*) FROM internacao WHERE {cond}"
     return int(db.run(sql, add_limit=False).rows[0][0])
 
 

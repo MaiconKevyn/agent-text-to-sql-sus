@@ -14,7 +14,7 @@ npm run typecheck
 ## Conectado ao agente real
 
 Não há mock. O frontend fala com a API em `http://localhost:8000` — os números
-na tela saem do DuckDB de 144 milhões de linhas, consultados no momento.
+na tela saem do SIHRD9, consultados no momento.
 
 Suba os dois processos:
 

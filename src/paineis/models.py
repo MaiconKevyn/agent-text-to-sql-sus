@@ -36,8 +36,8 @@ COLUNAS = 12
 LARGURA_MIN, ALTURA_MIN = 3, 3
 ALTURA_MAX = 40
 
-# A base vai de agosto de 2007 a dezembro de 2023 (ver knowledge/schema.yaml).
-ANO_MIN, ANO_MAX = 2007, 2024
+# Limites do período de admissão no SIHRD9.
+ANO_MIN, ANO_MAX = 2008, 2025
 
 
 # O indicador normal ocupa meia altura de um gráfico e mostra número, rótulo da

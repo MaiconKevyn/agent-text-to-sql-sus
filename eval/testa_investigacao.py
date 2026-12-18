@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.investigate import Investigador, Relatorio  # noqa: E402
+from src.investigation import Investigador, Relatorio  # noqa: E402
 
 CASOS = [
     # Investigação de relação: exige denominador, senão a conclusão é falsa.
@@ -43,10 +43,12 @@ def relata(rel: Relatorio) -> None:
     print(f"\nEtapas ({rel.etapas_ok}/{len(rel.achados)} com resultado):")
     for a in rel.achados:
         marca = "ok  " if a.ok else "FALHA"
-        origem = "↻" if a.origem == "reflexao" else " "
-        linhas = f"{len(a.resultado.rows)} linha(s)" if a.resultado else (a.erro or "")[:60]
+        origem = "↻" if a.etapa.origem == "reflexao" else " "
+        linhas = (
+            f"{len(a.resultado.rows)} linha(s)" if a.resultado else (a.erro or "")[:60]
+        )
         print(f"  {marca} {origem} {a.pergunta[:74]}")
-        print(f"          {linhas}   ·   {a.proposito[:64]}")
+        print(f"          {linhas}   ·   {a.etapa.proposito[:64]}")
 
     if rel.lacuna:
         print(f"\nLacuna NÃO fechada: {rel.lacuna[:220]}")
@@ -66,7 +68,7 @@ def relata(rel: Relatorio) -> None:
     if not avisos:
         print("  sem afirmação causal e com a unidade preservada")
 
-    reflexao = sum(1 for a in rel.achados if a.origem == "reflexao")
+    reflexao = sum(1 for a in rel.achados if a.etapa.origem == "reflexao")
     print(
         f"\ncusto: {rel.segundos:.0f}s · {rel.chamadas_llm} chamadas de LLM · "
         f"{len(rel.achados)} etapas ({reflexao} vindas da reflexão)"
@@ -75,10 +77,13 @@ def relata(rel: Relatorio) -> None:
 
 def main() -> int:
     inv = Investigador()
+    ok = True
     for pergunta in CASOS:
         print(f"\n>>> investigando: {pergunta[:70]}…")
-        relata(inv.investigar(pergunta, verboso=True))
-    return 0
+        rel = inv.investigar(pergunta)
+        relata(rel)
+        ok = ok and bool(rel.etapas_ok and rel.texto.strip() and not rel.recusa)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

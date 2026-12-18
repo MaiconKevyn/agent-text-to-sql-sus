@@ -2,7 +2,7 @@
 
 # Consulta SIH/SUS
 
-**Pergunte em português sobre 144 milhões de internações hospitalares do SUS.**
+**Pergunte em português sobre mais de 211 milhões de internações hospitalares do SUS.**
 
 Três ferramentas sobre a mesma base: um **chat** que traduz a pergunta em SQL e
 responde com gráfico; **temas** de investigação que acumulam evidência com
@@ -10,7 +10,7 @@ procedência; e **painéis** com filtros que recalculam tudo ao vivo — todos
 construíveis em linguagem natural.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
-![DuckDB](https://img.shields.io/badge/DuckDB-15,4_GB-FFF000?logo=duckdb&logoColor=black)
+![DuckDB](https://img.shields.io/badge/DuckDB-30,8_GB-FFF000?logo=duckdb&logoColor=black)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![FastAPI](https://img.shields.io/badge/FastAPI-SSE-009688?logo=fastapi&logoColor=white)
 ![ECharts](https://img.shields.io/badge/Apache_ECharts-5-AA344D)
@@ -25,22 +25,9 @@ construíveis em linguagem natural.
 
 ## O problema
 
-A base SIH-RD do DATASUS tem **144.386.772 internações** entre 2007 e 2023,
-15,4 GB em DuckDB. Ela responde perguntas que interessam a pesquisadores e
-gestores de saúde — e está cheia de armadilhas que produzem respostas **erradas
-com cara de certas**:
+O SIHRD9 reúne 211.824.495 internações com entrada entre 2008 e 2025. O dicionário ativo é [knowledge/sihrd9.yaml](knowledge/sihrd9.yaml). O fato é `internacao`, com procedimentos vinculados por AIH em `internacao_procedimento`. A geografia pode ser de residência ou do estabelecimento de atendimento.
 
-| Armadilha | O que acontece com quem não sabe |
-|---|---|
-| `SEXO` só contém os valores `1` e `3` | filtrar `SEXO = 2` para "feminino" devolve zero |
-| COVID está em `B342`, não em `U07` | perguntar por COVID devolve zero, e o zero parece resposta |
-| SP tem 88 mil internações; RR tem 598 mil | um ranking por UF sugere que São Paulo quase não interna |
-| `CID_MORTE` deixa de ser preenchida em 2015 | uma série de causas de óbito despenca a zero e parece tendência |
-| `GESTRISCO` é `TRUE` em 99,6% das linhas | qualquer recorte por "gestação de risco" é ruído |
-
-O trabalho central deste projeto não foi o text-to-SQL. Foi **descobrir e
-documentar essas armadilhas** num dicionário curado que entra no prompt, e
-construir uma avaliação que prova que elas não voltam.
+Os exemplos de investigações, capturas de tela, perfil e resultados de avaliação históricos abaixo usam o SIHRD5. Ao repetir uma pergunta no SIHRD9, recalcule o gabarito.
 
 ---
 
@@ -56,13 +43,16 @@ flowchart LR
         VL --> GEN["<b>2 · Geração de SQL</b><br/>saída estruturada:<br/>SQL, suposições, gráfico"]
         GEN --> VAL["<b>3 · Validação estática</b><br/>só SELECT, um statement,<br/>LIMIT de segurança"]
         VAL --> EXE["<b>4 · Execução</b><br/>DuckDB read-only<br/>com timeout"]
-        EXE --> SIN["<b>5 · Síntese</b><br/>resposta em linguagem<br/>natural, com ressalvas"]
+        EXE --> DIR{"Medida direta<br/>e resultado completo?"}
+        DIR -->|sim| FMT["Formatação local"]
+        DIR -->|não| SIN["Síntese com o modelo"]
     end
 
-    DIC[("<b>Dicionário curado</b><br/>20 regras · 8 críticas")] -.->|entra no prompt| GEN
+    DIC[("<b>Dicionário curado</b><br/>28 regras · 11 críticas")] -.->|entra no prompt| GEN
     EXE -.->|erro do DuckDB| REP["Auto-reparo<br/>até 2 tentativas"]
     REP -.-> VAL
     SIN --> R["Resposta + gráfico<br/>+ SQL + tabela"]
+    FMT --> R
 
     style DIC fill:#0f8ba3,stroke:#0c6a7d,color:#fff
     style REP fill:#eda100,stroke:#c98500,color:#1b2430
@@ -79,9 +69,8 @@ Para perguntas que exigem mais de uma hipótese analítica existe o
 
 Passar `CREATE TABLE` para o modelo informa que existe uma coluna `SEXO` do tipo
 `TINYINT` — e não informa que ela só contém `1` e `3`. O arquivo
-[`knowledge/schema.yaml`](knowledge/schema.yaml) descreve o que cada coluna
-*significa*, o que está corrompido e o que não se deve fazer. São **20 regras,
-8 críticas**, cada uma nascida de uma resposta errada observada.
+[`knowledge/sihrd9.yaml`](knowledge/sihrd9.yaml) descreve o que cada coluna
+*significa*, o que está corrompido e o que não se deve fazer. As regras do perfil histórico ficam em `knowledge/schema.yaml`.
 
 **2. O modelo declara, o código executa.**
 
@@ -104,7 +93,7 @@ não escreve pontos — só declara a forma.
 |---|---|
 | **Python 3.11+** | `python3 --version` |
 | **Node 18+** | `node --version` |
-| **`sihrd5.duckdb`** | o banco, 15,4 GB — não vai no repositório |
+| **`sihrd9.duckdb`** | o banco, 30,8 GB — não vai no repositório |
 | **Chave da OpenAI** | qualquer conta com crédito |
 
 ### 2. Clonar e instalar
@@ -125,12 +114,12 @@ Crie um arquivo `.env` **na raiz do projeto**:
 
 ```env
 # obrigatórios
-DATABASE_PATH=duckdb:////caminho/absoluto/para/sihrd5.duckdb?access_mode=read_only
+DATABASE_PATH=duckdb:////caminho/absoluto/para/sihrd9.duckdb?access_mode=read_only
 OPENAI_API_KEY=sk-...
 
 # opcionais — estes são os valores padrão
-SQL_MODEL=gpt-5-mini
-ANSWER_MODEL=gpt-5-mini
+SQL_MODEL=gpt-6-luna
+ANSWER_MODEL=gpt-6-luna
 QUERY_TIMEOUT_S=120
 MAX_REPAIR_ATTEMPTS=2
 
@@ -171,7 +160,7 @@ Para conferir que a API subiu antes de abrir a interface:
 
 ```bash
 curl http://localhost:8000/api/health
-# {"ok":true,"internacoes":144386772,"model":"gpt-5-mini",...}
+# {"ok":true,"internacoes":211824495,"model":"gpt-6-luna",...}
 ```
 
 <details>
@@ -224,9 +213,14 @@ citação apodreceria.
 ### Resposta com gráfico, consulta e dados
 
 O agente decide se um gráfico ajuda e qual forma usar. São sete formas — linha,
-barra, barra horizontal, pizza, dispersão, heatmap e empilhada 100% — mais
-`nenhum`, escolhido para resultado escalar ou quando as colunas numéricas têm
-unidades diferentes.
+barra, barra horizontal, pizza, dispersão, heatmap e empilhada 100%.
+Quando um gráfico é dispensável, o plano usa `chart.kind = "nenhum"`. O validador também aceita valores monetários do tipo `Decimal`.
+
+Uma medida direta pode ser formatada localmente se o resultado for completo,
+sem gráfico e sem reparo. São elegíveis uma célula ou até cinco linhas com
+uma categoria textual distinta e uma medida por linha. O formatador usa os valores
+do DuckDB e preserva as ressalvas do plano. Análises, pedidos compostos e
+resultados ambíguos seguem para a síntese.
 
 Os gráficos usam **Apache ECharts** com uma paleta validada nos seis testes do
 guia de dataviz, nos temas claro e escuro. Abaixo do texto vêm sempre a consulta
@@ -669,12 +663,14 @@ src/
   llm.py               chamadas à OpenAI, saída estruturada e streaming
   db.py                DuckDB read-only, validação, LIMIT, timeout, parâmetros
   value_linker.py      casa termos da pergunta com valores reais das dimensões
-  schema_context.py    renderiza schema.yaml para o prompt
+  schema_context.py    renderiza o dicionário ativo para o prompt
   roteador.py          no chat do tema: banco, web, tema ou os dois
   websearch.py         busca com lista branca de domínios (Tavily)
-  storage.py           documentos JSON com escrita atômica
+  storage.py           leitura, edição e gravação atômica de documentos JSON
   cli.py               interface de linha de comando
-  api.py               FastAPI + Server-Sent Events
+  api.py               aplicação FastAPI, chat, investigação e consultas gerais
+  http_shared.py       agente compartilhado, histórico e eventos SSE
+  chats/               conversas salvas e identificação das rodadas
 
   investigation/       o modo de várias consultas
     models.py          Etapa, Achado, Relatorio, Reflexao
@@ -688,6 +684,7 @@ src/
     indice.py          catálogo dos blocos (sem dados) e detalhe (com)
     resposta.py        responder A PARTIR dos blocos, citando qual
     store.py           um arquivo JSON por tema
+    routes.py          rotas HTTP dos temas
 
   paineis/             PAINÉIS — consultas vivas, com filtros
     models.py          Painel, Widget; o token {{FILTROS}}
@@ -700,12 +697,14 @@ src/
     progresso.py       as etapas que o painel relata enquanto trabalha
     rotear.py          o pedido é gráfico, filtro ou análise inteira?
     executar.py        injeta a conjunção e roda; sem modelo no caminho
+    store.py           alterações em widgets e filtros
+    routes.py          rotas HTTP dos painéis
 
-knowledge/schema.yaml  o dicionário curado — o artefato central
+knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 
 eval/
-  ground_truth.yaml    272 casos com SQL gold
-  run_eval.py          execution accuracy com tolerância
+  ground_truth.yaml    272 casos de desenvolvimento
+  run_eval.py          avaliação sobre a base SIHRD9
   testa_graficos.py    escolha da forma do gráfico, ponta a ponta
   testa_reflexao.py    reflexão isolada, com evidências sintéticas
 
@@ -738,78 +737,37 @@ descartáveis.
 
 ## Avaliação
 
-O critério é **execution accuracy**: comparar o texto do SQL não serve, porque
-existem muitas consultas corretas para a mesma pergunta. O avaliador roda o SQL
-gold e o SQL previsto e compara os **resultados**, com:
-
-- `gold ⊆ pred` — colunas a mais não invalidam, desde que a resposta esteja lá;
-- tolerância numérica e comparação na precisão publicada;
-- `Decimal.quantize(ROUND_HALF_UP)`, porque o arredondamento bancário do Python
-  dá 5,12 onde o DuckDB dá 5,13 — e um valor em 131 derrubava um caso inteiro;
-- descarte de linhas "Não informado" dos **dois** lados.
+O conjunto [SIHRD9 v2.2](eval/ground_truth.yaml) preserva 272 IDs de desenvolvimento. Há 266 consultas e seis recusas. O [controle](eval/controle.yaml) tem 12 perguntas independentes da pontuação principal, incluindo dois esclarecimentos de geografia. O [controle da etapa 2.4](eval/controle_24.yaml) reúne outras 24 perguntas para comparar versões em três rodadas pareadas. Os resultados dos controles ficam separados da nota principal.
 
 ```bash
-.venv/bin/python eval/run_eval.py --workers 4
+# Sem chamadas ao modelo
+.venv/bin/python -m unittest discover -s eval -p 'testa_*.py' -v
+.venv/bin/python -m eval.run_eval --validar
+.venv/bin/python -m eval.run_eval --controle --validar
+
+# Com chamadas ao modelo
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v2.2"
+.venv/bin/python -m eval.run_eval --controle --workers 4
+
+# Recalcula o último relatório local com as linhas salvas, sem novas chamadas
+.venv/bin/python -m eval.rescore
 ```
 
-| Conjunto ampliado — 272 casos | |
-|---|---|
-| **Acurácia geral** | **199/272 — 73,2%** |
-| SQL executável | 230/237 — 97,0% |
-| Recusa correta | 28/35 — 80,0% |
+O avaliador executa os gabaritos antes de chamar o agente. O modelo recebe somente a pergunta, sem histórico. Cada execução salva versões, hashes, tempos e resultados em uma pasta numerada. O [índice](eval/results/indice.md) diferencia as versões e marca recortes parciais. O relatório detalhado fica local em `relatorio.json`.
 
-Números de **uma execução completa**, todos apurados do mesmo relatório. Vale
-dizer o que isso corrige: a marca anterior de 75,4% somava 179 casos de uma
-execução com 26 recuperados ao reavaliar predições antigas depois de consertar o
-avaliador e 14 golds. Não era uma medição, era duas.
+[Metodologia e linha de base](eval/BASELINE_SIHRD9.md) · [Etapa 2, arquitetura e comparação por pergunta](eval/ETAPA_2.md) · [Etapa 2.1, rodadas pareadas, tokens e custo por etapa](eval/ETAPA_2_1.md) · [Etapa 2.2, otimizações e comparação pareada](eval/ETAPA_2_2.md) · [Etapa 2.3, testes isolados e consolidação](eval/ETAPA_2_3.md) · [Etapa 2.4, filtros e novo controle](eval/ETAPA_2_4.md)
 
-**Uma rodada isolada não distingue diferenças pequenas.** Reexecutando só os 73
-casos que falharam, sem mudar uma linha de código, **11 passaram na segunda
-tentativa** — 15% do conjunto de falhas é instável. Na prática: variação de até
-uns 4 pontos entre execuções é ruído do modelo, não sinal. Comparações que
-dependam de menos que isso precisam de mais de uma rodada.
+O avaliador salva em `stages` os tempos de vínculo, geração, validação, execução, reparo e síntese, conforme as etapas usadas. As chamadas ao modelo incluem tokens e estimativa em USD. Um custo ausente indica medição incompleta ou tarifa desconhecida. Para inspecionar uma pergunta localmente, abra o escopo no mesmo worker que chama o agente.
 
-**A média esconde uma divisão nítida.** Mesmo sistema, mesma execução:
+```python
+from src.telemetry import collect
 
-| Origem do caso | Acurácia |
-|---|---|
-| 57 escritos e conferidos à mão neste projeto | **96,5%** |
-| 215 importados de um conjunto externo | **67,0%** |
-
-Trinta pontos não são variação do modelo — são **qualidade de ground truth**. A
-maioria das falhas vem de perguntas sub-especificadas, em que mais de uma
-resposta é defensável: *"quais capítulos CID têm maior custo?"* não diz quantas
-linhas, e o gold trazia um `LIMIT 10` arbitrário.
-
-A lição de engenharia: **um conjunto de avaliação grande e frouxo mede menos que
-um pequeno e preciso.** Nas categorias em que a pergunta é inequívoca o
-desempenho se mantém alto — `armadilha` 10/10, `dado_corrompido` 3/3,
-`agregacao_simples` 22/23, `filtro` 86%.
-
-O ponto fraco é nítido e não é ambiguidade de enunciado: **`agregacao_complexa`,
-17/44 — 38,6%**, a pior categoria e a terceira maior. São as perguntas com
-janela, percentil, média móvel ou comparação entre dois recortes na mesma
-consulta. É aí que vale trabalhar.
-
-### Onde ficam os resultados
-
-Cada execução vira uma pasta numerada, e o índice põe todas em uma tabela:
-
-```
-eval/results/
-  indice.md          uma linha por execução — geral, execução, recusa, nota
-  eval_001/
-    resumo.md        o resultado em uma tela, com as falhas nomeadas
-    relatorio.json   o detalhe caso a caso (não versionado: 400 KB por rodada)
+with collect() as etapas:
+    resposta = agente.ask(pergunta)
+print(etapas)
 ```
 
-```bash
-.venv/bin/python -m eval.run_eval --nota "depois de reescrever a regra de sexo"
-```
-
-A `--nota` é o que faz duas linhas do índice serem comparáveis um mês depois. E
-**a acurácia varia uns 4 pontos entre execuções idênticas** — uma diferença
-menor que isso entre duas linhas é ruído, não sinal.
+Com `ask_stream`, consuma o iterador dentro do mesmo escopo. A telemetria não salva perguntas, respostas nem SQL. Os relatórios de avaliação armazenam esses campos separadamente para permitir auditoria das perguntas de teste.
 
 ### Outros testes
 
@@ -817,11 +775,17 @@ menor que isso entre duas linhas é ruído, não sinal.
 # agente
 .venv/bin/python eval/testa_graficos.py         # 7/7 — forma do gráfico, ponta a ponta
 .venv/bin/python eval/testa_reflexao.py         # 3/3 — reflexão, sem tocar o banco
+.venv/bin/python eval/testa_continuidade.py --completo
+.venv/bin/python eval/testa_investigacao.py
 .venv/bin/python eval/testa_painel_manual.py    # o catálogo do menu contra o banco real
+.venv/bin/python eval/testa_painel_manual.py --tudo  # combinações de campos e medidas
 
 # interface — rodam em segundos, sem navegador e sem banco
 node --experimental-strip-types frontend/scripts/testa_grade.mjs
 node --experimental-strip-types frontend/scripts/testa_paletas.mjs
+
+# Chromium via Playwright, com as chamadas HTTP simuladas
+(cd frontend && node scripts/testa_chat.mjs)
 ```
 
 `testa_painel_manual.py` é o que sustenta o menu manual. Como lá não há modelo
@@ -865,7 +829,7 @@ ele foi quem descobriu que o tema **padrão** já reprovava, com `--ink-subtle` 
 
 ## Limitações conhecidas
 
-**Da base**, e nenhuma engenharia resolve:
+**Da base usada nas avaliações históricas (SIHRD5):**
 
 - A unidade é a **internação**, não a pessoa. Reinternações contam várias vezes,
   e não existe identificador de paciente.
@@ -880,10 +844,8 @@ ele foi quem descobriu que o tema **padrão** já reprovava, com `--ink-subtle` 
 - A reflexão da investigação está provada em teste isolado (3/3 com evidências
   sintéticas), mas **ainda não disparou numa investigação real**: nos casos
   testados o plano inicial já vinha completo.
-- `agregacao_complexa` fica em 38,6%. Não é ruído nem ambiguidade de enunciado —
-  é limite real do sistema em consultas com janela, percentil e média móvel.
-- A acurácia é de **uma** execução, e o modelo varia: 15% das falhas passam numa
-  segunda tentativa. O número tem uma margem de uns 4 pontos.
+- A avaliação automática compara as linhas exigidas e ressalvas específicas.
+  Ainda falta revisar a redação em escala e medir a variabilidade entre execuções independentes.
 - O painel **reexecuta todos os widgets** a cada mudança de filtro. O endpoint já
   aceita `?only=` para limitar aos visíveis, e a tela ainda não usa: com poucos
   widgets não incomoda, com vinte vai.
@@ -909,7 +871,7 @@ ele foi quem descobriu que o tema **padrão** já reprovava, com `--ink-subtle` 
 |---|---|
 | [`docs/PROFILING.md`](docs/PROFILING.md) | o levantamento do banco que originou o dicionário |
 | [`knowledge/schema.yaml`](knowledge/schema.yaml) | as 20 regras, cada uma com a evidência que a motivou |
-| [`eval/ground_truth.yaml`](eval/ground_truth.yaml) | os 272 casos com SQL gold |
+| [`eval/ground_truth.yaml`](eval/ground_truth.yaml) | os 272 casos de desenvolvimento |
 | [`docs/gera_arquitetura.py`](docs/gera_arquitetura.py) | gera o diagrama acima, nas versões clara e escura |
 | [`src/paineis/filtros.py`](src/paineis/filtros.py) | por que um filtro inativo não entra na consulta |
 | [`src/themes/resposta.py`](src/themes/resposta.py) | as três guardas de responder a partir de um bloco |

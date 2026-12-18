@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 import re
+from time import perf_counter
 from collections.abc import Iterator
 from typing import Any
 
 from openai import OpenAI
 
+from . import telemetry
 from .config import settings
 
 _client: OpenAI | None = None
@@ -55,16 +57,10 @@ def client() -> OpenAI:
     return _client
 
 
-def complete(
-    *,
-    model: str,
-    system: str,
-    messages: list[dict[str, str]],
-    schema: dict[str, Any] | None = None,
-    schema_name: str = "resposta",
-    reasoning_effort: str | None = None,
-) -> str | dict:
-    """Chama o modelo. Com `schema`, devolve dict validado contra o JSON Schema."""
+def _parametros(
+    model: str, system: str, messages: list[dict[str, str]], reasoning_effort: str | None,
+    schema: dict[str, Any] | None = None, schema_name: str = "resposta",
+) -> dict[str, Any]:
     kwargs: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": system}, *messages],
@@ -77,9 +73,38 @@ def complete(
     if reasoning_effort and model.startswith(("gpt-5", "o3", "o4")):
         kwargs["reasoning_effort"] = reasoning_effort
 
-    resp = client().chat.completions.create(**kwargs)
+    return kwargs
+
+
+def _stream(kwargs: dict[str, Any]) -> Iterator[str]:
+    if telemetry.collecting():
+        kwargs["stream_options"] = {"include_usage": True}
+    start = perf_counter()
+    final = None
+    try:
+        for chunk in client().chat.completions.create(**kwargs, stream=True):
+            if getattr(chunk, "usage", None) is not None:
+                final = chunk
+            if chunk.choices and (pedaco := chunk.choices[0].delta.content):
+                yield pedaco
+    finally:
+        telemetry.record(kwargs, final, start)
+
+
+def complete(
+    *,
+    model: str,
+    system: str,
+    messages: list[dict[str, str]],
+    schema: dict[str, Any] | None = None,
+    schema_name: str = "resposta",
+    reasoning_effort: str | None = None,
+) -> str | dict:
+    """Chama o modelo. Com `schema`, devolve dict validado contra o JSON Schema."""
+    kwargs = _parametros(model, system, messages, reasoning_effort, schema, schema_name)
+    resp = telemetry.measured_create(client().chat.completions.create, **kwargs)
     content = resp.choices[0].message.content or ""
-    return json.loads(_repara_escapes(content)) if schema is not None else content
+    return carrega(content) if schema is not None else content
 
 
 def carrega(texto: str) -> dict:
@@ -104,24 +129,7 @@ def complete_json_streaming(
     os itens do plano aparecendo um a um é a diferença entre esperar e
     acompanhar. Nada aqui é enfeite: cada item mostrado acabou de chegar.
     """
-    kwargs: dict[str, Any] = {
-        "model": model,
-        "messages": [{"role": "system", "content": system}, *messages],
-        "stream": True,
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {"name": schema_name, "strict": True, "schema": schema},
-        },
-    }
-    if reasoning_effort and model.startswith(("gpt-5", "o3", "o4")):
-        kwargs["reasoning_effort"] = reasoning_effort
-
-    for chunk in client().chat.completions.create(**kwargs):
-        if not chunk.choices:
-            continue
-        pedaco = chunk.choices[0].delta.content
-        if pedaco:
-            yield pedaco
+    yield from _stream(_parametros(model, system, messages, reasoning_effort, schema, schema_name))
 
 
 def complete_streaming(
@@ -137,28 +145,19 @@ def complete_streaming(
     usuário lê enquanto é produzido. A geração de SQL continua não-streaming
     porque o JSON só serve completo.
     """
-    kwargs: dict[str, Any] = {
-        "model": model,
-        "messages": [{"role": "system", "content": system}, *messages],
-        "stream": True,
-    }
-    if reasoning_effort and model.startswith(("gpt-5", "o3", "o4")):
-        kwargs["reasoning_effort"] = reasoning_effort
-
-    for chunk in client().chat.completions.create(**kwargs):
-        if not chunk.choices:
-            continue
-        pedaco = chunk.choices[0].delta.content
-        if pedaco:
-            yield pedaco
+    yield from _stream(_parametros(model, system, messages, reasoning_effort))
 
 
 # JSON Schema da etapa de geração de SQL.
 SQL_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["answerable", "reasoning", "sql", "assumptions", "refusal", "chart"],
+    "required": ["answerable", "esclarecer_geografia", "reasoning", "sql", "assumptions", "refusal", "chart", "escalar"],
     "properties": {
+        "esclarecer_geografia": {
+            "type": "boolean",
+            "description": "Verdadeiro quando falta escolher residência ou local da internação para uma consulta possível. Nesse caso deixe sql vazio e answerable=false.",
+        },
         "answerable": {
             "type": "boolean",
             "description": "A pergunta pode ser respondida com as tabelas disponíveis?",
@@ -179,6 +178,18 @@ SQL_SCHEMA: dict[str, Any] = {
         "refusal": {
             "type": "string",
             "description": "Se answerable=false, explique o que falta na base. Senão, vazio.",
+        },
+        "escalar": {
+            "description": "Para um número ou até cinco categorias textuais com uma medida numérica, declare a coluna da medida, unidade e rótulo curto com recortes, período e perspectiva geográfica. Nunca antecipe valores. Ressalvas em assumptions. Use null para gráficos, explicações, análises ou pedidos compostos.",
+            "anyOf": [{"type": "null"}, {
+                "type": "object", "additionalProperties": False,
+                "required": ["coluna", "rotulo", "unidade"],
+                "properties": {
+                    "coluna": {"type": "string", "description": "Alias exato do SELECT."},
+                    "rotulo": {"type": "string"},
+                    "unidade": {"type": "string", "enum": ["contagem", "reais", "percentual_0_100", "pontos_percentuais", "dias", "anos", "outra_no_rotulo"]},
+                },
+            }],
         },
         # O modelo declara a FORMA do gráfico e quais colunas usar. Ele nunca
         # produz os pontos: quem monta a série é o frontend, a partir das linhas

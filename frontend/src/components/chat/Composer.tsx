@@ -19,6 +19,7 @@ export interface ComposerHandle {
 
 interface ComposerProps {
   busy: boolean;
+  bloqueado?: boolean;
   onSend: (texto: string) => void;
   onStop: () => void;
   /** Abre o painel que mostra o que um termo significa nesta base. */
@@ -26,7 +27,7 @@ interface ComposerProps {
 }
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(
-  ({ busy, onSend, onStop, onDefineTerm }, ref) => {
+  ({ busy, bloqueado, onSend, onStop, onDefineTerm }, ref) => {
     const [valor, setValor] = useState("");
     const area = useRef<HTMLTextAreaElement>(null);
 
@@ -75,7 +76,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
 
     function enviar() {
       const t = valor.trim();
-      if (!t || busy) return;
+      if (!t || busy || bloqueado) return;
       onSend(t);
       setValor("");
     }
@@ -131,7 +132,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
               size="icon"
               variant="primary"
               onClick={enviar}
-              disabled={!valor.trim()}
+              disabled={bloqueado || !valor.trim()}
               aria-label="Enviar pergunta"
             >
               <ArrowUp aria-hidden className="h-4 w-4" strokeWidth={2.5} />

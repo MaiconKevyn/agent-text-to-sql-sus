@@ -1,0 +1,13 @@
+round,id,status,rows,count
+1,gt_gt039,OK,3,
+1,gt_gt153,OK,1,2843719
+1,ctrl_causa,OK,1,437547
+1,ctrl_recusa_causa,OK,,
+2,gt_gt039,OK,3,
+2,gt_gt153,OK,1,2843719
+2,ctrl_causa,OK,1,437547
+2,ctrl_recusa_causa,OK,,
+3,gt_gt039,OK,3,
+3,gt_gt153,OK,1,2843719
+3,ctrl_causa,OK,1,437547
+3,ctrl_recusa_causa,OK,,

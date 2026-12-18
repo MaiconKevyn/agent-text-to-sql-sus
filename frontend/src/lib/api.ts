@@ -38,7 +38,7 @@ export async function* ask(
   if (history?.length) {
     url.searchParams.set(
       "history",
-      JSON.stringify(history.map((t) => ({ question: t.question, sql: t.sql }))),
+      JSON.stringify(history),
     );
   }
   yield* fluxo<StreamEvent>(url, signal);
@@ -80,11 +80,7 @@ export async function* fluxo<T>(url: URL, signal?: AbortSignal): AsyncGenerator<
           .map((l) => l.slice(5).trimStart())
           .join("\n");
         if (!payload) continue;
-        try {
-          yield JSON.parse(payload) as T;
-        } catch {
-          // Bloco truncado ou comentário do servidor: ignora e segue.
-        }
+        yield JSON.parse(payload) as T;
       }
     }
   } finally {
@@ -151,31 +147,9 @@ export async function* investigate(
   question: string,
   { signal }: { signal?: AbortSignal } = {},
 ): AsyncGenerator<InvestigationEvent> {
-  const url = `${BASE}/api/investigate?q=${encodeURIComponent(question)}`;
-  let resp: Response;
-  try {
-    resp = await fetch(url, { signal, headers: { Accept: "text/event-stream" } });
-  } catch (causa) {
-    throw new BackendOffline(String(causa));
-  }
-  if (!resp.ok || !resp.body) {
-    throw new Error(`A investigação falhou (HTTP ${resp.status}).`);
-  }
-
-  const leitor = resp.body.pipeThrough(new TextDecoderStream()).getReader();
-  let resto = "";
-  while (true) {
-    const { done, value } = await leitor.read();
-    if (done) break;
-    resto += value;
-    const partes = resto.split("\n\n");
-    resto = partes.pop() ?? "";
-    for (const parte of partes) {
-      const linha = parte.split("\n").find((l) => l.startsWith("data:"));
-      if (!linha) continue;
-      yield JSON.parse(linha.slice(5).trim()) as InvestigationEvent;
-    }
-  }
+  const url = new URL("/api/investigate", BASE);
+  url.searchParams.set("q", question);
+  yield* fluxo<InvestigationEvent>(url, signal);
 }
 
 /** Resolve um termo clínico nos códigos que ele significa nesta base. */

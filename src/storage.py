@@ -15,15 +15,26 @@ O modelo de cada documento fica com quem o usa; aqui só entram as garantias.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 import json
 import os
 import re
 import tempfile
 import threading
 from pathlib import Path
-from typing import Callable, Generic, TypeVar
+from typing import Generic, Protocol, TypeVar
 
-T = TypeVar("T")
+
+class Documento(Protocol):
+    id: str
+    atualizado_em: str
+
+    def toca(self) -> None: ...
+    def para_json(self) -> dict: ...
+
+
+T = TypeVar("T", bound=Documento)
 
 
 class DocumentoInexistente(KeyError):
@@ -41,32 +52,27 @@ class Documentos(Generic[T]):
         raiz: str | Path,
         prefixo: str,
         de_json: Callable[[dict], T],
-        para_json: Callable[[T], dict],
-        id_de: Callable[[T], str],
-        chave_ordem: Callable[[T], str],
+        inexistente: type[DocumentoInexistente] = DocumentoInexistente,
     ):
         self.raiz = Path(raiz)
         self.raiz.mkdir(parents=True, exist_ok=True)
         self.prefixo = prefixo
-        self._padrao = re.compile(rf"^{re.escape(prefixo)}_[0-9a-f]{{12}}$")
+        self._padrao = re.compile(rf"{re.escape(prefixo)}_[0-9a-f]{{12}}")
         self._de_json = de_json
-        self._para_json = para_json
-        self._id_de = id_de
-        self._chave_ordem = chave_ordem
-        # Um lock por processo. O servidor é single-writer na prática, e isto
-        # basta para dois pedidos concorrentes não se sobrescreverem.
+        self._inexistente = inexistente
         self._lock = threading.Lock()
 
     def _caminho(self, id_: str) -> Path:
-        if not self._padrao.match(id_):
-            raise DocumentoInexistente(id_)
+        if not self._padrao.fullmatch(id_):
+            raise self._inexistente(id_)
         return self.raiz / f"{id_}.json"
 
     def ler(self, id_: str) -> T:
-        caminho = self._caminho(id_)
-        if not caminho.exists():
-            raise DocumentoInexistente(id_)
-        return self._de_json(json.loads(caminho.read_text(encoding="utf-8")))
+        try:
+            dados = self._caminho(id_).read_text(encoding="utf-8")
+        except FileNotFoundError as exc:
+            raise self._inexistente(id_) from exc
+        return self._de_json(json.loads(dados))
 
     def listar(self) -> list[T]:
         """Todos os documentos, do mais recente para o mais antigo."""
@@ -77,24 +83,44 @@ class Documentos(Generic[T]):
             except (json.JSONDecodeError, OSError):
                 # Um arquivo corrompido não derruba a listagem inteira.
                 continue
-        return sorted(saida, key=self._chave_ordem, reverse=True)
+        return sorted(saida, key=lambda doc: doc.atualizado_em, reverse=True)
 
     def salvar(self, doc: T) -> T:
-        caminho = self._caminho(self._id_de(doc))
-        dados = json.dumps(self._para_json(doc), ensure_ascii=False, indent=1)
+        """Grava um documento inteiro. Para alterações parciais use editar."""
         with self._lock:
-            fd, temporario = tempfile.mkstemp(dir=self.raiz, suffix=".tmp")
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    f.write(dados)
-                os.replace(temporario, caminho)
-            except BaseException:
-                Path(temporario).unlink(missing_ok=True)
-                raise
+            self._gravar(doc)
         return doc
 
-    def apagar(self, id_: str) -> None:
+    @contextmanager
+    def editar(self, id_: str) -> Iterator[T]:
+        """Lê, modifica e substitui sob a mesma trava por instância.
+
+        Só para alterações locais curtas. SQL e inferência ficam fora do bloco.
+        Em caso de exceção o documento em disco continua intacto.
+        """
+        with self._lock:
+            doc = self.ler(id_)
+            yield doc
+            if doc.id != id_:
+                raise ValueError("A edição não pode mudar o id do documento.")
+            doc.toca()
+            self._gravar(doc)
+
+    def _gravar(self, doc: T) -> None:
+        caminho = self._caminho(doc.id)
+        dados = json.dumps(doc.para_json(), ensure_ascii=False, indent=1)
+        fd, temporario = tempfile.mkstemp(dir=self.raiz, suffix=".tmp")
         try:
-            self._caminho(id_).unlink(missing_ok=True)
-        except DocumentoInexistente:
-            pass
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(dados)
+            os.replace(temporario, caminho)
+        except BaseException:
+            Path(temporario).unlink(missing_ok=True)
+            raise
+
+    def apagar(self, id_: str) -> None:
+        with self._lock:
+            try:
+                self._caminho(id_).unlink(missing_ok=True)
+            except DocumentoInexistente:
+                pass

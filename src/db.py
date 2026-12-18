@@ -8,6 +8,7 @@ A defesa é em duas camadas:
 """
 from __future__ import annotations
 
+import json
 import re
 import threading
 from dataclasses import dataclass, field
@@ -20,9 +21,10 @@ from urllib.parse import unquote, urlparse
 import duckdb
 
 from .config import settings
+from .telemetry import timed
 
-# Tabelas que o chatbot nunca deve consultar (staging + dimensões vazias).
-FORBIDDEN_TABLES = {"_staging_internacoes", "hospital", "socioeconomico"}
+# Tabelas de staging ficam fora das consultas analíticas.
+FORBIDDEN_TABLES = {"_staging_internacoes"}
 
 _WRITE_KEYWORDS = {
     "insert", "update", "delete", "drop", "create", "alter", "truncate",
@@ -122,12 +124,12 @@ def validate_sql(sql: str) -> str:
         raise UnsafeQueryError(f"Comando não permitido: {', '.join(sorted(banned))}.")
 
     hit = tokens & {t.lower() for t in FORBIDDEN_TABLES}
+    hit.update(re.findall(r"\bstg_\w+", lowered))
     if hit:
         names = ", ".join(sorted(hit))
         raise UnsafeQueryError(
             f"Tabela proibida: {names}. "
-            "`_staging_internacoes` é carga intermediária; `hospital` e "
-            "`socioeconomico` estão vazias."
+            "Consulte as tabelas analíticas do SIHRD9."
         )
 
     return sql.strip().rstrip(";")
@@ -163,6 +165,30 @@ def enforce_limit(sql: str, limit: int | None = None) -> tuple[str, int | None]:
     return f"{sql.rstrip().rstrip(';')}\nLIMIT {applied}", applied
 
 
+def _combines_rounded_operands(node: Any) -> bool:
+    """Check expressions in the DuckDB parse tree, ignoring literals and SQL comments."""
+    if isinstance(node, list):
+        return any(_combines_rounded_operands(child) for child in node)
+    if not isinstance(node, dict):
+        return False
+    if node.get("function_name") in {"+", "-", "*", "/"} and len(node.get("children", [])) == 2:
+        if any(child.get("function_name") == "round" for child in node["children"]):
+            return True
+    return any(_combines_rounded_operands(child) for child in node.values())
+
+
+def _referenced_columns(node: Any):
+    """Nomes de colunas na árvore, sem contar aliases, comentários ou literais."""
+    if isinstance(node, list):
+        for child in node:
+            yield from _referenced_columns(child)
+    elif isinstance(node, dict):
+        if node.get("class") == "COLUMN_REF":
+            yield node["column_names"][-1].upper()
+        for child in node.values():
+            yield from _referenced_columns(child)
+
+
 class Database:
     """Wrapper fino sobre a conexão DuckDB read-only."""
 
@@ -170,8 +196,16 @@ class Database:
         self.path = _parse_database_path(path or settings.database_path)
         self._con = duckdb.connect(self.path, read_only=True)
         self._con.execute(f"PRAGMA threads={threads}")
+        # Painéis salvos antes do SIHRD9 usam o nome plural do fato.
+        fact_names = self._con.execute(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main' "
+            "AND table_name IN ('internacao', 'internacoes')"
+        ).fetchall()
+        if fact_names == [('internacao',)]:
+            self._con.execute("CREATE TEMP VIEW internacoes AS SELECT * FROM main.internacao")
         self._lock = threading.Lock()
 
+    @timed("execucao")
     def run(
         self,
         sql: str,
@@ -200,8 +234,8 @@ class Database:
 
         start = time.perf_counter()
         with self._lock:
-            # Cursor separado permite interromper sem derrubar a conexão.
-            cur = self._con.cursor()
+            # A conexão sob o lock enxerga a view temporária dos painéis salvos.
+            cur = self._con
             timer = threading.Timer(settings.query_timeout_s, cur.interrupt)
             timer.start()
             try:
@@ -210,7 +244,7 @@ class Database:
                 rows = cur.fetchall()
             finally:
                 timer.cancel()
-                cur.close()
+                timer.join()
         elapsed = time.perf_counter() - start
 
         # Se o resultado bateu exatamente no LIMIT injetado, provavelmente há
@@ -231,10 +265,27 @@ class Database:
             extra={"hit_injected_limit": hit_limit, "applied_limit": applied_limit},
         )
 
-    def explain(self, sql: str) -> str:
+    @timed("validacao")
+    def explain(
+        self, sql: str, *, question: str | None = None, required_columns: set[str] | None = None
+    ) -> str:
         """Valida a query sem executá-la (pega erro de sintaxe/coluna inexistente)."""
         sql = validate_sql(sql)
         with self._lock:
+            check_rounding = (
+                question is not None and re.search(r"\bround\s*\(", sql, re.I)
+                and not re.search(r"arredond|truncad|aproximad", question, re.I)
+            )
+            if check_rounding or required_columns:
+                tree = json.loads(self._con.execute("SELECT json_serialize_sql(?)", [sql]).fetchone()[0])
+                if required_columns:
+                    missing = required_columns.difference(_referenced_columns(tree))
+                    if missing:
+                        raise ValueError("Faltou aplicar o indicador solicitado no cálculo: "
+                                         + ", ".join(sorted(missing)))
+                if check_rounding and _combines_rounded_operands(tree):
+                    raise ValueError("Operandos arredondados antes da aritmética. Preserve a precisão "
+                                     "em cada parcela e arredonde somente a expressão final.")
             return self._con.execute(f"EXPLAIN {sql}").fetchall()[0][1]
 
     def close(self) -> None:

@@ -7,13 +7,13 @@ conferir — então o SQL precisa vir de algo que já esteja certo antes de algu
 clicar.
 
 Este arquivo é esse algo. Cada campo carrega quatro coisas que o
-`knowledge/schema.yaml` documenta e que ninguém acerta por adivinhação:
+`knowledge/sihrd9.yaml` documenta e que ninguém acerta por adivinhação:
 
   O MOLDE DO FILTRO, que tem de se bastar — só `i.<coluna>` e subconsultas,
   nunca um join, porque o fragmento é colado dentro de widgets que talvez não
   tenham aquele join.
 
-  O RÓTULO LEGÍVEL, que quase sempre mora em outra tabela. SEXO é 1 e 3 no fato;
+  O RÓTULO LEGÍVEL, que quase sempre mora em outra tabela. SEXO guarda um código no fato;
   quem lê o eixo quer "Masculino" e "Feminino". As duas expressões são distintas
   de propósito: o filtro compara código, o eixo mostra descrição.
 
@@ -21,11 +21,6 @@ Este arquivo é esse algo. Cada campo carrega quatro coisas que o
   tem nulo. Deixar isso para quem monta o gráfico é garantir que metade dos
   gráficos manuais nasça com lixo dentro.
 
-  O QUE NÃO SE DEVE OFERECER. GESTRISCO está corrompida (TRUE em 99,6% das
-  linhas, inclusive em 58,8 milhões de homens), UTI_INT_TO é zero em todas as
-  linhas menos 29, `hospital` está vazia. Um campo que não está aqui não aparece
-  no menu — e essa é a forma mais barata de impedir um gráfico errado: não
-  deixar que ele seja montável.
 """
 
 from __future__ import annotations
@@ -144,7 +139,10 @@ class Medida:
 # --------------------------------------------------------------------------- #
 J_MUN = "LEFT JOIN municipios mu ON mu.CO_MUNICIPIO_6D = i.MUNIC_RES"
 J_CID = "LEFT JOIN cid cd ON cd.CID = i.DIAG_PRINC"
-J_PROC = "LEFT JOIN procedimentos pc ON pc.PROC_REA = i.PROC_REA"
+J_PROC = (
+    "LEFT JOIN (SELECT DISTINCT N_AIH, PROC_REA FROM internacao_procedimento) ip ON ip.N_AIH = i.N_AIH "
+    "LEFT JOIN procedimentos pc ON pc.PROC_REA = ip.PROC_REA"
+)
 J_SEXO = "LEFT JOIN sexo sx ON sx.SEXO = i.SEXO"
 J_RACA = "LEFT JOIN raca_cor rc ON rc.RACA_COR = i.RACA_COR"
 J_CAR = "LEFT JOIN car_int ci ON ci.CAR_INT = i.CAR_INT"
@@ -182,15 +180,12 @@ CAMPOS: tuple[Campo, ...] = (
         chave="i.DT_SAIDA",
         tipo="data",
         filtros=(DATA,),
-        dominio="SELECT min(DT_SAIDA), max(DT_SAIDA) FROM internacoes WHERE DT_SAIDA IS NOT NULL",
+        dominio="SELECT min(DT_SAIDA), max(DT_SAIDA) FROM internacao WHERE DT_SAIDA IS NOT NULL",
         condicao="i.DT_SAIDA IS NOT NULL",
         # Só recorta, não agrupa: um eixo com um dia por categoria daria 5.844
         # barras. Para ver ao longo do tempo existem "Ano" e "Mês (série)".
         agrupavel=False,
-        nota=(
-            "Data de alta, que é o critério de competência da base: 2007-08-01 a "
-            "2023-12-31. Recorte com dia exato — para ver a evolução, agrupe por ano ou mês."
-        ),
+        nota="Data da alta hospitalar.",
     ),
     Campo(
         id="data_internacao",
@@ -199,14 +194,10 @@ CAMPOS: tuple[Campo, ...] = (
         chave="i.DT_INTER",
         tipo="data",
         filtros=(DATA,),
-        dominio="SELECT min(DT_INTER), max(DT_INTER) FROM internacoes WHERE DT_INTER IS NOT NULL",
+        dominio="SELECT min(DT_INTER), max(DT_INTER) FROM internacao WHERE DT_INTER IS NOT NULL",
         condicao="i.DT_INTER IS NOT NULL",
         agrupavel=False,
-        nota=(
-            "Data de ENTRADA, e ela vai bem antes do início da base — o mínimo é 1995, "
-            "porque internações longas entram na base só quando recebem alta. "
-            "Para recorte de período, prefira a data de saída."
-        ),
+        nota="Data de entrada da internação.",
     ),
     Campo(
         id="ano",
@@ -216,16 +207,13 @@ CAMPOS: tuple[Campo, ...] = (
         tipo="numero",
         filtros=(FAIXA,),
         dominio=(
-            "SELECT min(year(DT_SAIDA)), max(year(DT_SAIDA)) FROM internacoes "
+            "SELECT min(year(DT_SAIDA)), max(year(DT_SAIDA)) FROM internacao "
             "WHERE DT_SAIDA IS NOT NULL"
         ),
         condicao="i.DT_SAIDA IS NOT NULL",
-        distintos=17,
+        distintos=18,
         ordinal=True,
-        nota=(
-            "Pela data de SAÍDA, que é o critério de competência da base. "
-            "2007 tem só ago-dez: é um ano parcial e não compara com os outros."
-        ),
+        nota="Ano da data de saída.",
     ),
     Campo(
         id="ano_mes",
@@ -234,9 +222,9 @@ CAMPOS: tuple[Campo, ...] = (
         chave="strftime(i.DT_SAIDA, '%Y-%m')",
         tipo="categoria",
         condicao="i.DT_SAIDA IS NOT NULL",
-        distintos=197,
+        distintos=216,
         ordinal=True,
-        nota="Série mensal de 2007-08 a 2023-12.",
+        nota="Mês e ano da alta hospitalar.",
     ),
     Campo(
         id="mes",
@@ -247,7 +235,7 @@ CAMPOS: tuple[Campo, ...] = (
         filtros=(MULTIPLA,),
         dominio=(
             "SELECT month(DT_SAIDA) AS v, month(DT_SAIDA) AS r, count(*) AS n "
-            "FROM internacoes WHERE DT_SAIDA IS NOT NULL GROUP BY 1,2 ORDER BY 1"
+            "FROM internacao WHERE DT_SAIDA IS NOT NULL GROUP BY 1,2 ORDER BY 1"
         ),
         condicao="i.DT_SAIDA IS NOT NULL",
         distintos=12,
@@ -265,11 +253,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="sx.DESCRICAO",
         junta=J_SEXO,
         dominio=(
-            "SELECT i.SEXO AS v, s.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.SEXO AS v, s.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN sexo s ON s.SEXO = i.SEXO GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=2,
-        nota="No fato só existem 1 (masculino) e 3 (feminino); o código 2 nunca aparece.",
+        nota="Códigos e descrições da dimensão sexo.",
     ),
     Campo(
         id="faixa_etaria",
@@ -280,7 +268,7 @@ CAMPOS: tuple[Campo, ...] = (
         filtros=(MULTIPLA,),
         dominio=(
             f"SELECT {FAIXA_ETARIA} AS v, {FAIXA_ETARIA} AS r, count(*) AS n "
-            "FROM internacoes i WHERE i.IDADE BETWEEN 0 AND 120 GROUP BY 1,2 ORDER BY 1"
+            "FROM internacao i WHERE i.IDADE BETWEEN 0 AND 120 GROUP BY 1,2 ORDER BY 1"
         ),
         condicao="i.IDADE BETWEEN 0 AND 120",
         distintos=8,
@@ -297,11 +285,11 @@ CAMPOS: tuple[Campo, ...] = (
         chave="i.IDADE",
         tipo="numero",
         filtros=(FAIXA,),
-        dominio="SELECT min(IDADE), max(IDADE) FROM internacoes WHERE IDADE BETWEEN 0 AND 120",
+        dominio="SELECT min(IDADE), max(IDADE) FROM internacao WHERE IDADE BETWEEN 0 AND 120",
         condicao="i.IDADE BETWEEN 0 AND 120",
         distintos=121,
         ordinal=True,
-        nota="Anos completos. A base registra até 130; acima de 120 é lixo e fica de fora.",
+        nota="Idade em anos completos. O filtro do painel usa o intervalo de 0 a 120.",
     ),
     Campo(
         id="raca_cor",
@@ -313,14 +301,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="rc.DESCRICAO",
         junta=J_RACA,
         dominio=(
-            "SELECT i.RACA_COR AS v, r.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.RACA_COR AS v, r.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN raca_cor r ON r.RACA_COR = i.RACA_COR GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=6,
-        nota=(
-            "29,2% dos registros são 'Sem informação' — a segunda categoria mais "
-            "frequente, à frente de 'Branca'. Não esconda essa fatia."
-        ),
+        nota="Categorias sem correspondência na dimensão precisam ser consideradas ao interpretar a distribuição.",
     ),
     # -- Clínico ----------------------------------------------------------- #
     Campo(
@@ -333,10 +318,10 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="CASE WHEN i.MORTE THEN 'Óbito' ELSE 'Alta' END",
         dominio=(
             "SELECT MORTE AS v, CASE WHEN MORTE THEN 'Óbito' ELSE 'Alta' END AS r, "
-            "count(*) AS n FROM internacoes GROUP BY 1,2 ORDER BY 3 DESC"
+            "count(*) AS n FROM internacao GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=2,
-        nota="Óbito durante a internação: 4,07% do total.",
+        nota="Óbito ocorrido durante a internação.",
     ),
     Campo(
         id="cid_capitulo",
@@ -349,7 +334,7 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="cd.DS_CAPITULO",
         junta=J_CID,
         dominio=(
-            "SELECT c.DS_CAPITULO AS v, c.DS_CAPITULO AS r, count(*) AS n FROM internacoes i "
+            "SELECT c.DS_CAPITULO AS v, c.DS_CAPITULO AS r, count(*) AS n FROM internacao i "
             "JOIN cid c ON c.CID = i.DIAG_PRINC GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=22,
@@ -366,7 +351,7 @@ CAMPOS: tuple[Campo, ...] = (
         junta=J_CID,
         dominio=(
             "SELECT i.DIAG_PRINC AS v, coalesce(c.DS_CATEGORIA, i.DIAG_PRINC) AS r, "
-            "count(*) AS n FROM internacoes i LEFT JOIN cid c ON c.CID = i.DIAG_PRINC "
+            "count(*) AS n FROM internacao i LEFT JOIN cid c ON c.CID = i.DIAG_PRINC "
             "GROUP BY 1,2 ORDER BY 3 DESC LIMIT 40"
         ),
         nota="Diagnóstico principal. Como filtro, as 40 categorias mais frequentes da base.",
@@ -375,11 +360,11 @@ CAMPOS: tuple[Campo, ...] = (
         id="procedimento",
         rotulo="Procedimento",
         grupo="Clínico",
-        chave="i.PROC_REA",
+        chave="ip.PROC_REA",
         tipo="categoria",
-        rotulo_sql="coalesce(pc.NOME_PROC, i.PROC_REA)",
+        rotulo_sql="coalesce(pc.NOME_PROC, ip.PROC_REA)",
         junta=J_PROC,
-        nota="1.928 procedimentos distintos aparecem no fato.",
+        nota="Uma AIH pode ter mais de um procedimento. Dentro de cada código a AIH conta uma vez.",
     ),
     Campo(
         id="especialidade",
@@ -391,11 +376,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="ep.DESCRICAO",
         junta=J_ESPEC,
         dominio=(
-            "SELECT i.ESPEC AS v, e.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.ESPEC AS v, e.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN especialidade e ON e.ESPEC = i.ESPEC GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=16,
-        nota="No fato só aparecem 1-14, 17 e 87. Os códigos de UTI não saem daqui.",
+        nota="Especialidade do leito registrada na AIH.",
     ),
     Campo(
         id="uti",
@@ -408,10 +393,10 @@ CAMPOS: tuple[Campo, ...] = (
         dominio=(
             "SELECT MARCA_UTI > 0 AS v, "
             "CASE WHEN MARCA_UTI > 0 THEN 'Com UTI' ELSE 'Sem UTI' END AS r, "
-            "count(*) AS n FROM internacoes GROUP BY 1,2 ORDER BY 3 DESC"
+            "count(*) AS n FROM internacao GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=2,
-        nota="6,3% das internações usaram UTI.",
+        nota="Uso de UTI registrado na AIH.",
     ),
     Campo(
         id="tipo_uti",
@@ -423,7 +408,7 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="ut.DESCRICAO",
         junta=J_UTI,
         dominio=(
-            "SELECT i.MARCA_UTI AS v, u.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.MARCA_UTI AS v, u.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN marca_uti u ON u.MARCA_UTI = i.MARCA_UTI WHERE i.MARCA_UTI > 0 "
             "GROUP BY 1,2 ORDER BY 3 DESC"
         ),
@@ -442,7 +427,7 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="ci.DESCRICAO",
         junta=J_CAR,
         dominio=(
-            "SELECT i.CAR_INT AS v, c.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.CAR_INT AS v, c.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN car_int c ON c.CAR_INT = i.CAR_INT GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=6,
@@ -458,11 +443,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="cx.DESCRICAO",
         junta=J_COMPLEX,
         dominio=(
-            "SELECT i.COMPLEX AS v, c.DESCRICAO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.COMPLEX AS v, c.DESCRICAO AS r, count(*) AS n FROM internacao i "
             "LEFT JOIN complexidade c ON c.COMPLEX = i.COMPLEX GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=3,
-        nota="No fato só aparecem 'Não informado', 'Média' e 'Alta complexidade'.",
+        nota="Complexidade conforme o código registrado na AIH e a descrição da dimensão.",
     ),
     Campo(
         id="dias_perm",
@@ -471,12 +456,9 @@ CAMPOS: tuple[Campo, ...] = (
         chave="i.DIAS_PERM",
         tipo="numero",
         filtros=(FAIXA,),
-        dominio="SELECT min(DIAS_PERM), max(DIAS_PERM) FROM internacoes",
+        dominio="SELECT min(DIAS_PERM), max(DIAS_PERM) FROM internacao",
         ordinal=True,
-        nota=(
-            "Média de 5,06 dias. O máximo é 5.476, mas 99,99% das internações "
-            "duram até um ano — a ponta do controle cobre um punhado de casos."
-        ),
+        nota="Dias de permanência registrados na internação.",
     ),
     Campo(
         id="val_tot",
@@ -485,12 +467,9 @@ CAMPOS: tuple[Campo, ...] = (
         chave="i.VAL_TOT",
         tipo="numero",
         filtros=(FAIXA,),
-        dominio="SELECT 0, CAST(ceil(max(VAL_TOT)) AS BIGINT) FROM internacoes",
+        dominio="SELECT 0, CAST(ceil(max(VAL_TOT)) AS BIGINT) FROM internacao",
         ordinal=True,
-        nota=(
-            "Valores NOMINAIS, sem correção inflacionária. Média R$ 1.472,30 e "
-            "máximo R$ 537.768 — 98,97% das AIH ficam abaixo de R$ 20 mil."
-        ),
+        nota="Valor aprovado em reais nominais.",
     ),
     # -- Geografia --------------------------------------------------------- #
     Campo(
@@ -504,11 +483,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="mu.SG_UF",
         junta=J_MUN,
         dominio=(
-            "SELECT m.SG_UF AS v, m.SG_UF AS r, count(*) AS n FROM internacoes i "
+            "SELECT m.SG_UF AS v, m.SG_UF AS r, count(*) AS n FROM internacao i "
             "JOIN municipios m ON m.CO_MUNICIPIO_6D = i.MUNIC_RES GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=27,
-        nota="RESIDÊNCIA do paciente, não onde fica o hospital — a base não tem o hospital.",
+        nota="UF de residência do paciente.",
     ),
     Campo(
         id="regiao",
@@ -529,7 +508,7 @@ CAMPOS: tuple[Campo, ...] = (
             + REGIAO.format(uf="m.SG_UF")
             + " AS v, "
             + REGIAO.format(uf="m.SG_UF")
-            + " AS r, count(*) AS n FROM internacoes i "
+            + " AS r, count(*) AS n FROM internacao i "
             "JOIN municipios m ON m.CO_MUNICIPIO_6D = i.MUNIC_RES GROUP BY 1,2 ORDER BY 3 DESC"
         ),
         distintos=5,
@@ -545,11 +524,11 @@ CAMPOS: tuple[Campo, ...] = (
         rotulo_sql="coalesce(mu.NO_MUNICIPIO, i.MUNIC_RES::VARCHAR)",
         junta=J_MUN,
         dominio=(
-            "SELECT i.MUNIC_RES AS v, m.NO_MUNICIPIO AS r, count(*) AS n FROM internacoes i "
+            "SELECT i.MUNIC_RES AS v, m.NO_MUNICIPIO AS r, count(*) AS n FROM internacao i "
             "JOIN municipios m ON m.CO_MUNICIPIO_6D = i.MUNIC_RES GROUP BY 1,2 "
             "ORDER BY 3 DESC LIMIT 40"
         ),
-        nota="5.590 municípios. Como filtro, os 40 com mais internações.",
+        nota="Município de residência. O filtro lista os mais frequentes.",
     ),
 )
 

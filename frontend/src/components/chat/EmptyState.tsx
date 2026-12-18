@@ -30,8 +30,8 @@ export function EmptyState({ onPick }: EmptyStateProps) {
         className="mt-2 max-w-md animate-fade-up text-pretty text-[14px] leading-relaxed text-ink-muted"
         style={{ animationDelay: "80ms" }}
       >
-        {nf.format(144386772)} internações hospitalares registradas entre agosto de 2007 e
-        dezembro de 2023. Escreva em português — a consulta SQL é gerada e executada para você.
+        {nf.format(211824495)} internações hospitalares registradas entre janeiro de 2008 e
+        dezembro de 2025. Escreva em português — a consulta SQL é gerada e executada para você.
       </p>
 
       <ul className="mt-8 grid w-full gap-2 sm:grid-cols-2">

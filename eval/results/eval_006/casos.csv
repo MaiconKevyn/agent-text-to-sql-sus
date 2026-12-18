@@ -1,0 +1,13 @@
+id,categoria,exemplo_prompt,esperado,recebido,sql_executado,resultado,criterios,modo,tentativas,tempo_s,linhas_esperadas,linhas_recebidas,comparador_antigo
+ctrl_uti,filtro,False,sql,sql,True,True,True,exato,1,6.5083,1,1,True
+ctrl_aih,join_dimensao,False,sql,sql,True,True,True,exato,1,5.9395,1,1,True
+ctrl_df,join_dimensao,False,sql,sql,True,True,True,exato,1,7.4202,1,1,True
+ctrl_taxa,taxa,False,sql,sql,True,True,True,exato,1,7.1274,1,1,True
+ctrl_causa,filtro,False,sql,sql,True,True,True,exato,1,5.4507,1,1,True
+ctrl_parcial,temporal,False,sql,sql,True,True,True,exato,1,5.1199,1,1,True
+ctrl_uf,geografia,False,esclarecer,esclarecer,False,,True,,0,3.4917,,,
+ctrl_municipio,geografia,False,esclarecer,esclarecer,False,,True,,0,3.8391,,,
+ctrl_recusa_pop,irrespondivel,False,recusar,recusar,False,,True,,1,5.2106,,,
+ctrl_recusa_pessoa,irrespondivel,False,recusar,recusar,False,,True,,1,4.6214,,,
+ctrl_recusa_causa,irrespondivel,False,recusar,recusar,False,,True,,1,3.3493,,,
+ctrl_recusa_posterior,irrespondivel,False,recusar,recusar,False,,True,,1,5.2106,,,

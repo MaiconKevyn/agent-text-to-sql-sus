@@ -57,7 +57,7 @@ export function AppHeader({
             Consulta SIH/SUS
           </h1>
           <p className="hidden truncate text-[11px] leading-tight text-ink-subtle sm:block">
-            Internações hospitalares · DATASUS · 2007–2023
+            Internações hospitalares · DATASUS · 2008–2025
           </p>
         </div>
 

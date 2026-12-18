@@ -21,8 +21,8 @@ from .db import Database
 console = Console()
 
 BANNER = """\
-[bold cyan]Chatbot SIH/SUS[/] — perguntas em português sobre 144 milhões de internações \
-hospitalares do SUS (2007-2023).
+[bold cyan]Chatbot SIH/SUS[/] — perguntas em português sobre 211 milhões de internações \
+hospitalares do SUS (2008-2025).
 
 Exemplos:
   • Quantas internações de mulheres houve em 2019?
@@ -37,6 +37,9 @@ Perguntas de acompanhamento funcionam: depois de uma resposta, pergunte
 
 
 def render(result: AgentResult, show_sql: bool = True) -> None:
+    if result.clarify_geography:
+        console.print(Panel(result.answer, title="Recorte geográfico"))
+        return
     if not result.answerable:
         console.print(Panel(result.answer, title="[yellow]Fora do alcance da base[/]",
                             border_style="yellow"))

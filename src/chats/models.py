@@ -36,8 +36,12 @@ class Rodada:
     continuidade: dict | None = None
     em: str = field(default_factory=_agora)
 
+    esclarecer_geografia: bool = False
+    id: str = ""  # Opcional para conversas anteriores ao suporte a retentativas.
+
     def para_json(self) -> dict:
         return {
+            **({"id": self.id} if self.id else {}),
             "question": self.pergunta,
             "text": self.texto,
             "sql": self.sql,
@@ -46,12 +50,15 @@ class Rodada:
             "assumptions": self.suposicoes,
             "continuity": self.continuidade,
             "at": self.em,
+            "clarifyGeography": self.esclarecer_geografia,
         }
 
     @classmethod
     def de_json(cls, d: dict) -> Rodada:
         return cls(
+            id=str(d.get("id") or ""),
             pergunta=str(d.get("question") or ""),
+            esclarecer_geografia=d.get("clarifyGeography") is True,
             texto=str(d.get("text") or ""),
             sql=d.get("sql"),
             resultado=d.get("result"),
@@ -78,6 +85,8 @@ class Chat:
         self.atualizado_em = _agora()
 
     def acrescenta(self, rodada: Rodada) -> None:
+        if rodada.id and any(r.id == rodada.id for r in self.rodadas):
+            return
         self.rodadas.append(rodada)
         # O título sai da PRIMEIRA pergunta. "Conversa de 25/07 23:41" não é
         # encontrável seis dias depois; "Quantas mortes por covid?" é. E sai
@@ -86,7 +95,6 @@ class Chat:
         if not self.titulo and rodada.pergunta:
             t = " ".join(rodada.pergunta.split())
             self.titulo = t[: MAX_TITULO - 1] + "…" if len(t) > MAX_TITULO else t
-        self.toca()
 
     def para_json(self, *, com_rodadas: bool = True) -> dict:
         base = {

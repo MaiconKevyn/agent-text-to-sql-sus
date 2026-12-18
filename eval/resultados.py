@@ -1,36 +1,9 @@
-"""Onde cada execução da avaliação é guardada, e como as execuções se comparam.
-
-Antes disto havia um arquivo só, `eval/eval_report.json`, reescrito a cada
-rodada. Duas consequências, e a segunda é a que importa:
-
-  A MEDIÇÃO ANTERIOR ERA PERDIDA. Rodar de novo apagava o que se tinha antes de
-  mexer no prompt — justamente a metade da comparação.
-
-  E SEM COMPARAÇÃO NÃO HÁ COMO SABER SE UMA MUDANÇA AJUDOU. A acurácia deste
-  agente varia de uns 4 pontos entre execuções idênticas: 15% das falhas passam
-  numa segunda tentativa, sem nada mudar no código. Um número solto não
-  distingue melhora de ruído; só a série distingue.
-
-Daí a forma: uma pasta por execução, numerada em ordem de acontecimento, e um
-índice que põe todas em uma tabela.
-
-    eval/results/
-      indice.md            uma linha por execução — é o que se lê primeiro
-      eval_001/
-        resumo.md          o que dá para ler sem ferramenta
-        relatorio.json     o detalhe caso a caso
-      eval_002/
-        …
-
-O número tem três dígitos porque `eval_10` vem antes de `eval_2` em qualquer
-ordenação de texto — no `ls`, no navegador de arquivos, no próprio índice.
-"""
+"""Uma pasta por medição, com relatório local, resumo e índice por versão."""
 
 from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
 from pathlib import Path
 
 RESULTADOS = Path(__file__).resolve().parent / "results"
@@ -41,7 +14,9 @@ def execucoes() -> list[Path]:
     """As pastas de execução existentes, da mais antiga para a mais nova."""
     if not RESULTADOS.is_dir():
         return []
-    achadas = [(int(m.group(1)), p) for p in RESULTADOS.iterdir() if (m := _NOME.match(p.name))]
+    achadas = [
+        (int(m.group(1)), p) for p in RESULTADOS.iterdir() if (m := _NOME.match(p.name))
+    ]
     return [p for _, p in sorted(achadas)]
 
 
@@ -90,44 +65,76 @@ def escrever_resumo(pasta: Path, dados: dict, comando: str, nota: str = "") -> P
     três semanas depois.
     """
     r = dados["results"]
-    respondiveis = [x for x in r if x["expect_answerable"]]
-    recusaveis = [x for x in r if not x["expect_answerable"]]
     falhas = [x for x in r if not x["correct"]]
+    sql = [x for x in r if x["expected_action"] == "sql"]
+    refusals = [x for x in r if x["expected_action"] == "recusar"]
+    geo = [x for x in r if x["expected_action"] == "esclarecer"]
+    seen = [x for x in r if x["in_prompt"]]
 
-    def pct(a: int, b: int) -> str:
-        return f"{a}/{b} ({100*a/b:.1f}%)" if b else "—"
+    def pct(a, b):
+        return f"{a}/{b} ({100 * a / b:.1f}%)" if b else "—"
 
+    def row(label, group, key="correct"):
+        return f"| {label} | {pct(sum(bool(x[key]) for x in group), len(group))} |"
+
+    population = f"{dados['base'][0]:,}".replace(",", ".")
     linhas = [
-        f"# Execução {pasta.name.removeprefix('eval_').lstrip('0') or '0'}",
+        f"# Execução {dados['run']} · {dados['benchmark']}",
         "",
-        f"- **quando** {dados['timestamp']}",
-        f"- **modelo** `{dados['model']}`",
-        f"- **comando** `{comando}`",
+        f"- {dados['timestamp']} · SQL `{dados['model']}` · resposta `{dados['answer_model']}`",
+        f"- {population} internações · DuckDB {dados['duckdb']} · {dados['workers']} solicitações em paralelo no máximo",
+        f"- `{comando}`",
     ]
-    if nota:
-        linhas.append(f"- **nota** {nota}")
-    # Quando não há irrespondíveis na execução, "acurácia geral" e "execution
-    # accuracy" são o MESMO número calculado sobre o mesmo conjunto. Publicar os
-    # dois obriga quem lê a conferir se são iguais por acaso ou por construção,
-    # e a resposta é sempre "por construção". Então vira uma linha só, e o que se
-    # afirma é sobre os casos que rodaram — nada sobre os que não rodaram.
-    if recusaveis:
-        resultado = [
-            f"| Acurácia geral | {pct(sum(x['correct'] for x in r), len(r))} |",
-            f"| Execution accuracy | {pct(sum(x['correct'] for x in respondiveis), len(respondiveis))} |",
-            f"| Recusa correta | {pct(sum(x['correct'] for x in recusaveis), len(recusaveis))} |",
-        ]
-    else:
-        resultado = [
-            f"| Casos avaliados | {len(r)} |",
-            f"| Acurácia | {pct(sum(x['correct'] for x in r), len(r))} |",
-        ]
-        if (fora := dados.get("skipped", 0)) and dados.get("recusa") == "exclui":
-            # Uma linha factual, não um alerta: a execução é legítima, só não
-            # é a mesma medição de uma rodada com os irrespondíveis dentro.
-            resultado.append(
-                f"| Fora desta execução | {fora} casos irrespondíveis (`--recusa exclui`) |"
+    if dados.get("source_run"):
+        linhas.append(
+            f"- Os tempos e as respostas pertencem à execução {dados['source_run']}. A revisão não chamou o modelo."
+        )
+    if nota and "--nota" not in comando:
+        linhas.append(f"- {nota}")
+    if dados["skipped"]:
+        linhas.append(f"- Rodada parcial com {dados['skipped']} casos de fora.")
+    if seen:
+        linhas.append(
+            "- Também presentes nos exemplos do prompt — "
+            + ", ".join(f"`{x['id']}`" for x in seen)
+        )
+    resultado = [
+        row("Critérios automáticos completos", r),
+        row("Ação esperada", r, "action_ok"),
+    ]
+    if seen:
+        resultado.append(
+            row(
+                "Critérios completos sem exemplos literais",
+                [x for x in r if not x["in_prompt"]],
             )
+        )
+    if sql:
+        resultado.extend(
+            [
+                row("SQL executado", sql, "sql_executed"),
+                row("Resultados iguais nas colunas exigidas", sql, "result_ok"),
+                f"| Mesmas linhas e mesma largura | {pct(sum(x.get('match_mode') == 'exato' for x in sql), len(sql))} |",
+                row("Resultado e requisitos de texto", sql),
+            ]
+        )
+    if refusals:
+        resultado.extend(
+            [
+                row("Ação de recusa", refusals, "action_ok"),
+                row("Recusa com termos exigidos", refusals),
+            ]
+        )
+    if geo:
+        resultado.append(row("Esclarecimento com as duas perspectivas", geo))
+    resultado.append(f"| Exceções | {sum(x['action'] == 'erro' for x in r)} |")
+    if dados.get("p95_s") is not None:
+        resultado.append(
+            f"| Mediana e p95 por chamada | {dados['median_s']:.2f} s e {dados['p95_s']:.2f} s |"
+        )
+    resultado.append(
+        f"| Duração do lote após pré-validação | {dados['elapsed_s']:.2f} s |"
+    )
 
     linhas += [
         "",
@@ -136,6 +143,11 @@ def escrever_resumo(pasta: Path, dados: dict, comando: str, nota: str = "") -> P
         "| | |",
         "|---|---|",
         *resultado,
+        "",
+        "Os tempos incluem espera por recursos compartilhados e excluem os gabaritos. "
+        "O critério de resultado aceita colunas extras e preserva todas as linhas. "
+        "A checagem textual verifica presença de resposta e termos exigidos em casos específicos. "
+        "Equivalência lógica do SQL e qualidade integral do texto exigem revisão separada.",
         "",
         "## Por categoria",
         "",
@@ -170,19 +182,13 @@ def escrever_resumo(pasta: Path, dados: dict, comando: str, nota: str = "") -> P
 # --------------------------------------------------------------------------- #
 CABECALHO = """# Execuções da avaliação
 
-Uma linha por execução, da mais recente para a mais antiga. O detalhe de cada
-uma está em `eval_NNN/resumo.md`.
+Compare apenas medições do mesmo conjunto, versão, base e recorte.
+A série histórica anterior à SIHRD9 usa outro esquema, outro critério e outras referências.
+A coluna de execução considera apenas casos com SQL. A coluna geral inclui as exigências de texto.
+O controle tem conjunto e denominador próprios.
 
-**A acurácia deste agente varia uns 4 pontos entre execuções idênticas** — 15%
-das falhas passam numa segunda tentativa sem nada mudar no código. Uma variação
-menor que isso entre duas linhas desta tabela não é sinal; é ruído.
-
-Quando a coluna de recusa diz `excluída`, a execução rodou sem os casos
-irrespondíveis: a acurácia dela é sobre os respondíveis e só se compara com a
-coluna `execução` das outras linhas.
-
-| # | quando | modelo | casos | geral | execução | recusa | nota |
-|---|---|---|---|---|---|---|---|
+| # | quando | conjunto | modelo | casos | geral | execução | recusa | nota |
+|---|---|---|---|---|---|---|---|---|
 """
 
 
@@ -194,25 +200,43 @@ def reescrever_indice() -> Path:
     pior que índice nenhum.
     """
     linhas = []
+    destino = RESULTADOS / "indice.md"
+    antigas = {}
+    if destino.exists():
+        for linha in destino.read_text(encoding="utf-8").splitlines():
+            if m := re.match(r"^\| (?:\[(\d+)\].*?|([0-9]+)) \|", linha):
+                if linha.count("|") == 9:
+                    linha = linha.replace(" | `", " | legado | `", 1)
+                antigas[int(m.group(1) or m.group(2))] = linha
     for pasta in reversed(execucoes()):
         try:
             d = json.loads((pasta / "relatorio.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            linhas.append(f"| {pasta.name} | — | — | — | — | — | — | relatório ilegível |")
+            num = int(pasta.name.removeprefix("eval_"))
+            linhas.append(
+                antigas.get(
+                    num, f"| {num} | — | — | — | — | — | — | — | relatório ausente |"
+                )
+            )
             continue
         n = pasta.name.removeprefix("eval_").lstrip("0") or "0"
         quando = d.get("timestamp", "")[:16].replace("T", " ")
-        p = lambda v: f"{100*v:.1f}%" if isinstance(v, (int, float)) else "—"  # noqa: E731
+        p = lambda v: f"{100 * v:.1f}%" if isinstance(v, (int, float)) else "—"  # noqa: E731
         # Um "—" na coluna de recusa é ambíguo: pode ser que a amostra não tinha
         # irrespondíveis, ou que alguém os excluiu de propósito. A segunda muda
         # como se lê a linha inteira, então ela se nomeia — e é o ÚNICO lugar
         # que a nomeia, para não haver dois sinais dizendo a mesma coisa.
         modo = d.get("recusa", "inclui")
         recusa = "excluída" if modo == "exclui" else p(d.get("refusal_accuracy"))
+        parcial = d.get("skipped") or (
+            not d.get("benchmark") and d.get("n_cases") != 272
+        )
+        tamanho = str(d.get("n_cases", "?")) + (" (parcial)" if parcial else "")
+        nota = (d.get("note") or "").replace("|", "/").replace("\n", " ")
         linhas.append(
-            f"| {n} | {quando} | `{d.get('model','?')}` | {d.get('n_cases','?')} | "
+            f"| [{n}]({pasta.name}/resumo.md) | {quando} | {d.get('benchmark', 'legado')} | `{d.get('model', '?')}` | {tamanho} | "
             f"{p(d.get('accuracy'))} | {p(d.get('execution_accuracy'))} | "
-            f"{recusa} | {d.get('note','') or ''} |"
+            f"{recusa} | {nota} |"
         )
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)

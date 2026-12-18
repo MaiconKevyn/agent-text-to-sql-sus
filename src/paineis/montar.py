@@ -165,7 +165,7 @@ def provar(f: Filtro, db: Database) -> str:
     )
     try:
         db.run(
-            f"SELECT COUNT(*) FROM internacoes i WHERE {f.fragmento}",
+            f"SELECT COUNT(*) FROM internacao i WHERE {f.fragmento}",
             params=teste.valores(),
             max_rows=1,
         )
@@ -357,7 +357,7 @@ def _sql(m: cat.Medida, dim: cat.Campo | None, serie: cat.Campo | None, ordem: s
     if dim is None:
         return (
             f"SELECT {m.expr} AS {m.alias}\n"
-            f"FROM internacoes i\n"
+            f"FROM internacao i\n"
             f"WHERE 1=1 {TOKEN}"
         )
 
@@ -377,7 +377,7 @@ def _sql(m: cat.Medida, dim: cat.Campo | None, serie: cat.Campo | None, ordem: s
 
     partes = [
         "SELECT " + ",\n       ".join(colunas),
-        "FROM internacoes i",
+        "FROM internacao i",
         *juntas,
         f"WHERE {onde} {TOKEN}",
         f"GROUP BY {grupos}",

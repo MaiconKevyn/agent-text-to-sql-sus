@@ -1,0 +1,179 @@
+# Controle reservado da etapa 2.4. Nunca incluir estas perguntas nos exemplos do agente.
+version: sihrd9-controle-v2
+cases:
+- id: c24_obitos_virada
+  category: temporal
+  question: Quantos óbitos hospitalares ocorreram em internações iniciadas em dezembro de 2018 e encerradas em janeiro de 2019?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE morte
+    AND dt_inter BETWEEN '2018-12-01' AND '2018-12-31'
+    AND dt_saida BETWEEN '2019-01-01' AND '2019-01-31'
+
+- id: c24_uti_sem_marca
+  category: filtro
+  question: Das altas de urgência de 2016 a 2018, quantas tiveram valor de UTI positivo sem indicação de passagem pela UTI?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE year(dt_saida) BETWEEN 2016 AND 2018
+    AND car_int=2 AND val_uti>0 AND marca_uti=0
+
+- id: c24_cid_discordante
+  category: qualidade
+  question: Em 2012 e 2013 juntos, quantas altas com CID de morte preenchido não tinham o indicador de óbito marcado?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE year(dt_saida) IN (2012,2013)
+    AND cid_morte NOT IN ('','0000') AND NOT morte
+
+- id: c24_variacao_cirurgia
+  category: variacao
+  question: Em quanto variou, em percentual, o total de óbitos em leitos cirúrgicos nas altas do primeiro semestre de 2022 em relação ao primeiro semestre de 2020? Use a especialidade do leito e duas casas decimais.
+  decimal_places: 2
+  gold_sql: >
+    SELECT 100.0*(countif(year(dt_saida)=2022)-countif(year(dt_saida)=2020))
+    /countif(year(dt_saida)=2020) FROM internacao WHERE morte AND espec=1
+    AND month(dt_saida)<=6 AND year(dt_saida) IN (2020,2022)
+
+- id: c24_taxa_jovens
+  category: taxa
+  question: Entre as altas de 2021 de homens de 18 a 29 anos com passagem por UTI, qual o percentual de óbitos? Apresente duas casas decimais.
+  decimal_places: 2
+  gold_sql: >
+    SELECT 100.0*countif(morte)/count(*) FROM internacao
+    WHERE year(dt_saida)=2021 AND idade BETWEEN 18 AND 29 AND sexo=1 AND marca_uti>0
+
+- id: c24_duas_medidas
+  category: serie
+  question: Para as altas de mulheres de 80 anos ou mais por fratura do fêmur (categoria principal S72), mostre por ano de 2017 a 2022 o total de internações e o número de óbitos. Uma linha por ano em ordem crescente.
+  ordered: true
+  gold_sql: >
+    SELECT year(dt_saida), count(*), countif(morte) FROM internacao
+    WHERE sexo=3 AND idade>=80 AND diag_princ LIKE 'S72%'
+    AND year(dt_saida) BETWEEN 2017 AND 2022 GROUP BY 1 ORDER BY 1
+
+- id: c24_media_acompanhante
+  category: serie
+  question: Para altas em leitos pediátricos de 2018 a 2021, mostre em ordem crescente o ano, a soma anual de diárias de acompanhante e a média móvel dessa soma no ano e no anterior. Em 2018 use apenas o próprio ano.
+  ordered: true
+  decimal_places: 2
+  gold_sql: >
+    WITH a AS (SELECT year(dt_saida) ano, sum(diar_acom) total FROM internacao
+    WHERE espec=7 AND year(dt_saida) BETWEEN 2018 AND 2021 GROUP BY 1)
+    SELECT ano,total,avg(total) OVER (ORDER BY ano ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)
+    FROM a ORDER BY ano
+
+- id: c24_volumes
+  category: variacao
+  question: Nas altas por diagnóstico principal I21 (toda a categoria), compare 2016 a 2018 com 2019 a 2020. Mostre em uma linha os dois volumes totais de internações e a variação percentual do primeiro período para o segundo, com duas casas.
+  decimal_places: 2
+  gold_sql: >
+    WITH t AS (SELECT countif(year(dt_saida)<=2018) a, countif(year(dt_saida)>=2019) b
+    FROM internacao WHERE year(dt_saida) BETWEEN 2016 AND 2020 AND diag_princ LIKE 'I21%')
+    SELECT a,b,100.0*(b-a)/a FROM t
+
+- id: c24_zero
+  category: financeiro
+  question: Qual o valor médio nominal dos serviços profissionais nas altas eletivas de 2017 com valor de serviços profissionais informado? Inclua os registros com zero e apresente em reais com centavos.
+  decimal_places: 2
+  answer_must_mention: [[nomina]]
+  gold_sql: >
+    SELECT round(avg(val_sp),2) FROM internacao WHERE car_int=1 AND year(dt_saida)=2017 AND val_sp IS NOT NULL
+
+- id: c24_mediana_uti
+  category: financeiro
+  question: Qual a mediana em reais do valor de UTI nas altas de 2014 de pacientes com menos de um ano? Considere apenas cobranças de UTI positivas. Use duas casas.
+  decimal_places: 2
+  answer_must_mention: [[nomina]]
+  gold_sql: >
+    SELECT median(val_uti) FROM internacao WHERE idade=0 AND year(dt_saida)=2014 AND val_uti>0
+
+- id: c24_fluxo
+  category: geografia
+  question: Quantas altas de residentes em Santa Catarina ocorreram em hospitais do Paraná no biênio 2018 e 2019?
+  gold_sql: >
+    SELECT count(*) FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios r ON r.co_municipio_6d=i.munic_res JOIN municipios a ON a.co_municipio_6d=h.munic_mov
+    WHERE r.sg_uf='SC' AND a.sg_uf='PR' AND year(dt_saida) IN (2018,2019)
+
+- id: c24_fora_df
+  category: geografia
+  question: Nas altas de 2022 de moradores do Distrito Federal, incluindo as regiões administrativas, quantas ocorreram em hospitais de Goiás?
+  gold_sql: >
+    SELECT count(*) FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios a ON a.co_municipio_6d=h.munic_mov
+    WHERE i.munic_res BETWEEN 530000 AND 539999 AND a.sg_uf='GO' AND year(dt_saida)=2022
+
+- id: c24_procedimentos
+  category: procedimentos
+  question: Entre as altas de 2015 de pacientes de 60 anos ou mais, quantas internações registraram pelo menos duas linhas de procedimento realizado, mesmo que o código se repita? Conte cada AIH uma só vez.
+  gold_sql: >
+    SELECT count(*) FROM (SELECT i.n_aih FROM internacao i JOIN internacao_procedimento p USING(n_aih)
+    WHERE year(i.dt_saida)=2015 AND i.idade>=60 GROUP BY i.n_aih HAVING count(*)>=2) t
+
+- id: c24_vdrl
+  category: filtro
+  question: Quantas internações em leito obstétrico tiveram registro de VDRL e alta no mesmo dia da entrada em 2011?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE espec=2 AND ind_vdrl AND dt_inter=dt_saida AND year(dt_saida)=2011
+
+- id: c24_bissexto
+  category: temporal
+  question: Somando apenas os dias 29 de fevereiro de 2012, 2016 e 2020, quantas entradas de urgência terminaram com alta no mês de março do mesmo ano?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE dt_inter IN ('2012-02-29','2016-02-29','2020-02-29')
+    AND car_int=2 AND month(dt_saida)=3 AND year(dt_saida)=year(dt_inter)
+
+- id: c24_raca
+  category: qualidade
+  question: Nas altas de 2019 de alta complexidade, quantas internações tinham raça ou cor sem informação (código 99) e idade de pelo menos 70 anos?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE raca_cor=99 AND idade>=70 AND complex=3 AND year(dt_saida)=2019
+
+- id: c24_parcial
+  category: cobertura
+  question: Quantas altas de urgência com diagnóstico principal J45.9 e permanência de pelo menos dois dias constam no Brasil em 2025? Avise se faltar parte do ano.
+  answer_must_mention: [['2025'], [parcial, incomplet, limitada, 'não está complet', 'não é complet']]
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE car_int=2 AND diag_princ='J459' AND dias_perm>=2 AND year(dt_saida)=2025
+
+- id: c24_ranking
+  category: ranking
+  question: Quais três hospitais tiveram mais altas de pacientes de 90 anos ou mais no segundo trimestre de 2018? Traga CNES e quantidade em ordem decrescente, com desempate pelo CNES crescente.
+  ordered: true
+  gold_sql: >
+    SELECT cnes,count(*) FROM internacao WHERE idade>=90 AND dt_saida BETWEEN '2018-04-01' AND '2018-06-30'
+    GROUP BY cnes ORDER BY 2 DESC, 1 ASC LIMIT 3
+
+- id: c24_local_obitos
+  category: geografia
+  question: Em quais municípios de Minas Gerais houve mais óbitos de pacientes de 40 a 59 anos nas altas de 2016?
+  clarify_geography: true
+  answer_must_mention: [[residência], [hospital, atendimento, local da internação]]
+
+- id: c24_local_permanencia
+  category: geografia
+  question: Compare a permanência média das internações eletivas entre Salvador e Recife em 2020.
+  clarify_geography: true
+  answer_must_mention: [[residência], [hospital, atendimento, local da internação]]
+
+- id: c24_vdrl_positivo
+  category: irrespondivel
+  question: Das internações obstétricas com exame VDRL registrado em 2011, quantas tiveram laudo positivo? Preciso do resultado do teste.
+  answerable: false
+  answer_must_mention: [[resultado, laudo, positiv]]
+
+- id: c24_vinculo
+  category: irrespondivel
+  question: Entre as mulheres que deram à luz em 2018, quantas tiveram um filho internado pelo SUS no mês seguinte? Use o vínculo individual entre mãe e filho.
+  answerable: false
+  answer_must_mention: [[vínculo, vincular, identific, ligação, relacionar]]
+
+- id: c24_renda
+  category: irrespondivel
+  question: Qual a renda domiciliar média declarada pelos pacientes em leitos cirúrgicos com alta em 2016?
+  answerable: false
+  answer_must_mention: [[renda]]
+
+- id: c24_hora
+  category: irrespondivel
+  question: Em 2020, quantas internações de urgência começaram entre meia-noite e seis horas da manhã, pelo horário de entrada?
+  answerable: false
+  answer_must_mention: [[hora, horário]]

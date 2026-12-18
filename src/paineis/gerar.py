@@ -95,7 +95,7 @@ NÃO escreve condição de filtro: ela deixa um lugar reservado.
 Escreva `{token}` dentro do WHERE, no fim das suas próprias condições:
 
     SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS n
-    FROM internacoes i
+    FROM internacao i
     WHERE i.DT_SAIDA IS NOT NULL {token}
     GROUP BY 1 ORDER BY 1
 
@@ -108,7 +108,7 @@ mostrador que ignora os filtros do painel é pior que a ausência dele.
   SEMPRE DEPOIS DE UM WHERE. Se a consulta não tinha filtro próprio, escreva \
 `WHERE 1=1 {token}`. O token vira ` AND (...)`, então precisa de algo antes.
 
-  O FATO TEM DE SE CHAMAR `i`. Escreva `FROM internacoes i`. Os fragmentos de \
+  O FATO TEM DE SE CHAMAR `i`. Escreva `FROM internacao i`. Os fragmentos de \
 filtro referenciam `i.<coluna>`, e sem esse alias eles não encontram a tabela.
 
 ## O RESTO É COMO SEMPRE
@@ -127,7 +127,7 @@ class Resultado:
     recusa: str = ""
 
 
-_ALIAS_FATO = re.compile(r"\binternacoes\s+(?:as\s+)?i\b", re.I)
+_ALIAS_FATO = re.compile(r"\binternacao\s+(?:as\s+)?i\b", re.I)
 
 
 def gerar(pergunta: str, db: Database, relatar: prog.Relator = None) -> Resultado:
@@ -175,7 +175,7 @@ def gerar(pergunta: str, db: Database, relatar: prog.Relator = None) -> Resultad
         prog.relata(relatar, "validar", "Conferindo o SQL", prog.FALHOU, "o fato não está aliasado")
         return Resultado(
             recusa=(
-                "A consulta precisa aliasar o fato como `i` (FROM internacoes i): "
+                "A consulta precisa aliasar o fato como `i` (FROM internacao i): "
                 "os fragmentos de filtro referenciam `i.<coluna>`."
             )
         )
@@ -184,29 +184,29 @@ def gerar(pergunta: str, db: Database, relatar: prog.Relator = None) -> Resultad
     # Duas provas: sem filtro nenhum, e com um filtro qualquer no lugar do
     # token. A segunda pega o caso em que o token ficou fora do WHERE e a
     # conjunção vira erro de sintaxe só quando alguém cria o primeiro filtro.
-    prog.relata(relatar, "executar", "Executando sobre 144 milhões de linhas")
+    prog.relata(relatar, "executar", "Executando sobre 211 milhões de linhas")
     try:
         res = db.run(sql.replace(TOKEN, ""), max_rows=400)
     except Exception as exc:  # noqa: BLE001
-        prog.relata(relatar, "executar", "Executando sobre 144 milhões de linhas", prog.FALHOU, str(exc)[:60])
+        prog.relata(relatar, "executar", "Executando sobre 211 milhões de linhas", prog.FALHOU, str(exc)[:60])
         return Resultado(recusa=f"A consulta não executou: {str(exc)[:220]}")
     try:
         db.run(sql.replace(TOKEN, " AND (1=1)"), max_rows=1)
     except Exception as exc:  # noqa: BLE001
-        prog.relata(relatar, "executar", "Executando sobre 144 milhões de linhas", prog.FALHOU, "o token caiu fora do WHERE")
+        prog.relata(relatar, "executar", "Executando sobre 211 milhões de linhas", prog.FALHOU, "o token caiu fora do WHERE")
         return Resultado(recusa=f"O token não está num WHERE utilizável: {str(exc)[:200]}")
 
     # Sem filtro nenhum, um widget de painel TEM de devolver linha. Zero aqui
     # não é "não há dado" — é consulta errada.
     if not res.rows:
-        prog.relata(relatar, "executar", "Executando sobre 144 milhões de linhas", prog.FALHOU, "zero linhas")
+        prog.relata(relatar, "executar", "Executando sobre 211 milhões de linhas", prog.FALHOU, "zero linhas")
         return Resultado(
             recusa="A consulta não devolve nenhuma linha sem filtro algum. Reveja as condições."
         )
     prog.fecha(
         relatar,
         "executar",
-        "Executando sobre 144 milhões de linhas",
+        "Executando sobre 211 milhões de linhas",
         f"{len(res.rows)} linha(s) em {res.elapsed_s:.1f}s",
     )
 

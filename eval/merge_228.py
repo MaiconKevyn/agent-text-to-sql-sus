@@ -328,7 +328,10 @@ def main() -> int:
     aplicar = "--apply" in sys.argv
     casos = json.loads(SRC.read_text(encoding="utf-8"))
     base = yaml.safe_load(BASE.read_text(encoding="utf-8"))
-    ids_base = {c["id"] for c in base["cases"]}
+    if base.get("version"):
+        print("Migração histórica. O conjunto versionado SIHRD9 deve ser revisado diretamente.")
+        return 2
+
 
     db = Database()
     novos, relatorio = [], []

@@ -1,18 +1,12 @@
-"""Reavalia um relatório existente com o critério atual, sem chamar o LLM.
+"""Reavalia as mesmas linhas sem banco ou modelo. Uso: python -m eval.rescore [relatorio.json]"""
 
-Serve para separar mudança de SCORER de mudança de SISTEMA: as predições são as
-mesmas: só o julgamento muda. Reexecuta o SQL previsto e o gold no banco e
-compara com `results_match`.
-
-    python -m eval.rescore [caminho/para/relatorio.json]
-
-Sem argumento, usa a execução mais recente de eval/results/.
-"""
 from __future__ import annotations
 
+import argparse
 import json
+from datetime import datetime
 import sys
-from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -20,93 +14,151 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from eval import resultados  # noqa: E402
-from eval.run_eval import results_match  # noqa: E402
+from eval.run_eval import CONTROL, encode, metrics, sha  # noqa: E402
+from eval.scoring import score, validate_cases  # noqa: E402
 from src.config import settings  # noqa: E402
-from src.db import Database  # noqa: E402
 
 
-def main() -> int:
-    report_path = Path(sys.argv[1]) if len(sys.argv) > 1 else resultados.ultimo_relatorio()
-    if report_path is None:
-        print("Nenhuma execução em eval/results/. Rode `python -m eval.run_eval` antes.")
-        return 1
-    report = json.loads(report_path.read_text(encoding="utf-8"))
-    cases = {
-        c["id"]: c
-        for c in yaml.safe_load(open(settings.ground_truth_file, encoding="utf-8"))["cases"]
-    }
+def decode(obj):
+    if set(obj) == {"decimal"}:
+        return Decimal(obj["decimal"])
+    return obj
 
-    db = Database()
-    by_cat: dict[str, list[bool]] = defaultdict(list)
-    modos: dict[str, int] = defaultdict(int)
-    linhas, mudou = [], []
 
-    for rec in report["results"]:
-        cid = rec["id"]
-        case = cases.get(cid)
-        if case is None:
-            continue
-        antes = rec["correct"]
+def replay(report, archived=None):
+    if "gold_rows" not in report:
+        raise ValueError(
+            "Relatório legado sem linhas congeladas. Use o avaliador daquela versão."
+        )
+    if report["n_cases"] != len(report["results"]):
+        raise ValueError("Relatório incompleto")
+    source = next(
+        (
+            p
+            for p in (settings.ground_truth_file, CONTROL)
+            if report["hashes"].get(f"eval/{p.name}") == sha(p)
+        ),
+        None,
+    )
+    if (
+        source is None
+        and archived
+        and archived.exists()
+        and sha(archived) == report["hashes"].get("eval/ground_truth.yaml")
+    ):
+        source = archived
+    if source is None:
+        raise ValueError("O conjunto mudou. Restaure a versão com o hash do relatório.")
+    spec = yaml.safe_load(source.read_text(encoding="utf-8"))
+    validate_cases(spec["cases"])
+    cases = {c["id"]: c for c in spec["cases"]}
+    if len({r["id"] for r in report["results"]}) != report["n_cases"]:
+        raise ValueError("IDs repetidos")
+    rescored = []
+    for record in report["results"]:
+        key = record["id"]
+        case = cases[key]
+        if case["question"] != record["question"]:
+            raise ValueError(f"Enunciado divergente em {key}")
+        copy = {
+            k: v
+            for k, v in record.items()
+            if k
+            not in (
+                "match_mode",
+                "missing_caveats",
+                "gold_sample",
+                "pred_sample",
+                "gold_n_rows",
+                "pred_n_rows",
+            )
+        }
+        rescored.append(
+            score(case, copy, report["gold_rows"].get(key), record.get("pred_rows"))
+        )
+    return rescored
 
-        if not rec["expect_answerable"]:
-            ok, modo = (not rec.get("got_answerable", True)), "recusa"
-        elif not rec.get("got_answerable", True):
-            ok, modo = False, "recusou indevidamente"
-        elif not rec.get("predicted_sql"):
-            ok, modo = False, "sem SQL"
-        else:
-            try:
-                pred = db.run(rec["predicted_sql"], add_limit=False)
-                gold = db.run(case["gold_sql"], add_limit=False)
-                ok, modo = results_match(
-                    gold.rows, pred.rows, case.get("ordered", False)
-                )
-            except Exception as exc:  # noqa: BLE001
-                ok, modo = False, f"erro: {type(exc).__name__}"
 
-            if ok and (req := case.get("answer_must_mention")):
-                a = (rec.get("answer") or "").lower()
-                if any(not any(alt.lower() in a for alt in alts) for alts in req):
-                    ok, modo = False, "sem ressalva"
+def revise(report, path):
+    """Produz nova pontuação, preservando a rodada original e todas as predições."""
+    source = settings.ground_truth_file
+    spec = yaml.safe_load(source.read_text())
+    snapshot_path = source.with_name("gold_snapshot.json")
+    snap = json.loads(snapshot_path.read_text(), object_hook=decode)
+    if snap["sha256"] != sha(source) or snap["internacoes"] != report["base"][0]:
+        raise ValueError("Snapshot desatualizado ou de outra população")
+    # Exige os mesmos IDs e enunciados em toda a rodada. replay também verifica as perguntas.
+    if [c["id"] for c in spec["cases"]] != [r["id"] for r in report["results"]]:
+        raise ValueError("A revisão exige o lote completo com os mesmos IDs")
+    if any(
+        snap["cases"][r["id"]]["action"] != r["expected_action"]
+        for r in report["results"]
+    ):
+        raise ValueError("O tipo de ação mudou")
+    data = dict(
+        report,
+        benchmark=spec["version"],
+        source_run=report["run"],
+        note=f"Reavaliação offline da execução {report['run']} · mesmas respostas",
+        command=f"python -m eval.rescore {path} --revisar",
+        timestamp=datetime.now().astimezone().isoformat(timespec="seconds"),
+        hashes={
+            **report["hashes"],
+            "eval/ground_truth.yaml": sha(source),
+            "eval/scoring.py": sha(Path(__file__).with_name("scoring.py")),
+            "eval/rescore.py": sha(Path(__file__)),
+            "eval/gold_snapshot.json": sha(snapshot_path),
+        },
+        gold_rows={
+            k: v["rows"] for k, v in snap["cases"].items() if v["action"] == "sql"
+        },
+    )
+    rows = replay(data)
+    folder, number = resultados.abrir_execucao()
+    data.update(run=number, results=rows, **metrics(rows))
+    (folder / "relatorio.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2, default=encode)
+    )
+    resultados.escrever_resumo(folder, data, data["command"], data["note"])
+    resultados.reescrever_indice()
+    print("Revisão gravada em", folder)
+    return rows
 
-        by_cat[rec["category"]].append(ok)
-        modos[modo] += 1
-        linhas.append((cid, rec["category"], ok, modo))
-        if ok != antes:
-            mudou.append((cid, antes, ok, modo))
 
-    n = len(linhas)
-    n_ok = sum(1 for _, _, ok, _ in linhas if ok)
-    resp = [l for l in linhas if cases[l[0]].get("answerable", True)]
-    irresp = [l for l in linhas if not cases[l[0]].get("answerable", True)]
-
-    print(f"{'id':<34} {'categoria':<20} {'':<3} modo")
-    print("-" * 78)
-    for cid, cat, ok, modo in linhas:
-        print(f"{cid:<34} {cat:<20} {'✓' if ok else '✗'}  {modo}")
-
-    print("\n" + "=" * 78)
-    print(f"ACURÁCIA GERAL        {n_ok}/{n}  ({100*n_ok/n:.1f}%)")
-    print(f"Execution accuracy    {sum(1 for l in resp if l[2])}/{len(resp)}  "
-          f"({100*sum(1 for l in resp if l[2])/len(resp):.1f}%)")
-    print(f"Recusa correta        {sum(1 for l in irresp if l[2])}/{len(irresp)}")
-    print("\nModos de casamento:")
-    for m, c in sorted(modos.items(), key=lambda kv: -kv[1]):
-        print(f"  {m:<24} {c}")
-    print("\nPor categoria:")
-    for cat, vals in sorted(by_cat.items(), key=lambda kv: sum(kv[1]) / len(kv[1])):
-        print(f"  {cat:<22} {sum(vals)}/{len(vals)}  ({100*sum(vals)/len(vals):.0f}%)")
-
-    print(f"\nMudaram de veredito com o novo critério: {len(mudou)}")
-    for cid, antes, agora, modo in mudou:
-        print(f"  {cid:<34} {antes} -> {agora}  ({modo})")
-
-    falhas = [l for l in linhas if not l[2]]
-    if falhas:
-        print(f"\nFalhas remanescentes ({len(falhas)}):")
-        for cid, cat, _, modo in falhas:
-            print(f"  ✗ {cid:<34} [{modo}]")
-    return 0
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "path", nargs="?", type=Path, default=resultados.ultimo_relatorio()
+    )
+    parser.add_argument(
+        "--revisar",
+        action="store_true",
+        help="Reaplica o snapshot atual ao lote completo, em outra pasta.",
+    )
+    args = parser.parse_args()
+    path = args.path
+    if not path:
+        print("Sem relatório disponível.")
+        return 2
+    report = json.loads(path.read_text(encoding="utf-8"), object_hook=decode)
+    try:
+        rows = replay(report, path.with_name("ground_truth.yaml"))
+        if args.revisar:
+            rows = revise(report, path)
+    except (ValueError, KeyError) as exc:
+        print(exc)
+        return 2
+    changed = [
+        r["id"]
+        for old, r in zip(report["results"], rows)
+        if any(
+            old.get(k) != r.get(k)
+            for k in ("correct", "result_ok", "status", "match_mode")
+        )
+    ]
+    print(metrics(rows))
+    print("Casos com pontuação alterada", len(changed), *changed)
+    return int(bool(changed) and not args.revisar)
 
 
 if __name__ == "__main__":

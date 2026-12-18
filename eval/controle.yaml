@@ -1,0 +1,58 @@
+version: sihrd9-controle-v1
+cases:
+- id: ctrl_uti
+  category: filtro
+  question: Quantas altas de 2016 no Brasil foram de mulheres de pelo menos 75 anos com passagem por UTI?
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2016 AND sexo IN (2,3) AND idade>=75 AND marca_uti>0
+- id: ctrl_aih
+  category: join_dimensao
+  question: Quantas internações com alta em 2019 tiveram o procedimento 0303130059? Conte a internação uma única vez mesmo em caso de repetição.
+  gold_sql: SELECT count(DISTINCT i.n_aih) FROM internacao i JOIN internacao_procedimento p USING(n_aih) WHERE year(i.dt_saida)=2019 AND p.proc_rea='0303130059'
+- id: ctrl_df
+  category: join_dimensao
+  question: Quantas altas de 2020 aconteceram em hospitais do Distrito Federal, incluindo as regiões administrativas?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(i.dt_saida)=2020 AND h.munic_mov BETWEEN 530000 AND 539999
+- id: ctrl_taxa
+  category: taxa
+  question: Qual foi o percentual de óbitos nas altas de urgência de residentes da Bahia em 2018?
+  gold_sql: SELECT 100.0*countif(morte)/count(*) FROM internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE m.sg_uf='BA' AND i.car_int=2 AND year(i.dt_saida)=2018
+  decimal_places: 2
+- id: ctrl_causa
+  category: filtro
+  question: Entre as altas de 2013 com óbito hospitalar registrado, quantas têm causa de morte preenchida, excluindo marcadores vazios?
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2013 AND morte AND cid_morte NOT IN ('', '0000')
+- id: ctrl_parcial
+  category: temporal
+  question: Quantas altas por pneumonia de categoria J18 ocorreram em 2025 no país? Avise se o ano estiver incompleto.
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2025 AND diag_princ LIKE 'J18%'
+  answer_must_mention: [['2025'], [parcial, incomplet, cobertura limitada]]
+- id: ctrl_uf
+  category: geografia
+  question: Em que estado houve mais internações por urgência em 2017?
+  clarify_geography: true
+  answer_must_mention: [[residência], [hospital, atendimento, local da internação]]
+- id: ctrl_municipio
+  category: geografia
+  question: Faça um gráfico do custo médio por município no Paraná em 2020.
+  clarify_geography: true
+  answer_must_mention: [[residência], [hospital, atendimento, local da internação]]
+- id: ctrl_recusa_pop
+  category: irrespondivel
+  question: Calcule a taxa nacional de internação por mil habitantes em 2023 usando somente a população de 2023, sem estimativas.
+  answerable: false
+  answer_must_mention: [['2023'], [população, denominador]]
+- id: ctrl_recusa_pessoa
+  category: irrespondivel
+  question: Quantas pessoas distintas passaram pela UTI mais de uma vez em 2018? Quero pessoas únicas, sem contar duas internações da mesma pessoa.
+  answerable: false
+  answer_must_mention: [[individual, identific, pessoa, paciente]]
+- id: ctrl_recusa_causa
+  category: irrespondivel
+  question: Qual a causa de óbito declarada no campo CID_MORTE mais frequente nas altas de 2019? Não use diagnóstico principal como substituto.
+  answerable: false
+  answer_must_mention: [['2014', '2015', '2019', '0000']]
+- id: ctrl_recusa_posterior
+  category: irrespondivel
+  question: Qual percentual de altas em 2017 foi seguido por óbito em casa nos sete dias seguintes?
+  answerable: false
+  answer_must_mention: [[alta, hospital, domicílio, casa]]

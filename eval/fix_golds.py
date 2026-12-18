@@ -57,7 +57,7 @@ def corrige(case: dict) -> list[str]:
     sql = case.get("gold_sql")
     if not sql or not case.get("origem"):
         return []
-    orig, mudancas = sql, []
+    mudancas = []
 
     # 1. UTI: indicador é MARCA_UTI, não valor faturado.
     if re.search(r'"?VAL_UTI"?\s*>\s*0', sql) and not RE_CUSTO.search(case["question"]):
@@ -97,6 +97,10 @@ def corrige(case: dict) -> list[str]:
 def main() -> int:
     aplicar = "--apply" in sys.argv
     doc = yaml.safe_load(GT.read_text(encoding="utf-8"))
+    if doc.get("version"):
+        print("Migração histórica. O conjunto versionado SIHRD9 deve ser revisado diretamente.")
+        return 2
+
     db = Database()
 
     total, revertidos = 0, 0

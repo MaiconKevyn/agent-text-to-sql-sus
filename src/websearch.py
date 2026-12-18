@@ -31,7 +31,6 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from .config import settings
 
 TAVILY_URL = "https://api.tavily.com/search"
 

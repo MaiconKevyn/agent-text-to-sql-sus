@@ -14,6 +14,7 @@ import re
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
@@ -25,23 +26,24 @@ from .value_linker import link_values
 SQL_SYSTEM_PROMPT = """\
 Você é um engenheiro de dados especialista no SIH/SUS (Sistema de Informações \
 Hospitalares do DATASUS) e em SQL do DuckDB. Traduza a pergunta do usuário em \
-UMA query SELECT correta.
+UMA query SELECT correta. Preserve a precisão dos operandos, inclusive em CTEs:
+em cálculos compostos (diferença, razão, variação), arredonde apenas o resultado
+final, a menos que o pedido exija arredondamento intermediário. Na apresentação,
+derive o valor do resultado integral, nunca das parcelas já formatadas.
 
 Método:
 1. Identifique a métrica (contagem, soma, média, taxa), o recorte (filtros) e a \
 quebra (group by) pedidos.
 2. Confira TODAS as REGRAS CRÍTICAS abaixo antes de escrever. Elas descrevem \
 armadilhas reais desta base; violá-las devolve resultado errado sem dar erro.
-3. Prefira juntar com as tabelas de dimensão para devolver rótulos legíveis \
-(nome do diagnóstico, do procedimento, da UF) em vez de códigos crus.
-4. Dê apelidos em português às colunas do resultado.
-5. Só imponha volume mínimo (HAVING COUNT(*) >= 1000) em ranking de taxa sobre \
-grupo de ALTA CARDINALIDADE — diagnóstico, procedimento, município, CNES — onde \
-existem milhares de grupos e os minúsculos apareceriam com 100%. NÃO use HAVING \
-quando a quebra é por uma dimensão fechada e pequena (sexo, raça/cor, \
-complexidade, caráter, especialidade): ali toda categoria deve aparecer, por \
-menor que seja.
-6. NUNCA extrapole, projete ou preveja. A base cobre 2007-2023 e só responde \
+3. Use rótulos legíveis e preserve junto a chave natural (sigla da UF, código,
+número do mês ou trimestre). Respeite os rótulos e colunas pedidos explicitamente.
+4. Preserve a precisão no SQL. Ordene e classifique pela métrica integral antes
+de arredondar. Para um único vencedor por grupo use ROW_NUMBER com desempate
+pela chave crescente, salvo se pedirem os empatados.
+5. Só imponha mínimo de casos se o pedido indicar. Sem mínimo, apresente o
+denominador junto da taxa quando possível e ressalve grupos pequenos.
+6. NUNCA extrapole, projete ou preveja. A base cobre 2008-2025 e só responde \
 sobre o que foi observado. Se pedirem previsão, tendência futura ou estimativa \
 para um ano fora do período, marque answerable=false e explique que isso exigiria \
 um modelo estatístico, não uma consulta. Ofereça a série histórica no lugar.
@@ -60,8 +62,9 @@ registre a escolha em `assumptions`.
 
 Restrições:
 - Apenas um SELECT (ou WITH ... SELECT). Nada de DDL/DML.
-- Nunca consulte `_staging_internacoes`, `hospital` nem `socioeconomico`.
-- Sempre limite resultados não agregados.
+- Consulte as tabelas analíticas descritas no dicionário. Evite tabelas de staging.
+- Limite amostras exploratórias. Para listar todas as chaves de um cadastro
+municipal, use um limite que comporte o cadastro (LIMIT 10000).
 
 ## GRÁFICO (campo `chart`)
 
@@ -104,6 +107,11 @@ com o código — não só o código.
 
 ## O QUE ESTA BASE NÃO RESPONDE
 {capabilities}
+
+Antes de concluir, confira se o SQL aplica os filtros descritos na resposta.
+Valor informado inclui zero. Compare totais dos períodos sem anualizar, salvo
+pedido explícito. Em séries, preserve uma linha por período com as medidas
+pedidas em colunas. Diferencie o total anual do acumulado da janela.
 """
 
 ANSWER_SYSTEM_PROMPT = """\
@@ -116,7 +124,8 @@ Regras:
 R$ 1.234,56. Percentuais com uma ou duas casas.
 - Não invente nada que não esteja no resultado. Se o resultado veio vazio, diga \
 isso e sugira o motivo provável.
-- Se houver suposições relevantes, mencione-as em uma frase ao final.
+- Mencione apenas suposições compatíveis com a consulta executada. Se faltar
+um filtro pedido, avise o usuário e não atribua o número àquele recorte.
 - Seja conciso: 1 a 4 frases para resultados escalares; para tabelas, um resumo \
 curto mais os destaques. Não repita a tabela inteira linha a linha.
 - Não mostre a query nem fale de SQL: o usuário já a vê separadamente.
@@ -127,28 +136,21 @@ tendência, o pico, a virada, o contraste entre as séries.
 
 RESSALVAS OBRIGATÓRIAS — se alguma se aplicar ao resultado, inclua uma frase \
 curta de aviso; se não se aplicar, não mencione:
-- Resultado quebrado por UF ou município: São Paulo e Tocantins estão \
-subrepresentados na base por falha de extração (SP tem 88.884 internações em 17 \
-anos, menos que Roraima). Nunca apresente SP ou TO como tendo pouca demanda \
-real — diga que o dado está incompleto.
-- Recorte por raça/cor: 29,2% dos registros são "Sem informação".
-- Comparação de valores em reais entre anos distantes: os valores são nominais, \
-não deflacionados.
-- Série ou comparação anual incluindo 2007: é ano parcial (só agosto a dezembro).
-- Qualquer recorte geográfico: refere-se ao município de RESIDÊNCIA do paciente, \
-não ao local do atendimento.
+- Valores financeiros são nominais. Para recortes geográficos, identifique se o local é de residência ou de atendimento conforme a consulta.
 """
 
 
 # Quantas rodadas anteriores entram no prompt. Mais que isso polui o contexto e
 # faz o modelo arrastar filtros que o usuário já abandonou.
 HISTORY_TURNS = 3
+GEOGRAPHY_QUESTION = "Você quer considerar o local de residência do paciente ou o local da internação (município do hospital)?"
 
 
 @dataclass
 class Turn:
     question: str
     sql: str | None
+    clarify_geography: bool = False
 
 
 @dataclass
@@ -166,6 +168,9 @@ class AgentResult:
     # O que o agente fez com a pergunta anterior. `None` quando não houve
     # histórico — que é sempre o caso na avaliação.
     continuity: dict | None = None
+    clarify_geography: bool = False
+    chart: dict | None = None
+    chart_discard: str = ""
 
 
 def _clean_sql(sql: str) -> str:
@@ -174,6 +179,101 @@ def _clean_sql(sql: str) -> str:
     sql = re.sub(r"^```(?:sql)?\s*", "", sql)
     sql = re.sub(r"\s*```$", "", sql)
     return sql.strip()
+
+
+def _indicadores_pedidos(question: str) -> set[str]:
+    """Só exigir indicadores inequívocos. Custo de UTI e CID preenchido são outros recortes."""
+    q = re.sub(r"\bcid (?:de|do) [oó]bito\b", "cid_morte", question.casefold())
+    columns = set()
+    if re.search(r"\b([oó]bitos?|mortes|letalidade|mortalidade(?!\s+infantil))\b", q):
+        columns.add("MORTE")
+    if re.search(r"\b(uso de|passagem (?:por|pela)|usaram|utilizaram|interna[cç][oõ]es (?:com|em)) uti\b", q):
+        columns.add("MARCA_UTI")
+    return columns
+
+
+def _resposta_escalar(
+    plan: dict, res: QueryResult, attempts: int, question: str = ""
+) -> str | None:
+    """Uma medida isolada ou uma medida por categoria em uma lista curta."""
+    spec = plan.get("escalar")
+    if (
+        not spec
+        or attempts != 1
+        or res.truncated
+        or res.extra.get("hit_injected_limit")
+        or not 1 <= len(res.rows) <= 5
+        or len(res.columns) not in (1, 2)
+        or res.columns.count(spec["coluna"]) != 1
+        or (plan.get("chart") or {}).get("kind", "nenhum") != "nenhum"
+    ):
+        return None
+    label = spec["rotulo"].strip().rstrip(":")
+    if not label:
+        return None
+    idx = res.columns.index(spec["coluna"])
+    values = []
+    seen = set()
+    for row in res.rows:
+        value = _format_measure(row[idx], spec["unidade"], question)
+        if value is None:
+            return None
+        if len(res.columns) == 2:
+            key = row[1 - idx]
+            # Uma segunda coluna numérica pode ser ano, denominador ou outra medida.
+            if not isinstance(key, str) or not key.strip() or key.strip() in seen:
+                return None
+            key = key.strip()
+            seen.add(key)
+            value = f"{key} ({value})"
+        elif len(res.rows) != 1:
+            return None
+        values.append(value)
+    return " ".join(
+        [f"{label}: {', '.join(values)}.", *plan.get("assumptions", [])]
+    ).strip()
+
+
+def _format_measure(value: object, unit: str, question: str) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        return None
+    number = Decimal(str(value))
+    if not number.is_finite():
+        return None
+    if unit == "contagem" and number != number.to_integral_value():
+        return None
+    # Preservar taxas pequenas e formatar moeda em centavos.
+    match = re.search(
+        r"\b(\d+|uma|duas|três|quatro) casas? decima(?:l|is)\b", question, re.I
+    )
+    places = 2 if unit == "reais" else None
+    if match:
+        token = match[1].lower()
+        if len(token) > 2 and token.isdigit():
+            return None
+        places = (
+            int(token)
+            if token.isdigit()
+            else {"uma": 1, "duas": 2, "três": 3, "quatro": 4}[token]
+        )
+        if places > 12:
+            return None
+    with localcontext() as ctx:
+        ctx.rounding = ROUND_HALF_UP
+        formatted = format(number, f",.{places}f" if places is not None else ",f")
+    if "." in formatted and places is None:
+        formatted = formatted.rstrip("0").rstrip(".")
+    formatted = formatted.translate(str.maketrans(",.", ".,"))
+    if unit == "reais":
+        formatted = f"R$ {formatted} (valor nominal)"
+    else:
+        formatted += {
+            "percentual_0_100": "%",
+            "pontos_percentuais": " p.p.",
+            "dias": " dias",
+            "anos": " anos",
+        }.get(unit, "")
+    return formatted
 
 
 def _format_rows(res: QueryResult, max_rows: int) -> str:
@@ -196,7 +296,6 @@ class TextToSQLAgent:
         self._system = SQL_SYSTEM_PROMPT.format(
             schema=build_schema_prompt(), capabilities=capability_notes()
         )
-        self._trace_seq = 0
 
     # -- etapa 1: gerar SQL -------------------------------------------------
     @staticmethod
@@ -204,11 +303,17 @@ class TextToSQLAgent:
         """Resume as rodadas anteriores para resolver perguntas de acompanhamento."""
         if not history:
             return ""
-        blocks = [
-            f"Pergunta anterior: {t.question}\nSQL usado:\n{t.sql}"
-            for t in history
-            if t.sql
-        ]
+        blocks = []
+        for turn in history[-HISTORY_TURNS:]:
+            if turn.clarify_geography:
+                blocks.append(
+                    f"Pedido do usuário: {turn.question}\n"
+                    f"Esclarecimento solicitado pelo chat: {GEOGRAPHY_QUESTION}\n"
+                    "Uma resposta que escolhe a perspectiva completa esse pedido. "
+                    "Recupere a métrica e os demais filtros dele e das rodadas anteriores."
+                )
+            elif turn.sql:
+                blocks.append(f"Pergunta anterior: {turn.question}\nSQL usado:\n{turn.sql}")
         if not blocks:
             return ""
         return (
@@ -229,7 +334,7 @@ class TextToSQLAgent:
             "\n"
             "Preencha `continuidade` com o que você fez — inclusive o que "
             "DESCARTOU. É esse campo que o usuário vê para conferir.\n\n"
-            + "\n\n".join(blocks[-HISTORY_TURNS:])
+            + "\n\n".join(blocks)
         )
 
     def generate_sql(
@@ -264,7 +369,10 @@ class TextToSQLAgent:
             reasoning_effort="medium",
         )
 
-    def repair_sql(self, question: str, bad_sql: str, error: str, hints: str = "") -> dict:
+    def repair_sql(
+        self, question: str, bad_sql: str, error: str, hints: str = "",
+        history: list[Turn] | None = None, contexto_tema: str = "",
+    ) -> dict:
         user = (
             f"Pergunta: {question}\n\n"
             f"Esta query falhou:\n```sql\n{bad_sql}\n```\n\n"
@@ -274,40 +382,64 @@ class TextToSQLAgent:
         )
         if hints:
             user += f"\n\nValores reais das dimensões:\n{hints}"
+        if contexto_tema:
+            user += f"\n\n{contexto_tema}"
+        historico = self._render_history(history or [])
         return complete(
             model=settings.sql_model,
             system=self._system,
-            messages=[{"role": "user", "content": user}],
-            schema=SQL_SCHEMA,
+            messages=[{"role": "user", "content": user + historico}],
+            schema=SQL_SCHEMA_COM_HISTORICO if historico else SQL_SCHEMA,
             schema_name="correcao_sql",
             reasoning_effort="medium",
         )
 
     # -- etapa 2: executar com auto-correção --------------------------------
-    def _execute_with_repair(
-        self, question: str, plan: dict, hints: str
-    ) -> tuple[QueryResult | None, str, int, list[str]]:
-        sql = _clean_sql(plan["sql"])
-        errors: list[str] = []
+    def _hints(self, question: str) -> str:
+        try:
+            return link_values(self.db, question)
+        except Exception:  # O vínculo é auxiliar.
+            return ""
 
-        for attempt in range(1, settings.max_repair_attempts + 2):
+    def execute_plan(
+        self, question: str, plan: dict, hints: str,
+        history: list[Turn] | None = None, contexto_tema: str = "",
+    ) -> AgentResult:
+        """Executa até o plano final. A investigação dispensa a síntese do chat."""
+        out = AgentResult(question, "", attempts=0, value_hints=hints)
+        while True:
+            out.reasoning = plan.get("reasoning", "")
+            out.assumptions = plan.get("assumptions", [])
+            out.continuity = _continuidade(plan)
+            out.clarify_geography = bool(plan.get("esclarecer_geografia"))
+            if out.clarify_geography or not plan.get("answerable", True):
+                out.answerable = False
+                out.sql = None
+                out.answer = GEOGRAPHY_QUESTION if out.clarify_geography else (
+                    plan.get("refusal") or "Essa pergunta não pode ser respondida com os dados disponíveis."
+                )
+                return out
+
+            out.attempts += 1
+            sql = _clean_sql(plan["sql"])
             try:
                 validate_sql(sql)
-                self.db.explain(sql)  # pega erro de sintaxe/coluna sem varrer 144M linhas
-                # Sem `max_rows`: o resultado completo fica disponível para a
-                # avaliação e para a tabela da CLI. O corte para o LLM acontece
-                # depois, em `_format_rows`.
+                self.db.explain(sql, question=question, required_columns=_indicadores_pedidos(question))
                 res = self.db.run(sql)
-                return res, sql, attempt, errors
-            except Exception as exc:  # noqa: BLE001 — inclui UnsafeQueryError e erros do DuckDB
+            except Exception as exc:
                 msg = f"{type(exc).__name__}: {exc}"
-                errors.append(msg)
-                if attempt > settings.max_repair_attempts:
-                    return None, sql, attempt, errors
-                plan = self.repair_sql(question, sql, msg, hints)
-                sql = _clean_sql(plan["sql"])
+                out.errors.append(msg)
+                if out.attempts > settings.max_repair_attempts:
+                    out.sql = sql
+                    out.answer = f"Não consegui produzir uma query válida para essa pergunta. Último erro: {msg}"
+                    return out
+                plan = self.repair_sql(question, sql, msg, hints, history, contexto_tema)
+                continue
 
-        return None, sql, settings.max_repair_attempts + 1, errors
+            out.sql, out.result = res.sql, res
+            out.chart, out.chart_discard = _valida_chart(plan.get("chart"), res)
+            out.answer = _resposta_escalar(plan, res, out.attempts, question) or ""
+            return out
 
     # -- etapa 3: sintetizar resposta ---------------------------------------
     def _payload_resposta(
@@ -346,61 +478,17 @@ class TextToSQLAgent:
         return str(out).strip()
 
     # -- orquestração -------------------------------------------------------
-    def ask(
-        self, question: str, history: list[Turn] | None = None
-    ) -> AgentResult:
-        hints = ""
-        try:
-            hints = link_values(self.db, question)
-        except Exception:  # value linking é auxiliar; nunca deve derrubar o fluxo
-            pass
-
+    def query(self, question: str, history: list[Turn] | None = None) -> AgentResult:
+        """Consulta sem síntese, usada também pelas etapas da investigação."""
+        hints = self._hints(question)
         plan = self.generate_sql(question, hints, history)
+        return self.execute_plan(question, plan, hints, history)
 
-        if not plan.get("answerable", True):
-            return AgentResult(
-                question=question,
-                answer=plan.get("refusal")
-                or "Essa pergunta não pode ser respondida com os dados disponíveis.",
-                answerable=False,
-                reasoning=plan.get("reasoning", ""),
-                assumptions=plan.get("assumptions", []),
-                value_hints=hints,
-                continuity=_continuidade(plan),
-            )
-
-        res, sql, attempts, errors = self._execute_with_repair(question, plan, hints)
-
-        if res is None:
-            return AgentResult(
-                question=question,
-                answer=(
-                    "Não consegui produzir uma query válida para essa pergunta. "
-                    f"Último erro: {errors[-1] if errors else 'desconhecido'}"
-                ),
-                sql=sql,
-                answerable=True,
-                reasoning=plan.get("reasoning", ""),
-                assumptions=plan.get("assumptions", []),
-                attempts=attempts,
-                errors=errors,
-                value_hints=hints,
-                continuity=_continuidade(plan),
-            )
-
-        answer = self.synthesize(question, res, plan.get("assumptions", []))
-        return AgentResult(
-            question=question,
-            answer=answer,
-            sql=res.sql,
-            result=res,
-            reasoning=plan.get("reasoning", ""),
-            assumptions=plan.get("assumptions", []),
-            attempts=attempts,
-            errors=errors,
-            value_hints=hints,
-            continuity=_continuidade(plan),
-        )
+    def ask(self, question: str, history: list[Turn] | None = None) -> AgentResult:
+        out = self.query(question, history)
+        if out.result is not None and not out.answer:
+            out.answer = self.synthesize(question, out.result, out.assumptions)
+        return out
 
     # -- streaming de eventos ------------------------------------------------
     def ask_stream(
@@ -418,12 +506,15 @@ class TextToSQLAgent:
         def passo(id_: str, estado: str, **extra):
             return {"type": "step", "id": id_, "state": estado, **extra}
 
+        trace_seq = 0
+
         def rastro(etapa: str, titulo: str, corpo: str, fmt: str = "text", **extra):
-            self._trace_seq += 1
+            nonlocal trace_seq
+            trace_seq += 1
             return {
                 "type": "trace",
                 "entry": {
-                    "id": f"t{self._trace_seq}",
+                    "id": f"t{trace_seq}",
                     "step": etapa,
                     "title": titulo,
                     "body": corpo,
@@ -454,11 +545,7 @@ class TextToSQLAgent:
         # ---- 2. Value linking -----------------------------------------------
         yield passo("vincular", "ativo")
         t1 = time.perf_counter()
-        hints = ""
-        try:
-            hints = link_values(self.db, question)
-        except Exception:  # auxiliar: nunca derruba o fluxo
-            pass
+        hints = self._hints(question)
         dt_link = round(time.perf_counter() - t1, 3)
         termos = _termos_da_pergunta(question)
         if hints:
@@ -509,58 +596,48 @@ class TextToSQLAgent:
             elapsed=dt_gen,
         )
 
-        # ---- Recusa ---------------------------------------------------------
-        if not plan.get("answerable", True):
-            yield passo(
-                "gerar-sql", "concluido", elapsed=dt_gen, detail="a base não tem o dado pedido"
-            )
-            yield passo("executar", "pulado")
+        # A prévia do plano está no rastro. Só publicamos SQL e metadados
+        # definitivos depois do reparo, inclusive se ele mudar a ação.
+        sql_gerado = _clean_sql(plan.get("sql", ""))
+        if plan.get("esclarecer_geografia"):
+            detalhe = "esclarecer o recorte geográfico"
+        elif not plan.get("answerable", True):
+            detalhe = "a base não tem o dado pedido"
+        else:
+            detalhe = f"{len(sql_gerado.splitlines())} linhas de SQL"
+        yield passo("gerar-sql", "concluido", elapsed=dt_gen, detail=detalhe)
+
+        # ---- 4. Executar ----------------------------------------------------
+        if sql_gerado:
+            yield passo("executar", "ativo")
+        try:
+            out = self.execute_plan(question, plan, hints, history, contexto_tema)
+        except Exception as exc:
+            yield passo("executar", "falhou")
+            yield {"type": "failure", "kind": "rede", "message": f"Falha ao corrigir: {exc}"}
+            return
+        if out.errors:
+            yield rastro("executar", "Erros nas tentativas de SQL", "\n\n".join(out.errors))
+        if out.continuity:
+            yield {"type": "continuity", "continuity": out.continuity}
+        if out.assumptions:
+            yield {"type": "assumptions", "assumptions": out.assumptions}
+        if not out.answerable:
+            yield passo("executar", "pulado" if not out.attempts else "concluido")
             yield passo("resumir", "ativo")
-            yield {"type": "refused"}
-            texto = plan.get("refusal") or "Essa pergunta não pode ser respondida com os dados disponíveis."
-            for pedaco in _fatiar(texto):
+            yield {"type": "clarify_geography" if out.clarify_geography else "refused"}
+            for pedaco in _fatiar(out.answer):
                 yield {"type": "token", "text": pedaco}
             yield passo("resumir", "concluido")
             yield {"type": "done"}
             return
-
-        sql_gerado = _clean_sql(plan.get("sql", ""))
-        yield passo(
-            "gerar-sql",
-            "concluido",
-            elapsed=dt_gen,
-            detail=f"{len(sql_gerado.splitlines())} linhas de SQL",
-        )
-        yield {"type": "sql", "sql": sql_gerado}
-        if cont := _continuidade(plan):
-            yield {"type": "continuity", "continuity": cont}
-        if plan.get("assumptions"):
-            yield {"type": "assumptions", "assumptions": plan["assumptions"]}
-
-        # ---- 4. Executar ----------------------------------------------------
-        yield passo("executar", "ativo")
-        res, sql_final, tentativas, erros = self._execute_with_repair(question, plan, hints)
+        yield {"type": "sql", "sql": out.sql}
+        res = out.result
         if res is None:
             yield passo("executar", "falhou")
-            if erros:
-                yield rastro("executar", "Erro do DuckDB", "\n\n".join(erros[-2:]))
-            yield {
-                "type": "failure",
-                "kind": "sql",
-                "message": (
-                    f"A consulta não pôde ser executada após {tentativas} tentativa(s). "
-                    f"Último erro: {erros[-1] if erros else 'desconhecido'}"
-                ),
-            }
+            yield {"type": "failure", "kind": "sql", "message": out.answer}
             return
 
-        if tentativas > 1:
-            yield rastro(
-                "executar",
-                f"Auto-correção: {tentativas - 1} tentativa(s) antes de funcionar",
-                "\n\n".join(erros),
-            )
-            yield {"type": "sql", "sql": sql_final}
         yield rastro("executar", "SQL enviado ao DuckDB (com LIMIT de segurança)", res.sql, "sql")
         yield passo(
             "executar",
@@ -579,7 +656,7 @@ class TextToSQLAgent:
             },
         }
 
-        spec, descarte = _valida_chart(plan.get("chart"), res)
+        spec, descarte = out.chart, out.chart_discard
         if spec:
             yield {"type": "chart", "chart": spec}
             yield rastro("executar", "Gráfico declarado pelo agente", json.dumps(spec, ensure_ascii=False, indent=2), "json")
@@ -588,10 +665,13 @@ class TextToSQLAgent:
 
         # ---- 5. Resumir -----------------------------------------------------
         yield passo("resumir", "ativo")
-        yield rastro("resumir", "Instruções de redação da resposta", ANSWER_SYSTEM_PROMPT)
+        direct = out.answer
+        if not direct:
+            yield rastro("resumir", "Instruções de redação da resposta", ANSWER_SYSTEM_PROMPT)
         t3 = time.perf_counter()
         try:
-            for pedaco in self.synthesize_streaming(question, res, plan.get("assumptions", [])):
+            chunks = (direct,) if direct else self.synthesize_streaming(question, res, out.assumptions)
+            for pedaco in chunks:
                 yield {"type": "token", "text": pedaco}
         except Exception as exc:  # noqa: BLE001
             yield passo("resumir", "falhou")
@@ -692,7 +772,7 @@ def _valida_chart(bruto: object, res: QueryResult) -> tuple[dict | None, str]:
         return None, f"Coluna inexistente no resultado ({', '.join(faltando)}). Colunas: {', '.join(res.columns)}."
 
     iy = res.columns.index(y)
-    if not all(isinstance(linha[iy], (int, float)) and not isinstance(linha[iy], bool) for linha in res.rows):
+    if not all(isinstance(linha[iy], (int, float, Decimal)) and not isinstance(linha[iy], bool) for linha in res.rows):
         return None, f"A coluna {y!r} do eixo de valor não é numérica."
 
     if forma == "pizza" and len(res.rows) > 6:
@@ -729,10 +809,8 @@ class ChatSession:
 
     def ask(self, question: str) -> AgentResult:
         result = self.agent.ask(question, history=self.history)
-        # Só rodadas que produziram SQL executável servem de base para um
-        # acompanhamento; uma recusa não dá o que reaproveitar.
-        if result.sql and result.result is not None:
-            self.history.append(Turn(question=question, sql=result.sql))
+        if result.clarify_geography or (result.sql and result.result is not None):
+            self.history.append(Turn(question, result.sql, result.clarify_geography))
             self.history = self.history[-HISTORY_TURNS:]
         return result
 

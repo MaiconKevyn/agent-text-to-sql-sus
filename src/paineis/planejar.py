@@ -187,11 +187,10 @@ propósito, para o painel não abrir já escondendo metade dos dados.
 
 ## RECUSE QUANDO A BASE NÃO SUSTENTA
 
-Não há nome de hospital, não há população (então não há taxa por 100 mil \
-habitantes), não há custo real, não há desfecho após a alta, não há reinternação \
-rastreável por paciente. Se o assunto pedido depende disso, `possivel=false` com \
-o motivo — melhor uma frase honesta que doze gráficos que respondem outra \
-pergunta.
+Use a dimensão hospital para o estabelecimento. Para taxas por habitante, verifique
+a cobertura da população municipal no ano e a geografia de residência. Valor da
+AIH é o valor aprovado. Desfechos após a alta e reinternações da mesma pessoa
+estão fora do escopo.
 
 Se a base sustenta PARTE do assunto, planeje a parte que ela sustenta e diga no \
 `raciocinio` o que ficou de fora."""

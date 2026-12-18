@@ -21,6 +21,7 @@ import re
 import unicodedata
 
 from .db import Database
+from .telemetry import timed
 
 # Vocabulário analítico e de ligação: palavras que descrevem a MÉTRICA ou a
 # FORMA da pergunta, nunca uma entidade clínica. Buscá-las nas dimensões só
@@ -107,6 +108,7 @@ def _word_prefix_match(column: str, terms: list[str]) -> str:
     return f"regexp_matches(strip_accents(lower({column})), '\\b({pattern})')"
 
 
+@timed("vinculo")
 def link_values(db: Database, question: str, per_source: int = 8) -> str:
     """Devolve um bloco de candidatos achados nas dimensões, ou string vazia."""
     blocks: list[str] = []

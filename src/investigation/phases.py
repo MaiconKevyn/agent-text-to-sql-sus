@@ -8,10 +8,9 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 
-from ..agent import TextToSQLAgent, _clean_sql, _valida_chart
+from ..agent import TextToSQLAgent
 from ..config import settings
 from ..llm import complete
-from ..value_linker import link_values
 from . import contracts
 from .models import Achado, Etapa, Reflexao
 
@@ -107,27 +106,16 @@ class Executor:
     def uma(self, etapa: Etapa) -> Achado:
         achado = Achado(etapa=etapa)
         try:
-            hints = link_values(self.agente.db, etapa.pergunta)
-            plano = self.agente.generate_sql(etapa.pergunta, hints=hints)
-
-            if not plano.get("answerable"):
-                achado.erro = plano.get("refusal") or "fora do alcance da base"
+            out = self.agente.query(etapa.pergunta)
+            achado.sql = out.sql
+            achado.suposicoes = out.assumptions
+            if out.result is None:
+                achado.erro = out.answer
                 return achado
-
-            res, sql, _, erros = self.agente._execute_with_repair(etapa.pergunta, plano, hints)
-            achado.sql = _clean_sql(sql)
-            achado.suposicoes = list(plano.get("assumptions") or [])
-
-            if res is None:
-                achado.erro = erros[-1] if erros else "execução falhou"
-                return achado
-
-            achado.resultado = res
-            achado.chart, _ = _valida_chart(plano.get("chart"), res)
+            achado.resultado = out.result
+            achado.chart = out.chart
             if self.com_definicao:
-                achado.definicao = descrever_definicao(
-                    etapa.pergunta, achado.sql, plano.get("reasoning", "")
-                )
+                achado.definicao = descrever_definicao(etapa.pergunta, achado.sql, out.reasoning)
         except Exception as exc:  # noqa: BLE001 — uma etapa que explode não derruba o relatório
             achado.erro = f"{type(exc).__name__}: {exc}"
         return achado

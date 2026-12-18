@@ -16,17 +16,17 @@ MAX_ETAPAS_REFLEXAO = 3
 # O que a base não permite. Constante compartilhada porque o planejador e a
 # reflexão precisam da MESMA lista: sem ela, a reflexão pediu "taxa por 100.000
 # habitantes" e "pacientes únicos" — duas coisas que a base não tem, e duas
-# etapas que iam falhar depois de varrer 144 milhões de linhas.
+# etapas que iam falhar depois de varrer 211 milhões de linhas.
 LIMITES_DA_BASE = """\
 - A unidade é a INTERNAÇÃO, não a pessoa. A mesma pessoa reinternada conta
   várias vezes, e NÃO existe identificador de paciente: "pacientes únicos" é
   impossível de calcular.
-- NÃO há denominador populacional. Nada de taxa por 100.000 habitantes, nada de
-  incidência, prevalência ou risco. Só dá para falar em PARTICIPAÇÃO NAS
-  INTERNAÇÕES (proporção sobre o total de internações do mesmo recorte).
+- Para taxas por habitante, confira a população (socioeconomico.QT_POPULACAO)
+  dos mesmos municípios de residência e ano. Agregue as internações antes de
+  juntar os denominadores. Uma internação não mede incidência de doença.
 - NÃO há como estabelecer causa. No máximo associação entre colunas.
-- Colunas ausentes ou vazias: renda, escolaridade útil, hospital nominal,
-  população residente, desfecho após a alta.
+- O estabelecimento vem da dimensão hospital por CNES. Renda individual e
+  desfecho após a alta ficam fora da base.
 """
 
 
@@ -122,7 +122,7 @@ REFLEXAO_SCHEMA: dict[str, Any] = {
 
 PLANO = """\
 Você planeja investigações sobre a base do SIH/SUS (internações hospitalares do
-DATASUS, 2007-2023, 144 milhões de AIH).
+DATASUS, 2008-2025, 211 milhões de AIH).
 
 Quebre a pergunta do usuário num plano de 2 a 6 etapas. Cada etapa é UMA
 pergunta respondida por uma consulta SQL isolada.
@@ -168,11 +168,11 @@ eles dizem que uma etapa falhou, `etapa_essencial_falhou` só pode ser falso se 
 que aquela etapa responderia não fizer falta para a conclusão.
 
 Marque FALSO quando o que sobra for:
-- limitação da própria base — falta de denominador POPULACIONAL, unidade
+- limitação da própria base — denominador indisponível no recorte, unidade
   internação, impossibilidade de estabelecer causa. Isso se resolve com ressalva
   no texto, não com mais uma consulta;
 - refinamento — quebrar uma faixa em faixas menores, acrescentar um recorte a
-  mais, detalhar o que já está respondido. Cada etapa varre 144 milhões de
+  mais, detalhar o que já está respondido. Cada etapa varre 211 milhões de
   linhas, e detalhe não é defeito;
 - explicação alternativa não testada — sempre existe uma, e testá-la abre a
   próxima. Isso vira ressalva no texto, não consulta.

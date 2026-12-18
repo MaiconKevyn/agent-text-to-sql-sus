@@ -103,6 +103,7 @@ export interface ChartSpec {
 
 /** Uma rodada anterior, enviada ao backend para resolver acompanhamentos. */
 export interface Turn {
+  clarifyGeography?: boolean;
   question: string;
   sql: string | null;
 }
@@ -161,6 +162,7 @@ export type StreamEvent =
   | { type: "chart"; chart: ChartSpec }
   | { type: "continuity"; continuity: Continuity }
   | { type: "token"; text: string }
+  | { type: "clarify_geography" }
   | { type: "refused" }
   | { type: "follow-ups"; questions: string[] }
   | { type: "failure"; kind: FailureKind; message: string }
@@ -477,6 +479,8 @@ export interface Theme {
    -------------------------------------------------------------------------- */
 
 export interface ChatTurn {
+  id?: string;
+  clarifyGeography?: boolean;
   question: string;
   text: string;
   sql: string | null;

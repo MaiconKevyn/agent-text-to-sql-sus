@@ -1,5 +1,7 @@
 # Fluxo completo do chat sem geração de gráfico
 
+> Este passo a passo registra a versão anterior à refatoração. Para o fluxo atual de execução, reparo do SQL e salvamento, veja a [etapa 2](../eval/ETAPA_2.md#o-que-mudou).
+
 ## Objetivo e escopo
 
 Este documento descreve, no nível de arquivos, funções, chamadas, objetos e eventos,

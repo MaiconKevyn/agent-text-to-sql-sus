@@ -64,3 +64,13 @@ data/temas/
 data/chats/
 eval/*.bak
 data/paineis/
+
+# Respostas e SQL locais das rodadas pareadas
+eval/results/*/rodada_*/
+eval/results/etapa_21/snapshot_009/
+
+# Snapshot local da etapa 2.1 (somente fontes e dicionário)
+eval/results/etapa_22/snapshot_21/
+eval/results/etapa_23/snapshot_22/
+eval/results/etapa_23/isolados/
+eval/results/etapa_24/snapshot_23/

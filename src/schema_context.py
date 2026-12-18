@@ -1,4 +1,4 @@
-"""Renderiza knowledge/schema.yaml no bloco de contexto injetado no prompt."""
+"""Renderiza o dicionário configurado no bloco de contexto injetado no prompt."""
 from __future__ import annotations
 
 import functools
@@ -61,24 +61,21 @@ def build_schema_prompt() -> str:
         parts.append("")
 
     parts.append("## TABELAS PROIBIDAS (nunca consulte)")
-    for name, why in s["forbidden_tables"].items():
-        parts.append(f"  - {name}: {why}")
+    parts.append(", ".join(s["forbidden_tables"]))
 
     parts.append("\n## JUNÇÕES CANÔNICAS")
-    parts.extend(f"  {j}" for j in s["joins"])
+    parts.extend(" ".join(j.split()) for j in s["joins"])
 
     parts.append("\n## REGRAS CRÍTICAS")
     for rule in s["rules"]:
-        parts.append(f"[{rule['severity'].upper()}] {rule['id']}")
+        parts.append(f"[{rule['severity'].upper()}]")
         parts.append(rule["text"].strip())
         parts.append("")
 
     parts.append("## EXEMPLOS RESOLVIDOS")
     for ex in s["examples"]:
         parts.append(f"P: {ex['question']}")
-        parts.append(f"SQL:\n{ex['sql'].strip()}")
-        if note := ex.get("note"):
-            parts.append(f"({note})")
+        parts.append("SQL: " + ex["sql"].strip())
         parts.append("")
 
     return "\n".join(parts)
@@ -88,9 +85,7 @@ def build_schema_prompt() -> str:
 def capability_notes() -> str:
     """Resumo curto do que a base NÃO consegue responder, para o modelo recusar bem."""
     return (
-        "A base NÃO contém: nome/município/natureza de hospital (tabela `hospital` "
-        "vazia — só existe o código CNES), população, PIB, número de leitos, número "
-        "de médicos ou mortalidade infantil (tabela `socioeconomico` vazia), "
-        "atendimentos ambulatoriais, exames, medicamentos, identificação de paciente "
-        "ou reinternação rastreável por pessoa."
+        "A base registra internações do SUS, sem identificação única de pacientes. "
+        "O hospital de atendimento é identificado pelo CNES. Indicadores municipais "
+        "dependem da cobertura de ano e município em socioeconomico."
     )

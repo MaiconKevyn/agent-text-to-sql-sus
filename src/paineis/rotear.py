@@ -54,7 +54,7 @@ existentes (filtro). "Quero ver só mulheres" é filtro mesmo sem dizer a palavr
 
 Na dúvida, responda "widget": um gráfico a mais é reversível com um clique, um
 filtro criado sem querer muda o painel inteiro, e uma análise dispara uma dúzia
-de consultas sobre 144 milhões de linhas."""
+de consultas sobre mais de 211 milhões de linhas."""
 
 
 def rotear(pedido: str) -> tuple[Alvo, str]:

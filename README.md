@@ -767,10 +767,11 @@ Na comparação principal, a mediana subiu de 6,88 para 8,40 s e o custo estimad
 aumentou 5,67% nos 814 pares com consumo completo. A consolidação manteve o
 agente avaliado na 2.4.
 
-A [etapa 3.1](eval/ETAPA_3_1.md) usa Decisions opcionalmente para classificar
-pedidos de painel em gráfico ou indicador, filtro e análise completa. Para
-ativar, defina `DASHBOARD_DECISIONS=1` no `.env` e reinicie a API. A opção vem
-desligada e só afeta o painel.
+Por padrão, [Decisions](eval/ETAPA_3_1.md) classifica pedidos de painel em
+gráfico ou indicador, filtro e análise completa. Se a confiança ficar abaixo
+de 0,65, a resposta for inválida ou a chamada falhar, o LLM tradicional
+recebe o pedido original. Para usar só o LLM no roteamento dos painéis,
+defina `DASHBOARD_DECISIONS=0` no `.env` e reinicie a API.
 
 A geração e o reparo de SQL sempre recebem o dicionário completo. O recorte
 da [etapa 3.2](eval/ETAPA_3_2.md) foi retirado após aumentar a latência.

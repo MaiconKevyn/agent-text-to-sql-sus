@@ -5,7 +5,8 @@ saber de antemão em qual categoria o pedido dela cai. "Quero ver só mulheres" 
 filtro; "quero um gráfico por sexo" é widget; a fronteira é sutil e não é
 trabalho de quem usa.
 
-Decisions é opcional. Em caso de dúvida, o gerador recebe o pedido original.
+Por padrão, Decisions classifica o pedido. Em caso de dúvida ou falha,
+o gerador recebe o pedido original.
 """
 
 from __future__ import annotations

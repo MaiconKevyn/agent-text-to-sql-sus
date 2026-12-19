@@ -67,4 +67,4 @@ O [relatório histórico da etapa 3.2](ETAPA_3_2.md) registra por que o agente m
 
 A [etapa 3.3](ETAPA_3_3.md) compara a síntese anterior e a síntese local de contagens. Inclui o [controle específico](controle_33.yaml), pares com custo completo e a conferência dos valores exibidos.
 
-Os scripts e dados da importação histórica dos 228 casos estão em [legacy/](legacy/). O [piloto de Decisions](../docs/DECISION_ENGINE.md) continua separado do agente. O roteador de painéis tem sua própria integração opcional.
+Os scripts e dados da importação histórica dos 228 casos estão em [legacy/](legacy/). O [piloto de Decisions](../docs/DECISION_ENGINE.md) continua separado do agente. O roteador de painéis usa Decisions por padrão e retorna ao LLM tradicional em caso de falha ou baixa confiança.

@@ -1,6 +1,6 @@
 # Etapa 3.1 · Roteamento dos painéis
 
-**Recomendação** — usar Decisions com retorno ao roteador anterior em um teste de uso real. No controle, o tempo mediano para decidir a ação caiu 1,04 s e o custo estimado caiu 64%. Os dois fluxos acertaram todas as rotas. Decisions sozinho errou três pedidos distintos nas três rodadas.
+**Decisions é o padrão para pedidos em linguagem natural nos painéis**, com retorno ao roteador anterior. No controle, o tempo mediano para decidir a ação caiu 1,04 s e o custo estimado caiu 64%. Os dois fluxos acertaram todas as rotas. Decisions sozinho errou três pedidos distintos nas três rodadas.
 
 ## Escopo
 
@@ -8,7 +8,7 @@ O [roteador](../src/paineis/rotear.py) recebe o texto digitado na caixa do paine
 
 Se a confiança ficar abaixo de 0,65, houver recusa, resposta inválida ou falha da API, B envia o pedido original a A. A chamada de Decisions tem timeout de 2 s e não repete a tentativa. Se o próprio gerador falhar, vale o padrão anterior de retornar `widget`. A confiança é um sinal para decidir quando recorrer a A. Não mede a correção de SQL ou o sucesso de um painel.
 
-A chave `DASHBOARD_DECISIONS=1` no `.env` habilita B após reiniciar a API. O padrão é `0`. A mudança está restrita aos [pedidos em linguagem natural por POST e streaming](../src/paineis/routes.py). O botão explícito de análise, o menu manual, a geração de SQL e o chat continuam no fluxo anterior.
+Sem configuração ou com `DASHBOARD_DECISIONS=1`, o roteador usa B. Para usar A diretamente, defina `DASHBOARD_DECISIONS=0` no `.env` e reinicie a API. A mudança está restrita aos [pedidos em linguagem natural por POST e streaming](../src/paineis/routes.py). O botão explícito de análise, o menu manual, a geração de SQL e o chat continuam no fluxo anterior.
 
 ## Controle reservado
 

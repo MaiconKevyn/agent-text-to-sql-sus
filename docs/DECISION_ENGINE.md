@@ -2,7 +2,7 @@
 
 ## Fluxo atual
 
-- **Painéis.** A [etapa 3.1](../eval/ETAPA_3_1.md) usa Decisions apenas para rotear pedidos de painel quando `DASHBOARD_DECISIONS=1`. O padrão é desligado. Em falha ou confiança abaixo de 0,65, o [roteador](../src/paineis/rotear.py) passa o pedido original ao gerador.
+- **Painéis.** A [etapa 3.1](../eval/ETAPA_3_1.md) usa Decisions por padrão apenas no roteamento de pedidos de painel. Para desativar, defina `DASHBOARD_DECISIONS=0` e reinicie a API. Em falha ou confiança abaixo de 0,65, o [roteador](../src/paineis/rotear.py) passa o pedido original ao gerador.
 - **SQL.** O [agente](../src/agent.py) envia o dicionário completo na geração e nos reparos. O recorte de contexto da [etapa 3.2](../eval/ETAPA_3_2.md) aumentou a latência e foi retirado.
 - **Resposta.** A [etapa 3.3](../eval/ETAPA_3_3.md) resume contagens simples localmente, sem chamada de classificação.
 
@@ -87,7 +87,7 @@ Na tabela, “estimado” usa a diferença entre etapas observadas ou um cenári
 
 | Onde | Decisão e implementação proposta | Estimativa e métrica |
 |---|---|---|
-| [Painéis](../src/paineis/rotear.py) | Classificação opcional com retorno ao gerador. Planejamento, SQL de widgets e criação de filtros continuam generativos. | No controle da [etapa 3.1](../eval/ETAPA_3_1.md), o tempo mediano do roteamento caiu 79,5% e o custo estimado caiu 64%. |
+| [Painéis](../src/paineis/rotear.py) | Decisions por padrão com retorno ao gerador. Planejamento, SQL de widgets e criação de filtros continuam generativos. | No controle da [etapa 3.1](../eval/ETAPA_3_1.md), o tempo mediano do roteamento caiu 79,5% e o custo estimado caiu 64%. |
 | [Roteamento de temas](../src/roteador.py) | Classificar destino e escopo. Uma rota simples para banco pode dispensar a geração atual. Web e pedidos mistos ainda exigem reescrita de texto e separação das partes. | Se a chamada substituída durar 1,4 s como no painel e Decisions 0,4 s, poupa 1 s em rotas simples e custa 0,4 s nas demais. Empate com ~29% de substituições. Hipótese, sem cronometragem de temas. |
 | [Blocos de temas](../src/themes/resposta.py) | Predicados por bloco do índice, com confirmação de período, conceito e filtros por código. Preservar a saída de recusa e o retorno ao banco se faltarem dados. | Pode evitar uma consulta completa quando identifica um bloco que hoje seria perdido. Reaproveitamento já existe. Medir ganho incremental e falsas correspondências. |
 | [Busca web](../src/websearch.py) | Manter busca, domínios permitidos e proveniência. Só avaliar relevância se houver ruído demonstrado. | Nenhuma chamada externa eliminada por reordenar trechos. Custo adicional de classificação. |

@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import json
+from runpy import run_path
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 from eval.painel_31 import casos
 from eval.piloto_decisions import PAINEL
 from eval.scoring import normalize
-from src import api, telemetry
+from src import api, config, telemetry
 from src.paineis import rotear, routes
 
 
@@ -39,6 +40,25 @@ class RoteamentoPainel(TestCase):
                 return_value={"alvo": "widget", "motivo": "Um gráfico"},
             )
         )
+
+    def test_padrao_e_desativacao_por_configuracao(self):
+        # Settings lê o ambiente na importação. Isole o .env local do teste.
+        with patch.dict("os.environ", clear=True) as env, patch("dotenv.load_dotenv"):
+            padrao = run_path(config.__file__)["settings"]
+            env["DASHBOARD_DECISIONS"] = "0"
+            desligado = run_path(config.__file__)["settings"]
+
+        self.post.return_value = resposta("filtro")
+        with patch.object(rotear, "settings", padrao):
+            self.assertEqual(rotear.rotear("Filtrar por sexo")[0], "filtro")
+            self.chat.assert_not_called()
+            self.post.side_effect = TimeoutError()
+            self.assertEqual(rotear.rotear("Uma série"), ("widget", "Um gráfico"))
+            self.chat.assert_called_once()
+        self.cliente.reset_mock()
+        with patch.object(rotear, "settings", desligado):
+            self.assertEqual(rotear.rotear("Uma série"), ("widget", "Um gráfico"))
+            self.cliente.assert_not_called()
 
     def test_desligado_preserva_gerador(self):
         self.assertEqual(

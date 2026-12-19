@@ -1,0 +1,91 @@
+id,grupo,esperado,pedido
+C01,calibracao,widget,Coloque uma curva das altas por semana.
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.
+C13,calibracao,widget,Um número só com a mediana de dias internados.
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.
+T16,controle,widget,Óbitos por mês de entrada.
+T17,controle,filtro,Agora só os casos do sexo masculino.
+T18,controle,analise,Panorama das internações psiquiátricas.
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.

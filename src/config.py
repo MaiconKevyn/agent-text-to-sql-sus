@@ -20,6 +20,9 @@ class Settings:
     # Modelo para redigir a resposta final — tarefa mais leve.
     answer_model: str = os.getenv("ANSWER_MODEL", "gpt-6-luna")
 
+    # Só o roteador de pedidos em linguagem natural dos painéis.
+    dashboard_decisions: bool = os.getenv("DASHBOARD_DECISIONS", "0") == "1"
+
     schema_file: Path = ROOT / "knowledge" / "sihrd9.yaml"
     ground_truth_file: Path = ROOT / "eval" / "ground_truth.yaml"
 

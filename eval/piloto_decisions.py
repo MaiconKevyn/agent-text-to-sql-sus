@@ -13,12 +13,7 @@ from src.agent import SQL_SYSTEM_PROMPT
 from src.config import settings
 from src.llm import SQL_SCHEMA, carrega
 from src.paineis import rotear
-from src.schema_context import (
-    _render_table,
-    build_schema_prompt,
-    capability_notes,
-    load_schema,
-)
+from src.schema_context import build_schema_prompt, capability_notes
 
 MODELO = "gpt-6-luna"
 PAINEL = [
@@ -156,49 +151,7 @@ GEOGRAFIA = [
 ]
 
 
-CONTEXTO = [
-    "Quantas internações tiveram alta em 2017?",
-    "Quantas internações de residentes em Santa Catarina tiveram alta em 2016?",
-    "Quantas internações com utilização de UTI tiveram alta em 2019?",
-    "Quantas internações de mulheres com alta em 2022 terminaram em óbito?",
-    "Quantas internações em hospitais de Minas Gerais tiveram alta em 2018?",
-    "Quantas internações por covid como diagnóstico principal tiveram alta em 2021?",
-    "Quantas internações com o procedimento 0411010026 tiveram alta em 2020?",
-    "Quantas internações de urgência tiveram alta em 2015?",
-]
-GRUPOS = {
-    "residencia": ("Local de residência do paciente?", ["municipios"]),
-    "hospital": ("Local ou nome do hospital?", ["hospital", "municipios"]),
-    "uti": ("É sobre UTI?", ["marca_uti"]),
-    "sexo": ("Faz recorte de sexo, homens ou mulheres?", ["sexo"]),
-    "diagnostico": ("Há doença ou diagnóstico?", ["cid", "cid_manuais"]),
-    "procedimento": (
-        "Solicita procedimento específico?",
-        ["internacao_procedimento", "procedimentos", "procedimentos_manuais"],
-    ),
-    "carater": ("Menciona caráter de internação, urgência ou eletivo?", ["car_int"]),
-}
-CRITERIOS = [{"name": k, "type": "predicate", "instructions": v[0]} for k, v in GRUPOS.items()]
-
-
-def recortar(sinais):
-    # Só o bloco descritivo muda. O restante fica fixo para isolar o efeito.
-    manter = {"internacao"}
-    for nome, (_, tabelas) in GRUPOS.items():
-        prob = sinais.get(nome)
-        if prob is None or prob >= 0.5:
-            manter.update(tabelas)
-    prompt = build_schema_prompt()
-    for nome, spec in load_schema()["tables"].items():
-        if nome not in manter:
-            trecho = "\n".join(_render_table(nome, spec)) + "\n\n"
-            if prompt.count(trecho) != 1:
-                raise ValueError(f"Descrição não identificada para {nome}")
-            prompt = prompt.replace(trecho, "", 1)
-    return prompt
-
-
-def medir(cliente, fluxo, pergunta, usar_decisions, contexto=None):
+def medir(cliente, fluxo, pergunta, usar_decisions):
     painel = fluxo == "painel"
     campo = {"painel": "alvo", "chat": "acao"}.get(fluxo, "geografia")
     if usar_decisions:
@@ -211,7 +164,6 @@ def medir(cliente, fluxo, pergunta, usar_decisions, contexto=None):
                 "chat": CHAT_DM,
                 "componentes": FOCO_DM,
                 "geografia": FOCO_DM[:1],
-                "contexto": CRITERIOS,
             }[fluxo],
         }
     else:
@@ -220,7 +172,7 @@ def medir(cliente, fluxo, pergunta, usar_decisions, contexto=None):
             rotear.SISTEMA
             if painel
             else SQL_SYSTEM_PROMPT.format(
-                schema=contexto or build_schema_prompt(), capabilities=capability_notes()
+                schema=build_schema_prompt(), capabilities=capability_notes()
             )
         )
         formato = {
@@ -245,25 +197,12 @@ def medir(cliente, fluxo, pergunta, usar_decisions, contexto=None):
     extras = {}
     if usar_decisions:
         respostas = {r["name"]: r for r in dados["answers"]}
-        if fluxo == "contexto":
-            return {
-                "ms": ms,
-                "uso": dados["usage"],
-                "pred": {k: r.get("probability") for k, r in respostas.items()},
-            }
         escolha_dm = respostas[campo]
         acao = escolha_dm.get("choice", "sem_decisao")
         extras["confianca"] = escolha_dm.get("confidence")
         extras["sinais"] = {k: r.get("probability") for k, r in respostas.items() if k != campo}
     else:
         item = dados["choices"][0]
-        if fluxo == "contexto":
-            sql = (
-                carrega(item["message"]["content"])["sql"]
-                if item["finish_reason"] == "stop" and item["message"]["content"]
-                else ""
-            )
-            return {"ms": ms, "uso": dados["usage"], "sql": sql}
         if item["finish_reason"] != "stop" or not item["message"]["content"]:
             acao = "sem_decisao"
         else:
@@ -282,11 +221,7 @@ def main():
     parser.add_argument(
         "--executar", action="store_true", help="Envia requisições pagas (60 no piloto padrão)."
     )
-    modos = parser.add_mutually_exclusive_group()
-    modos.add_argument(
-        "--contexto", action="store_true", help="Compara contexto completo e recortado em 24 chamadas."
-    )
-    modos.add_argument(
+    parser.add_argument(
         "--foco",
         action="store_true",
         help="Em vez dos pares, avalia componentes e geografia em 30 chamadas.",
@@ -317,10 +252,7 @@ def main():
         componentes = [(q, geo) for (q, _), geo in zip(CHAT, esperado_geo, strict=True)]
         lotes = [("componentes", componentes), ("geografia", GEOGRAFIA)]
     if not args.executar:
-        if args.contexto:
-            print("Sem chamadas. Perguntas de contexto:", len(CONTEXTO))
-        else:
-            print("Sem chamadas. Lotes:", [(nome, len(casos)) for nome, casos in lotes])
+        print("Sem chamadas. Lotes:", [(nome, len(casos)) for nome, casos in lotes])
         return
     if not settings.openai_api_key:
         parser.error("OPENAI_API_KEY ausente")
@@ -329,18 +261,6 @@ def main():
         timeout=30,
         headers={"Authorization": "Bearer " + settings.openai_api_key},
     ) as cliente:
-        if args.contexto:
-            for i, q in enumerate(CONTEXTO):
-                par = {"id": i + 1, "q": q}
-                if i % 2 == 0:
-                    par["full"] = medir(cliente, "contexto", q, False)
-                par["decision"] = medir(cliente, "contexto", q, True)
-                reduzido = recortar(par["decision"]["pred"])
-                par["subset"] = medir(cliente, "contexto", q, False, reduzido)
-                if i % 2:
-                    par["full"] = medir(cliente, "contexto", q, False)
-                print(json.dumps(par, ensure_ascii=False), flush=True)
-            return
         for fluxo, casos in lotes:
             for i, (pergunta, esperado) in enumerate(casos):
                 ordem = [True] if args.foco else [i % 2 == 0, i % 2 != 0]

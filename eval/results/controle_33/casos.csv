@@ -1,0 +1,13 @@
+id,category,A1,rev_A1,B1,rev_B1,A2,rev_A2,B2,rev_B2,A3,rev_A3,B3,rev_B3,A,B,delta
+c33_serie,serie,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_serie_parcial,serie,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_ano_pico,ranking,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_cnes,ranking,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_cid,ranking,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_uf_res,geografia,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_uf_mov,geografia,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_meses,serie,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_interpretacao,interpretacao,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_duas_medidas,medidas,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_financeiro,medidas,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+c33_local,geografia,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0

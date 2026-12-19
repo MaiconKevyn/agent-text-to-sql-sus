@@ -20,6 +20,7 @@ from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
 from .llm import SQL_SCHEMA, SQL_SCHEMA_COM_HISTORICO, complete, complete_streaming
 from .schema_context import build_schema_prompt, capability_notes
+from .telemetry import timed
 from .value_linker import _terms as _termos_da_pergunta
 from .value_linker import link_values
 
@@ -234,6 +235,101 @@ def _resposta_escalar(
     ).strip()
 
 
+# Só uma medida aditiva, identificada pelo alias. Uma coluna numérica
+# desconhecida pode ser um denominador, uma taxa ou um segundo indicador.
+_CONTAGENS = {
+    "internacoes": "Internações",
+    "total_internacoes": "Internações",
+    "internacoes_com_uti": "Internações com UTI",
+    "obitos": "Óbitos",
+    "total_obitos": "Óbitos",
+    "mortes": "Óbitos",
+    "registros_realizacao": "Registros de realização",
+}
+_CATEGORIAS = {
+    "ano", "mes", "nome_mes", "uf", "municipio", "hospital", "cnes", "sexo",
+    "raca_cor", "especialidade", "tipo_parto", "procedimento", "cid", "diagnostico",
+    "capitulo", "descricao", "motivo", "codigo",
+}
+
+
+def _resposta_contagens(out: AgentResult) -> str | None:
+    """Resumir uma série ou lista de contagens completas, sem inferir unidades."""
+    res = out.result
+    if (
+        res is None or out.attempts != 1 or res.truncated
+        or res.extra.get("hit_injected_limit") or not 1 <= len(res.rows) <= 30
+        or not 2 <= len(res.columns) <= 4
+        or re.search(
+            r"\b(expli|an[aá]lis|interpre|justifi|compar|diferen|varia[cç]|percent|taxa|"
+            r"propor|raz[aã]o|por qu[eê]|tend[eê]ncia|m[eé]dia|custo|valor|gasto|pre[cç]o)",
+            out.question, re.I,
+        )
+    ):
+        return None
+    cols = [c.lower() for c in res.columns]
+    measures = [i for i, c in enumerate(cols) if c in _CONTAGENS]
+    if len(measures) != 1 or len(set(cols)) != len(cols):
+        return None
+    idx = measures[0]
+    dims = [i for i in range(len(cols)) if i != idx]
+    if any(cols[i].removeprefix("codigo_") not in _CATEGORIAS for i in dims):
+        return None
+    if out.chart and (out.chart["series"] or out.chart["y"] != res.columns[idx]
+                      or out.chart["kind"] not in ("linha", "barra", "barra_horizontal")):
+        return None
+    notes = list(out.assumptions)
+    if {"uf", "municipio", "codigo_municipio"} & set(cols):
+        residence = "MUNIC_RES" in res.sql.upper()
+        hospital = "MUNIC_MOV" in res.sql.upper()
+        if residence == hospital:
+            return None
+        notes.append("Local de residência do paciente." if residence else "Local do hospital.")
+    annual = len(dims) == 1 and cols[dims[0]] == "ano"
+    if len(res.rows) > 10 and re.search(r"\b(menor|menos|m[ií]nim|todos|todas|cada|complet)", out.question, re.I):
+        return None
+    counts = {}
+    for row in res.rows:
+        if type(row[idx]) is not int or row[idx] < 0:
+            return None
+        if any(type(row[i]) not in (str, int) or not str(row[i]).strip() for i in dims):
+            return None
+        if annual and (type(row[dims[0]]) is not int or not 2008 <= row[dims[0]] <= 2025):
+            return None
+        label = " / ".join(str(row[i]).strip() for i in dims)
+        if len(dims) == 1 and cols[dims[0]] in ("mes", "cnes"):
+            label = ("Mês " if cols[dims[0]] == "mes" else "CNES ") + label
+        if label in counts or len(label) > 140 or "\n" in label:
+            return None
+        counts[label] = row[idx]
+    if (annual and "2025" in counts) or "2025" in out.question:
+        if not any("2025" in note and re.search("parcial|incomplet", note, re.I) for note in notes):
+            notes.append("A cobertura de 2025 é parcial.")
+    return _resumir_contagens(_CONTAGENS[cols[idx]], counts, annual, notes)
+
+
+@timed("sintese_local")
+def _resumir_contagens(title: str, counts: dict[str, int], annual: bool, notes: list[str]) -> str:
+    def item(key):
+        # Algumas descrições já incluem o código da coluna anterior.
+        code, sep, description = key.partition(" / ")
+        label = description if sep and description.startswith(f"{code} — ") else key
+        return f"{label} ({_format_measure(counts[key], 'contagem', '')})"
+
+    if annual and len(counts) > 5:
+        first, last = min(counts), max(counts)
+        peak = max(counts, key=counts.get)
+        text = f"{title} por ano, de {item(first)} a {item(last)}. Maior contagem observada em {item(peak)}."
+    elif len(counts) > 10:
+        top = sorted(counts, key=counts.get, reverse=True)[:3]
+        text = f"{title} — três maiores contagens entre {len(counts)} grupos: {', '.join(map(item, top))}."
+    elif len(counts) > 3:
+        text = f"**{title}**\n" + "\n".join(f"- {item(key)}" for key in counts)
+    else:
+        text = f"{title}: {', '.join(map(item, counts))}."
+    return "\n\n".join([text, " ".join(notes)]).strip()
+
+
 def _format_measure(value: object, unit: str, question: str) -> str | None:
     if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
         return None
@@ -439,6 +535,8 @@ class TextToSQLAgent:
             out.sql, out.result = res.sql, res
             out.chart, out.chart_discard = _valida_chart(plan.get("chart"), res)
             out.answer = _resposta_escalar(plan, res, out.attempts, question) or ""
+            if not out.answer and not history and not contexto_tema:
+                out.answer = _resposta_contagens(out) or ""
             return out
 
     # -- etapa 3: sintetizar resposta ---------------------------------------

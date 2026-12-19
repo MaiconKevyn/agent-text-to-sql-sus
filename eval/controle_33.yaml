@@ -1,0 +1,95 @@
+version: sihrd9-controle-3.3
+cases:
+- id: c33_serie
+  category: serie
+  question: Mostre em gráfico de linha as internações de pacientes de 50 a 54 anos, por ano de alta, de 2013 a 2021. Inclua o ano e a contagem de internações.
+  gold_sql: >
+    SELECT year(dt_saida), count(*) FROM internacao WHERE idade BETWEEN 50 AND 54
+    AND year(dt_saida) BETWEEN 2013 AND 2021 GROUP BY 1
+
+- id: c33_serie_parcial
+  category: serie
+  question: Como evoluiu o número de óbitos por ano de alta de 2018 a 2025 entre homens de 70 anos ou mais? Indique se o último ano está incompleto.
+  answer_must_mention: [['2025'], [parcial, incomplet, limitada, 'não está complet', 'não é complet']]
+  gold_sql: >
+    SELECT year(dt_saida), count(*) FROM internacao WHERE idade>=70 AND morte AND sexo=1
+    AND year(dt_saida) BETWEEN 2018 AND 2025 GROUP BY 1
+
+- id: c33_ano_pico
+  category: ranking
+  question: Em qual ano de alta entre 2009 e 2016 houve mais internações com passagem pela UTI? Informe o ano e o número de internações.
+  gold_sql: >
+    SELECT year(dt_saida), count(*) FROM internacao WHERE marca_uti>0
+    AND year(dt_saida) BETWEEN 2009 AND 2016 GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1
+
+- id: c33_cnes
+  category: ranking
+  question: Quais os sete hospitais com mais internações de pacientes de 75 a 79 anos com alta em 2015? Mostre CNES e número de internações, em ordem decrescente de internações, com desempate por CNES crescente.
+  ordered: true
+  gold_sql: >
+    SELECT cnes, count(*) FROM internacao WHERE idade BETWEEN 75 AND 79
+    AND year(dt_saida)=2015 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 7
+
+- id: c33_cid
+  category: ranking
+  question: Liste os seis diagnósticos principais com mais internações de urgência em 2011, por ano de alta. Mostre código CID, descrição e número de internações em ordem decrescente, com desempate por código crescente.
+  ordered: true
+  gold_sql: >
+    WITH top AS (SELECT diag_princ, count(*) AS n FROM internacao WHERE car_int=2 AND year(dt_saida)=2011
+    GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 6)
+    SELECT t.diag_princ, c.descricao, t.n FROM top t JOIN cid c ON t.diag_princ=c.cid
+    ORDER BY t.n DESC,t.diag_princ
+
+- id: c33_uf_res
+  category: geografia
+  question: Quais as oito UFs de residência com mais internações de menores de 5 anos com alta em 2017? Inclua as regiões administrativas do DF. Mostre sigla e número de internações em ordem decrescente.
+  ordered: true
+  answer_must_mention: [[residência, morador, residente]]
+  gold_sql: >
+    SELECT coalesce(m.sg_uf,CASE WHEN i.munic_res BETWEEN 530000 AND 539999 THEN 'DF' END), count(*)
+    FROM internacao i LEFT JOIN municipios m ON i.munic_res=m.co_municipio_6d
+    WHERE year(dt_saida)=2017 AND idade<5 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 8
+
+- id: c33_uf_mov
+  category: geografia
+  question: Mostre as seis UFs do hospital de atendimento com maior número de óbitos em internações de mulheres em 2016. Use o ano da alta e inclua as regiões administrativas do DF. Ordene por óbitos decrescentes e mostre a sigla e a contagem.
+  ordered: true
+  answer_must_mention: [[hospital, atendimento, estabelecimento]]
+  gold_sql: >
+    SELECT coalesce(m.sg_uf,CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' END), count(*)
+    FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE year(dt_saida)=2016 AND morte AND sexo IN (2,3) GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 6
+
+- id: c33_meses
+  category: serie
+  question: Mostre um gráfico com o número de internações em leitos cirúrgicos para cada mês de alta de 2017. Use o número do mês e a quantidade de internações.
+  gold_sql: >
+    SELECT month(dt_saida), count(*) FROM internacao WHERE espec=1 AND year(dt_saida)=2017 GROUP BY 1
+
+- id: c33_interpretacao
+  category: interpretacao
+  question: Compare e explique a evolução observada no número de internações de urgência por ano de alta de 2017 a 2023, destacando a maior contagem da série. Use só o ano e o número de internações.
+  gold_sql: >
+    SELECT year(dt_saida), count(*) FROM internacao WHERE car_int=2 AND year(dt_saida) BETWEEN 2017 AND 2023 GROUP BY 1
+
+- id: c33_duas_medidas
+  category: medidas
+  question: Mostre, para cada ano de alta entre 2010 e 2017, os totais de internações e de óbitos de pacientes de 80 a 84 anos.
+  gold_sql: >
+    SELECT year(dt_saida), count(*), count(*) FILTER (WHERE morte) FROM internacao
+    WHERE year(dt_saida) BETWEEN 2010 AND 2017 AND idade BETWEEN 80 AND 84 GROUP BY 1
+
+- id: c33_financeiro
+  category: medidas
+  question: Qual foi o valor médio das internações por ano de alta entre 2010 e 2016 em leitos pediátricos? Mostre o ano e o valor em reais, em centavos, e indique se são valores nominais.
+  answer_must_mention: [[nomina, 'sem correção', 'não corrigid']]
+  decimal_places: 2
+  gold_sql: >
+    SELECT year(dt_saida), round(avg(val_tot),2) FROM internacao WHERE espec=7
+    AND year(dt_saida) BETWEEN 2010 AND 2016 GROUP BY 1
+
+- id: c33_local
+  category: geografia
+  question: Quais as seis cidades com mais internações no estado de Goiás em 2015?
+  clarify_geography: true
+  answer_must_mention: [[residência], [hospital, atendimento]]

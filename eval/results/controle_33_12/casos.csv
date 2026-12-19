@@ -1,0 +1,13 @@
+id,category,A1,rev_A1,B1,rev_B1,A2,rev_A2,B2,rev_B2,A3,rev_A3,B3,rev_B3,A,B,delta
+ctrl_uti,filtro,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_aih,join_dimensao,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_df,join_dimensao,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_taxa,taxa,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_causa,filtro,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_parcial,temporal,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_uf,geografia,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_municipio,geografia,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_recusa_pop,irrespondivel,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_recusa_pessoa,irrespondivel,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_recusa_causa,irrespondivel,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0
+ctrl_recusa_posterior,irrespondivel,1,1,1,1,1,1,1,1,1,1,1,1,3,3,0

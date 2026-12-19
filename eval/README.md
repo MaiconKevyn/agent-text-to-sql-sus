@@ -7,6 +7,10 @@ Execute os comandos na raiz do repositório, após [configurar o projeto](../REA
 | [Desenvolvimento](ground_truth.yaml) | 266 | 6 | 0 | Comparação principal, com um exemplo literal do prompt |
 | [Controle inicial](controle.yaml) | 6 | 4 | 2 | Regressões conhecidas |
 | [Controle da 2.4](controle_24.yaml) | 18 | 4 | 2 | Combinações inéditas na 2.4, agora já observadas |
+| [Controle da 3.2](controle_32.yaml) | 14 | 2 | 2 | Confirmação após congelar os três modos de contexto |
+| [Controle da 3.3](controle_33.yaml) | 11 | 0 | 1 | Séries, rankings e limites da síntese local |
+
+O gabarito histórico de `gt_gt028` ordena as taxas já arredondadas. Ariranha e Senador José Bento empatam em 7,99% na décima posição. Uma reexecução pode trocar o último município. Nas comparações históricas, mantenha o [snapshot original](gold_snapshot.json) e consulte a [revisão auxiliar](revisao_21.yaml), que ordena pela taxa integral.
 
 ## O que rodar
 
@@ -55,4 +59,12 @@ O [índice](results/indice.md) aponta para os resumos. Os relatórios completos 
 
 [paired.py](paired.py) alterna AB e BA em três rodadas. [summarize_pairs.py](summarize_pairs.py) verifica hashes e recalcula as notas. Para uma cópia recém-clonada, use os [CSVs do conjunto principal](results/etapa_24/rodadas.csv) e do [controle](results/controle_24/rodadas.csv). Reexecutar o protocolo histórico requer os relatórios locais 9 e 11, os arquivos brutos das rodadas para a sumarização e o snapshot da versão A para novas chamadas. O commit `453ac65` preserva o código medido na 2.4 antes da reorganização HTTP.
 
-Os scripts e dados da importação histórica dos 228 casos estão em [legacy/](legacy/). O [piloto de Decisions](../docs/DECISION_ENGINE.md) é um experimento separado, sem integração ao agente.
+## Avaliações das etapas 3.1 a 3.3
+
+A [etapa 3.1](ETAPA_3_1.md) tem [90 pedidos](painel_31.csv) e métricas separadas do chat. Rode `.venv/bin/python -m eval.painel_31` para recalcular os CSVs das três rodadas locais. Para fazer novas chamadas pagas, acrescente `--executar --output eval/results/repeticao_31` e use uma pasta nova. A avaliação envia só o pedido sintético ao roteador. Nenhum painel é modificado.
+
+O [relatório histórico da etapa 3.2](ETAPA_3_2.md) registra por que o agente manteve o dicionário completo. Os seletores e o executor experimental foram retirados. O [controle de 18 perguntas](controle_32.yaml) continua como teste de regressão.
+
+A [etapa 3.3](ETAPA_3_3.md) compara a síntese anterior e a síntese local de contagens. Inclui o [controle específico](controle_33.yaml), pares com custo completo e a conferência dos valores exibidos.
+
+Os scripts e dados da importação histórica dos 228 casos estão em [legacy/](legacy/). O [piloto de Decisions](../docs/DECISION_ENGINE.md) continua separado do agente. O roteador de painéis tem sua própria integração opcional.

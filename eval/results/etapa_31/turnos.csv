@@ -1,0 +1,541 @@
+id,grupo,esperado,pedido,round,order,side,alvo,correct,motivo_ok,escolha,confianca,fallback,calls,elapsed_s,input_tokens,output_tokens,cached_tokens,cache_write_tokens,cost_usd
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,1,BA,A,analise,1,1,,,0,1,1.3800155420321971,505,70,0,0,8.55e-05
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,1,BA,B,analise,1,1,analise,0.86,0,1,0.6885795830748975,168,0,0,0,1.6800000000000002e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,1,AB,A,analise,1,1,,,0,1,1.5473541249521077,511,70,0,0,8.609999999999999e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,1,AB,B,analise,1,1,analise,0.97,0,1,0.2696434169774875,174,0,0,0,1.7400000000000003e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,1,BA,A,analise,1,1,,,0,1,1.203576667001471,511,69,0,0,8.56e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,1,BA,B,analise,1,1,analise,0.52,1,2,1.666303833015263,685,76,0,0,0.0001065
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,1,AB,A,analise,1,1,,,0,1,1.3976667079841718,505,55,0,0,7.8e-05
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,1,AB,B,analise,1,1,analise,0.69,0,1,0.25558395800180733,168,0,0,0,1.6800000000000002e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,1,BA,A,filtro,1,1,,,0,1,1.2783791669644415,505,68,0,0,8.45e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,1,BA,B,filtro,1,1,filtro,0.74,0,1,0.25873512495309114,168,0,0,0,1.6800000000000002e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,1,AB,A,widget,1,1,,,0,1,1.1706024169689044,507,71,0,0,8.620000000000001e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,1,AB,B,widget,1,1,widget,0.8,0,1,0.24800879193935543,170,0,0,0,1.7e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,1,BA,A,widget,1,1,,,0,1,1.4521846249699593,512,72,0,0,8.72e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,1,BA,B,widget,1,1,widget,0.93,0,1,0.5909959580749273,175,0,0,0,1.75e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,1,BA,A,filtro,1,1,,,0,1,1.2597518749535084,511,60,0,0,8.109999999999999e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,1,BA,B,filtro,1,1,filtro,0.69,0,1,0.32574487500824034,174,0,0,0,1.7400000000000003e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,1,BA,A,filtro,1,1,,,0,1,1.2569562080316246,505,60,0,0,8.05e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,1,BA,B,filtro,1,1,filtro,0.96,0,1,0.251579082920216,168,0,0,0,1.6800000000000002e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,1,BA,A,analise,1,1,,,0,1,1.267745167016983,513,74,0,0,8.83e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,1,BA,B,analise,1,1,analise,0.77,0,1,0.2689453330822289,176,0,0,0,1.76e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,1,BA,A,widget,1,1,,,0,1,1.0284351669251919,509,55,0,0,7.840000000000001e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,1,BA,B,widget,1,1,widget,0.99,0,1,0.2706740830326453,172,0,0,0,1.7199999999999998e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,1,AB,A,widget,1,1,,,0,1,1.4138162919552997,510,74,0,0,8.8e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,1,AB,B,widget,1,1,widget,0.88,0,1,0.24080408399458975,173,0,0,0,1.73e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,1,BA,A,filtro,1,1,,,0,1,1.2514209159417078,507,70,0,0,8.570000000000001e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,1,BA,B,filtro,1,1,filtro,0.82,0,1,0.23311341600492597,170,0,0,0,1.7e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,1,AB,A,analise,1,1,,,0,1,1.3214272919576615,509,76,0,0,8.89e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,1,AB,B,analise,1,1,analise,0.7,0,1,0.2677753330208361,172,0,0,0,1.7199999999999998e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,1,BA,A,analise,1,1,,,0,1,1.2002250830410048,507,73,0,0,8.72e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,1,BA,B,analise,1,1,analise,0.97,0,1,0.621853708056733,170,0,0,0,1.7e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,1,AB,A,widget,1,1,,,0,1,1.1498249169671908,507,65,0,0,8.32e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,1,AB,B,widget,1,1,widget,0.96,0,1,0.27142424997873604,170,0,0,0,1.7e-05
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,1,AB,A,widget,1,1,,,0,1,1.1964269999880344,506,50,0,0,7.56e-05
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,1,AB,B,widget,1,1,widget,0.88,0,1,0.32905091694556177,169,0,0,0,1.69e-05
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,1,BA,A,filtro,1,1,,,0,1,1.8433167920447886,510,159,0,0,0.0001305
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,1,BA,B,filtro,1,1,widget,0.27,1,2,1.8588469580281526,683,92,0,0,0.0001143
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,1,AB,A,analise,1,1,,,0,1,1.5606301659718156,508,77,0,0,8.930000000000002e-05
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,1,AB,B,analise,1,1,analise,0.43,1,2,2.147901332937181,679,78,0,0,0.00010690000000000002
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,1,BA,A,widget,1,1,,,0,1,1.0612677079625428,511,56,0,0,7.91e-05
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,1,BA,B,widget,1,1,widget,0.91,0,1,0.2875191660132259,174,0,0,0,1.7400000000000003e-05
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,1,AB,A,widget,0,1,,,0,1,2.240641792071983,508,148,0,0,0.00012480000000000002
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,1,AB,B,filtro,1,1,filtro,0.82,0,1,0.25786733406130224,171,0,0,0,1.7100000000000002e-05
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,1,BA,A,widget,1,1,,,0,1,1.6357240000506863,513,69,0,0,8.580000000000001e-05
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,1,BA,B,widget,1,1,widget,0.93,0,1,0.26175583293661475,176,0,0,0,1.76e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,1,BA,A,widget,1,1,,,0,1,1.3545506249647588,510,76,0,0,8.9e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,1,BA,B,widget,1,1,widget,0.97,0,1,0.21843041700776666,173,0,0,0,1.73e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,1,BA,A,filtro,1,1,,,0,1,1.6226619170047343,511,60,0,0,8.109999999999999e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,1,BA,B,filtro,1,1,filtro,0.49,1,2,1.5154575419146568,685,65,0,0,0.000101
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,1,AB,A,analise,1,1,,,0,1,1.3789168340153992,510,61,0,0,8.15e-05
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,1,AB,B,analise,1,1,analise,0.96,0,1,0.24968400003854185,173,0,0,0,1.73e-05
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,1,BA,A,filtro,1,1,,,0,1,1.6103938340675086,509,86,0,0,9.39e-05
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,1,BA,B,filtro,1,1,filtro,0.96,0,1,0.2472525000339374,172,0,0,0,1.7199999999999998e-05
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,1,AB,A,filtro,1,1,,,0,1,1.4294134159572423,512,63,0,0,8.27e-05
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,1,AB,B,filtro,1,1,filtro,0.97,0,1,0.24580704106483608,175,0,0,0,1.75e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,1,AB,A,filtro,1,1,,,0,1,1.5773877919418737,511,67,0,0,8.46e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,1,AB,B,filtro,1,1,filtro,0.99,0,1,0.23934974998701364,174,0,0,0,1.7400000000000003e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,1,BA,A,analise,1,1,,,0,1,1.2769230830017477,508,64,0,0,8.280000000000001e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,1,BA,B,analise,1,1,analise,0.96,0,1,0.24273899989202619,171,0,0,0,1.7100000000000002e-05
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,1,AB,A,filtro,1,1,,,0,1,1.3686945419758558,507,60,0,0,8.07e-05
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,1,AB,B,filtro,1,1,filtro,0.97,0,1,0.24781487497966737,170,0,0,0,1.7e-05
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,1,BA,A,analise,1,1,,,0,1,1.341826125048101,511,89,0,0,9.559999999999999e-05
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,1,BA,B,analise,1,1,widget,0.42,1,2,1.7682048339629546,685,83,0,0,0.00010999999999999999
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,1,AB,A,filtro,1,1,,,0,1,1.4114785420242697,510,70,0,0,8.6e-05
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,1,AB,B,filtro,1,1,filtro,0.86,0,1,0.2577882909681648,173,0,0,0,1.73e-05
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,1,AB,A,filtro,1,1,,,0,1,1.4347215000307187,508,67,0,0,8.430000000000002e-05
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,1,AB,B,filtro,1,1,filtro,0.77,0,1,0.2492352909175679,171,0,0,0,1.7100000000000002e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,1,AB,A,filtro,1,1,,,0,1,1.3760650000767782,510,67,0,0,8.45e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,1,AB,B,filtro,1,1,filtro,0.97,0,1,0.5524791670031846,173,0,0,0,1.73e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,1,BA,A,analise,1,1,,,0,1,1.1977275839308277,510,57,0,0,7.95e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,1,BA,B,analise,1,1,analise,0.99,0,1,0.27216920896898955,173,0,0,0,1.73e-05
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,1,BA,A,widget,1,1,,,0,1,1.1909340830752626,506,52,0,0,7.659999999999999e-05
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,1,BA,B,widget,1,1,widget,0.8,0,1,0.5878925420111045,169,0,0,0,1.69e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,1,BA,A,analise,1,1,,,0,1,1.409562167013064,507,64,0,0,8.27e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,1,BA,B,analise,1,1,analise,0.86,0,1,0.24457570898812264,170,0,0,0,1.7e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,1,AB,A,widget,1,1,,,0,1,1.2147478749975562,503,58,0,0,7.930000000000002e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,1,AB,B,widget,1,1,widget,0.94,0,1,0.2853881251066923,166,0,0,0,1.66e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,1,AB,A,analise,1,1,,,0,1,1.2779564580414444,513,75,0,0,8.880000000000002e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,1,AB,B,analise,1,1,analise,0.85,0,1,0.26109233300667256,176,0,0,0,1.76e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,1,AB,A,filtro,1,1,,,0,1,0.9922137920511886,507,53,0,0,7.72e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,1,AB,B,filtro,1,1,filtro,0.97,0,1,0.3692659590160474,170,0,0,0,1.7e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,1,BA,A,filtro,1,1,,,0,1,1.5080888340016827,506,61,0,0,8.109999999999999e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,1,BA,B,filtro,1,1,filtro,0.79,0,1,0.24689929198939353,169,0,0,0,1.69e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,1,AB,A,analise,1,1,,,0,1,1.4634646669728681,508,69,0,0,8.530000000000001e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,1,AB,B,analise,1,1,analise,0.93,0,1,0.2488335829693824,171,0,0,0,1.7100000000000002e-05
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,1,AB,A,widget,1,1,,,0,1,1.4845343329943717,512,59,0,0,8.07e-05
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,1,AB,B,widget,1,1,widget,0.94,0,1,0.2523699579760432,175,0,0,0,1.75e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,1,BA,A,filtro,1,1,,,0,1,1.3235086249187589,508,61,0,0,8.130000000000001e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,1,BA,B,filtro,1,1,filtro,0.79,0,1,0.273435499984771,171,0,0,0,1.7100000000000002e-05
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,1,BA,A,analise,1,1,,,0,1,1.8867716660024598,513,117,0,0,0.00010980000000000001
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,1,BA,B,analise,1,1,analise,0.55,1,2,1.9196120420238003,689,92,0,0,0.0001149
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,1,AB,A,filtro,1,1,,,0,1,2.8890060000121593,509,77,0,0,8.94e-05
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,1,AB,B,filtro,1,1,filtro,0.89,0,1,0.22597366699483246,172,0,0,0,1.7199999999999998e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,1,AB,A,analise,1,1,,,0,1,1.2189417920308188,511,65,0,0,8.36e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,1,AB,B,analise,1,1,analise,0.96,0,1,0.256538667017594,174,0,0,0,1.7400000000000003e-05
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,1,BA,A,analise,1,1,,,0,1,1.184568666969426,511,60,0,0,8.109999999999999e-05
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,1,BA,B,analise,1,1,analise,0.97,0,1,0.7086567080114037,174,0,0,0,1.7400000000000003e-05
+T17,controle,filtro,Agora só os casos do sexo masculino.,1,AB,A,filtro,1,1,,,0,1,1.142131416941993,502,48,0,0,7.42e-05
+T17,controle,filtro,Agora só os casos do sexo masculino.,1,AB,B,filtro,1,1,filtro,0.77,0,1,0.37424649996683,165,0,0,0,1.65e-05
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,1,BA,A,widget,1,1,,,0,1,1.2369146660203114,511,61,0,0,8.159999999999999e-05
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,1,BA,B,widget,1,1,widget,1.0,0,1,0.2717476669931784,174,0,0,0,1.7400000000000003e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,1,AB,A,widget,1,1,,,0,1,1.3364233340835199,515,66,0,0,8.45e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,1,AB,B,widget,1,1,widget,0.96,0,1,0.241484040976502,178,0,0,0,1.7800000000000002e-05
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,1,BA,A,widget,1,1,,,0,1,1.2515237079933286,505,70,0,0,8.55e-05
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,1,BA,B,widget,1,1,widget,0.96,0,1,0.3088950829114765,168,0,0,0,1.6800000000000002e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,1,BA,A,filtro,1,1,,,0,1,1.4314958329778165,507,73,0,0,8.72e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,1,BA,B,filtro,1,1,widget,0.33,1,2,1.5279057499719784,677,71,0,0,0.00010320000000000001
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,1,AB,A,analise,1,1,,,0,1,1.3134560000617057,512,71,0,0,8.67e-05
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,1,AB,B,analise,1,1,analise,0.86,0,1,0.25842316600028425,175,0,0,0,1.75e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,1,AB,A,filtro,1,1,,,0,1,1.3459582079667598,506,63,0,0,8.209999999999999e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,1,AB,B,filtro,1,1,filtro,0.96,0,1,0.26768020796589553,169,0,0,0,1.69e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,1,AB,A,widget,1,1,,,0,1,1.1734924169722944,512,66,0,0,8.42e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,1,AB,B,widget,1,1,widget,0.99,0,1,0.2555983749916777,175,0,0,0,1.75e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,1,AB,A,analise,1,1,,,0,1,1.2234451250405982,510,68,0,0,8.5e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,1,AB,B,analise,1,1,analise,0.96,0,1,0.25595379201695323,173,0,0,0,1.73e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,1,BA,A,widget,1,1,,,0,1,1.4430267909774557,506,62,0,0,8.159999999999999e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,1,BA,B,widget,1,1,widget,0.48,1,2,1.3618873340310529,675,60,0,0,9.75e-05
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,1,BA,A,filtro,1,1,,,0,1,1.1528251249110326,504,54,0,0,7.740000000000001e-05
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,1,BA,B,filtro,1,1,analise,0.16,1,2,1.4093916250858456,671,58,0,0,9.61e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,1,BA,A,analise,1,1,,,0,1,1.0005013749469072,506,57,0,0,7.91e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,1,BA,B,analise,1,1,analise,0.82,0,1,0.27619104203768075,169,0,0,0,1.69e-05
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,1,BA,A,analise,1,1,,,0,1,3.131078833946958,513,307,0,0,0.00020480000000000002
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,1,BA,B,analise,1,1,analise,0.53,1,2,2.142034834017977,689,116,0,0,0.00012690000000000002
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,1,AB,A,widget,1,1,,,0,1,1.2469006249448285,511,70,0,0,8.609999999999999e-05
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,1,AB,B,widget,1,1,widget,0.99,0,1,0.2752621250692755,174,0,0,0,1.7400000000000003e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,1,BA,A,filtro,1,1,,,0,1,1.2881075830664486,505,59,0,0,8e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,1,BA,B,filtro,1,1,filtro,0.85,0,1,0.25541841599624604,168,0,0,0,1.6800000000000002e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,1,BA,A,filtro,1,1,,,0,1,1.2295519589679316,508,64,0,0,8.280000000000001e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,1,BA,B,filtro,1,1,filtro,0.97,0,1,0.2831512079574168,171,0,0,0,1.7100000000000002e-05
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,1,AB,A,analise,1,1,,,0,1,1.3356031249277294,513,70,0,0,8.630000000000001e-05
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,1,AB,B,analise,1,1,analise,0.77,0,1,0.28339220804627985,176,0,0,0,1.76e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,1,BA,A,widget,1,1,,,0,1,1.2325921249575913,510,58,0,0,8e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,1,BA,B,widget,1,1,widget,0.91,0,1,0.241891041980125,173,0,0,0,1.73e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,1,AB,A,widget,1,1,,,0,1,1.4992552920011804,506,56,0,0,7.86e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,1,AB,B,widget,1,1,widget,0.85,0,1,0.22377375001087785,169,0,0,0,1.69e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,1,BA,A,widget,1,1,,,0,1,1.1973767090821639,511,60,0,0,8.109999999999999e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,1,BA,B,widget,1,1,widget,0.94,0,1,0.27990337496157736,174,0,0,0,1.7400000000000003e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,1,BA,A,analise,1,1,,,0,1,1.2575973339844495,505,55,0,0,7.8e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,1,BA,B,analise,1,1,analise,0.85,0,1,0.2538639159174636,168,0,0,0,1.6800000000000002e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,1,AB,A,filtro,1,1,,,0,1,1.5945954169146717,508,67,0,0,8.430000000000002e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,1,AB,B,filtro,1,1,filtro,0.96,0,1,0.22906050004530698,171,0,0,0,1.7100000000000002e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,1,AB,A,filtro,1,1,,,0,1,1.652150584035553,507,76,0,0,8.87e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,1,AB,B,filtro,1,1,filtro,0.82,0,1,0.3055517500033602,170,0,0,0,1.7e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,1,BA,A,widget,1,1,,,0,1,1.3522724589565769,508,58,0,0,7.980000000000002e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,1,BA,B,widget,1,1,widget,0.93,0,1,0.25447458296548575,171,0,0,0,1.7100000000000002e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,1,BA,A,analise,1,1,,,0,1,1.0631895420374349,509,45,0,0,7.340000000000001e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,1,BA,B,analise,1,1,analise,0.99,0,1,0.22875170805491507,172,0,0,0,1.7199999999999998e-05
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,1,BA,A,widget,0,1,,,0,1,2.118399457889609,509,152,0,0,0.0001269
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,1,BA,B,analise,1,1,analise,0.82,0,1,0.2474508750019595,172,0,0,0,1.7199999999999998e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,1,AB,A,analise,1,1,,,0,1,1.6734573339344934,509,71,0,0,8.64e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,1,AB,B,analise,1,1,analise,0.93,0,1,0.2788526250515133,172,0,0,0,1.7199999999999998e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,1,AB,A,analise,1,1,,,0,1,1.1410782500170171,509,65,0,0,8.340000000000001e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,1,AB,B,analise,1,1,analise,0.91,0,1,0.26425354194361717,172,0,0,0,1.7199999999999998e-05
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,1,BA,A,filtro,1,1,,,0,1,1.2154309169854969,505,51,0,0,7.6e-05
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,1,BA,B,filtro,1,1,filtro,0.96,0,1,0.2704319170443341,168,0,0,0,1.6800000000000002e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,1,AB,A,widget,1,1,,,0,1,1.3277734159491956,508,67,0,0,8.430000000000002e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,1,AB,B,widget,1,1,widget,0.6,1,2,1.663541791960597,679,63,0,0,9.94e-05
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,1,AB,A,widget,1,1,,,0,1,1.5696951249847189,509,66,0,0,8.39e-05
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,1,AB,B,widget,1,1,widget,0.88,0,1,0.2658651659730822,172,0,0,0,1.7199999999999998e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,1,AB,A,filtro,1,1,,,0,1,1.1748129160841927,508,66,0,0,8.380000000000002e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,1,AB,B,filtro,1,1,filtro,0.96,0,1,0.22846254194155335,171,0,0,0,1.7100000000000002e-05
+T16,controle,widget,Óbitos por mês de entrada.,1,BA,A,widget,1,1,,,0,1,1.471037375042215,501,64,0,0,8.209999999999999e-05
+T16,controle,widget,Óbitos por mês de entrada.,1,BA,B,widget,1,1,widget,0.86,0,1,0.3169642499415204,164,0,0,0,1.6400000000000002e-05
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,1,BA,A,filtro,1,1,,,0,1,1.1172238750150427,509,64,0,0,8.290000000000001e-05
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,1,BA,B,filtro,1,1,filtro,0.97,0,1,0.37257525010500103,172,0,0,0,1.7199999999999998e-05
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,1,BA,A,widget,1,1,,,0,1,2.2211596249835566,509,102,0,0,0.00010190000000000001
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,1,BA,B,widget,1,1,widget,0.6,1,2,1.7876968330238014,681,82,0,0,0.00010910000000000001
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,1,AB,A,widget,1,1,,,0,1,1.3507954999804497,511,67,0,0,8.46e-05
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,1,AB,B,widget,1,1,widget,0.86,0,1,0.2692282920470461,174,0,0,0,1.7400000000000003e-05
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,1,AB,A,analise,1,1,,,0,1,1.691055207978934,510,137,0,0,0.0001195
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,1,AB,B,analise,1,1,analise,0.3,1,2,1.570163166965358,683,71,0,0,0.0001038
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,1,BA,A,widget,1,1,,,0,1,1.4450024589896202,512,64,0,0,8.32e-05
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,1,BA,B,widget,1,1,widget,0.89,0,1,0.2517437089700252,175,0,0,0,1.75e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,1,AB,A,widget,1,1,,,0,1,1.6957282909424976,510,64,0,0,8.3e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,1,AB,B,widget,1,1,widget,0.91,0,1,0.24755520897451788,173,0,0,0,1.73e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,1,AB,A,widget,1,1,,,0,1,1.3378621250158176,508,71,0,0,8.630000000000001e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,1,AB,B,widget,1,1,widget,0.7,0,1,0.2598459579749033,171,0,0,0,1.7100000000000002e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,1,AB,A,analise,1,1,,,0,1,1.197355333948508,505,53,0,0,7.7e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,1,AB,B,analise,1,1,analise,0.93,0,1,0.2587041669758037,168,0,0,0,1.6800000000000002e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,1,AB,A,filtro,1,1,,,0,1,1.172243457986042,509,52,0,0,7.69e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,1,AB,B,filtro,1,1,filtro,1.0,0,1,0.2792201670818031,172,0,0,0,1.7199999999999998e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,2,AB,A,filtro,1,1,,,0,1,1.3162035420536995,506,59,0,0,8.01e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,2,AB,B,filtro,1,1,filtro,0.79,0,1,0.29712187498807907,169,0,0,0,1.69e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,2,AB,A,widget,1,1,,,0,1,1.3633194579742849,508,67,0,0,8.430000000000002e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,2,AB,B,widget,1,1,widget,0.93,0,1,0.23185862507671118,171,0,0,0,1.7100000000000002e-05
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,2,BA,A,analise,1,1,,,0,1,1.368898042012006,510,77,0,0,8.95e-05
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,2,BA,B,analise,1,1,analise,0.3,1,2,1.6967418749118224,683,102,0,0,0.0001193
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,2,BA,A,analise,1,1,,,0,1,1.285687334020622,505,66,0,0,8.35e-05
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,2,BA,B,analise,1,1,analise,0.69,0,1,0.25531033298466355,168,0,0,0,1.6800000000000002e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,2,BA,A,filtro,1,1,,,0,1,1.5576330419862643,508,75,0,0,8.83e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,2,BA,B,filtro,1,1,filtro,0.96,0,1,0.23075883300043643,171,0,0,0,1.7100000000000002e-05
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,2,BA,A,analise,1,1,,,0,1,1.351349874981679,508,80,0,0,9.080000000000001e-05
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,2,BA,B,analise,1,1,analise,0.43,1,2,1.8269189579878002,679,73,0,0,0.00010440000000000002
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,2,AB,A,filtro,1,1,,,0,1,1.067838832968846,505,48,0,0,7.45e-05
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,2,AB,B,filtro,1,1,filtro,0.96,0,1,0.25302724994253367,168,0,0,0,1.6800000000000002e-05
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,2,AB,A,widget,1,1,,,0,1,1.2247214999515563,505,73,0,0,8.7e-05
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,2,AB,B,widget,1,1,widget,0.96,0,1,0.3558860410703346,168,0,0,0,1.6800000000000002e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,2,AB,A,filtro,1,1,,,0,1,1.2815889159683138,507,86,0,0,9.37e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,2,AB,B,filtro,1,1,filtro,0.82,0,1,0.28233462502248585,170,0,0,0,1.7e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,2,BA,A,filtro,1,1,,,0,1,1.3121327080298215,511,65,0,0,8.36e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,2,BA,B,filtro,1,1,filtro,0.99,0,1,0.2663641660474241,174,0,0,0,1.7400000000000003e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,2,AB,A,filtro,1,1,,,0,1,1.3496656669303775,505,76,0,0,8.85e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,2,AB,B,filtro,1,1,filtro,0.85,0,1,0.269190291990526,168,0,0,0,1.6800000000000002e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,2,AB,A,analise,1,1,,,0,1,1.062904458027333,508,55,0,0,7.83e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,2,AB,B,analise,1,1,analise,0.96,0,1,0.2800223339581862,171,0,0,0,1.7100000000000002e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,2,BA,A,filtro,1,1,,,0,1,1.40088229207322,507,68,0,0,8.47e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,2,BA,B,filtro,1,1,filtro,0.82,0,1,0.29154833394568413,170,0,0,0,1.7e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,2,AB,A,filtro,1,1,,,0,1,1.1573792920680717,508,65,0,0,8.33e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,2,AB,B,filtro,1,1,filtro,0.97,0,1,0.30990154098253697,171,0,0,0,1.7100000000000002e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,2,BA,A,widget,1,1,,,0,1,1.429739624960348,508,66,0,0,8.380000000000002e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,2,BA,B,widget,1,1,widget,0.7,0,1,0.2607397499959916,171,0,0,0,1.7100000000000002e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,2,AB,A,analise,1,1,,,0,1,1.3662811669055372,507,71,0,0,8.620000000000001e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,2,AB,B,analise,1,1,analise,0.97,0,1,0.31629058299586177,170,0,0,0,1.7e-05
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,2,AB,A,filtro,1,1,,,0,1,1.45211816590745,509,90,0,0,9.59e-05
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,2,AB,B,filtro,1,1,filtro,0.97,0,1,0.25774370797444135,172,0,0,0,1.7199999999999998e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,2,BA,A,analise,1,1,,,0,1,1.3759785420261323,509,94,0,0,9.790000000000001e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,2,BA,B,analise,1,1,analise,0.7,0,1,0.26647737494204193,172,0,0,0,1.7199999999999998e-05
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,2,AB,A,filtro,1,1,,,0,1,1.4498977089533582,510,104,0,0,0.000103
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,2,AB,B,filtro,1,1,widget,0.27,1,2,1.8024312499910593,683,108,0,0,0.0001223
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,2,AB,A,widget,1,1,,,0,1,1.0449817079352215,511,51,0,0,7.659999999999999e-05
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,2,AB,B,widget,1,1,widget,1.0,0,1,0.26563849998638034,174,0,0,0,1.7400000000000003e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,2,BA,A,analise,1,1,,,0,1,1.3126012079883367,511,65,0,0,8.36e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,2,BA,B,analise,1,1,analise,0.96,0,1,0.2804819999728352,174,0,0,0,1.7400000000000003e-05
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,2,AB,A,analise,1,1,,,0,1,1.5067624999210238,511,111,0,0,0.00010659999999999999
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,2,AB,B,analise,1,1,widget,0.42,1,2,2.1775487499544397,685,84,0,0,0.0001105
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,2,BA,A,filtro,1,1,,,0,1,1.2308854170842096,508,72,0,0,8.680000000000001e-05
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,2,BA,B,filtro,1,1,filtro,0.77,0,1,0.251662208000198,171,0,0,0,1.7100000000000002e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,2,AB,A,widget,1,1,,,0,1,1.0151910829590634,512,75,0,0,8.87e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,2,AB,B,widget,1,1,widget,0.93,0,1,0.28060937498230487,175,0,0,0,1.75e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,2,AB,A,widget,1,1,,,0,1,1.7634826250141487,510,91,0,0,9.65e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,2,AB,B,widget,1,1,widget,0.97,0,1,0.27341362508013844,173,0,0,0,1.73e-05
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,2,AB,A,analise,1,1,,,0,1,1.2426221249625087,505,63,0,0,8.2e-05
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,2,AB,B,analise,1,1,analise,0.86,0,1,0.25497474998701364,168,0,0,0,1.6800000000000002e-05
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,2,AB,A,analise,1,1,,,0,1,1.6612121249781922,509,124,0,0,0.0001129
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,2,AB,B,analise,1,1,analise,0.82,0,1,0.2840429579373449,172,0,0,0,1.7199999999999998e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,2,BA,A,widget,1,1,,,0,1,1.3628070000559092,503,66,0,0,8.33e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,2,BA,B,widget,1,1,widget,0.94,0,1,0.3080937919439748,166,0,0,0,1.66e-05
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,2,BA,A,filtro,1,1,,,0,1,1.946766083012335,508,180,0,0,0.0001408
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,2,BA,B,filtro,1,1,filtro,0.82,0,1,0.2700549579458311,171,0,0,0,1.7100000000000002e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,2,BA,A,analise,1,1,,,0,1,1.2125339170452207,510,58,0,0,8e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,2,BA,B,analise,1,1,analise,0.96,0,1,0.26394225005060434,173,0,0,0,1.73e-05
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,2,BA,A,filtro,1,1,,,0,1,1.387427125009708,510,73,0,0,8.75e-05
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,2,BA,B,filtro,1,1,filtro,0.86,0,1,0.32190025004092604,173,0,0,0,1.73e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,2,AB,A,filtro,1,1,,,0,1,1.158826540922746,507,82,0,0,9.17e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,2,AB,B,filtro,1,1,widget,0.33,1,2,1.4867280829930678,677,65,0,0,0.0001002
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,2,BA,A,widget,1,1,,,0,1,1.1956764999777079,506,55,0,0,7.81e-05
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,2,BA,B,widget,1,1,widget,0.88,0,1,0.26067483401857316,169,0,0,0,1.69e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,2,BA,A,widget,1,1,,,0,1,1.2291330420412123,507,44,0,0,7.27e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,2,BA,B,widget,1,1,widget,0.96,0,1,0.268304291064851,170,0,0,0,1.7e-05
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,2,BA,A,widget,1,1,,,0,1,1.1000824159709737,511,70,0,0,8.609999999999999e-05
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,2,BA,B,widget,1,1,widget,0.99,0,1,0.2576257080072537,174,0,0,0,1.7400000000000003e-05
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,2,BA,A,filtro,1,1,,,0,1,1.3528222920140252,509,71,0,0,8.64e-05
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,2,BA,B,filtro,1,1,filtro,0.89,0,1,0.24447254103142768,172,0,0,0,1.7199999999999998e-05
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,2,AB,A,widget,1,1,,,0,1,1.3882880000164732,509,84,0,0,9.290000000000001e-05
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,2,AB,B,widget,1,1,widget,0.6,1,2,1.7814092920161784,681,77,0,0,0.0001066
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,2,BA,A,filtro,1,1,,,0,1,1.7471461249515414,512,67,0,0,8.47e-05
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,2,BA,B,filtro,1,1,filtro,0.97,0,1,0.2543217079946771,175,0,0,0,1.75e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,2,BA,A,widget,1,1,,,0,1,1.3792374579934403,510,51,0,0,7.65e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,2,BA,B,widget,1,1,widget,0.88,0,1,0.2452241670107469,173,0,0,0,1.73e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,2,AB,A,widget,1,1,,,0,1,1.2333541250554845,509,54,0,0,7.790000000000001e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,2,AB,B,widget,1,1,widget,0.99,0,1,0.2438418329693377,172,0,0,0,1.7199999999999998e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,2,BA,A,analise,1,1,,,0,1,1.1680909999413416,513,79,0,0,9.080000000000001e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,2,BA,B,analise,1,1,analise,0.85,0,1,0.23645220894832164,176,0,0,0,1.76e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,2,BA,A,analise,1,1,,,0,1,1.31833566701971,509,64,0,0,8.290000000000001e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,2,BA,B,analise,1,1,analise,0.91,0,1,0.2782343750586733,172,0,0,0,1.7199999999999998e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,2,BA,A,analise,1,1,,,0,1,1.2140423329547048,509,69,0,0,8.54e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,2,BA,B,analise,1,1,analise,0.93,0,1,0.2284720839234069,172,0,0,0,1.7199999999999998e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,2,BA,A,analise,1,1,,,0,1,1.1729360829340294,508,70,0,0,8.580000000000001e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,2,BA,B,analise,1,1,analise,0.93,0,1,0.25328162498772144,171,0,0,0,1.7100000000000002e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,2,BA,A,filtro,1,1,,,0,1,1.1808174999896437,506,74,0,0,8.759999999999999e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,2,BA,B,filtro,1,1,filtro,0.96,0,1,0.2601062919711694,169,0,0,0,1.69e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,2,AB,A,widget,1,1,,,0,1,0.9886807090369985,511,63,0,0,8.259999999999999e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,2,AB,B,widget,1,1,widget,0.94,0,1,0.2641162920044735,174,0,0,0,1.7400000000000003e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,2,AB,A,widget,1,1,,,0,1,1.040846416959539,506,56,0,0,7.86e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,2,AB,B,widget,1,1,widget,0.48,1,2,1.4389338329201564,675,57,0,0,9.6e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,2,AB,A,analise,1,1,,,0,1,1.3572326250141487,513,72,0,0,8.730000000000001e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,2,AB,B,analise,1,1,analise,0.77,0,1,0.2592502080369741,176,0,0,0,1.76e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,2,AB,A,filtro,1,1,,,0,1,1.186544958036393,505,58,0,0,7.95e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,2,AB,B,filtro,1,1,filtro,0.74,0,1,0.2667403749655932,168,0,0,0,1.6800000000000002e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,2,BA,A,filtro,1,1,,,0,1,1.3394750419538468,508,86,0,0,9.380000000000002e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,2,BA,B,filtro,1,1,filtro,0.96,0,1,0.2666670000180602,171,0,0,0,1.7100000000000002e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,2,BA,A,widget,1,1,,,0,1,1.3245481670601293,507,75,0,0,8.82e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,2,BA,B,widget,1,1,widget,0.8,0,1,0.2302399999462068,170,0,0,0,1.7e-05
+T16,controle,widget,Óbitos por mês de entrada.,2,AB,A,widget,1,1,,,0,1,1.234859999967739,501,67,0,0,8.36e-05
+T16,controle,widget,Óbitos por mês de entrada.,2,AB,B,widget,1,1,widget,0.86,0,1,0.2961071250028908,164,0,0,0,1.6400000000000002e-05
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,2,AB,A,analise,1,1,,,0,1,1.7283434169366956,513,123,0,0,0.00011280000000000002
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,2,AB,B,analise,1,1,analise,0.55,1,2,1.592103499919176,689,92,0,0,0.0001149
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,2,BA,A,widget,1,1,,,0,1,1.449049208080396,512,67,0,0,8.47e-05
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,2,BA,B,widget,1,1,widget,0.94,0,1,0.35853737499564886,175,0,0,0,1.75e-05
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,2,BA,A,filtro,1,1,,,0,1,1.273288374999538,507,53,0,0,7.72e-05
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,2,BA,B,filtro,1,1,filtro,0.97,0,1,0.2705637919716537,170,0,0,0,1.7e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,2,AB,A,filtro,1,1,,,0,1,1.0302515829680488,511,58,0,0,8.01e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,2,AB,B,filtro,1,1,filtro,0.69,0,1,0.6194935829844326,174,0,0,0,1.7400000000000003e-05
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,2,BA,A,analise,1,1,,,0,1,1.1893734160112217,512,69,0,0,8.570000000000001e-05
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,2,BA,B,analise,1,1,analise,0.86,0,1,0.2939149580197409,175,0,0,0,1.75e-05
+T17,controle,filtro,Agora só os casos do sexo masculino.,2,BA,A,filtro,1,1,,,0,1,1.115419999929145,502,55,0,0,7.77e-05
+T17,controle,filtro,Agora só os casos do sexo masculino.,2,BA,B,filtro,1,1,filtro,0.77,0,1,0.22575699992012233,165,0,0,0,1.65e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,2,BA,A,analise,1,1,,,0,1,1.1141025840770453,511,62,0,0,8.209999999999999e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,2,BA,B,analise,1,1,analise,0.97,0,1,0.2745517910225317,174,0,0,0,1.7400000000000003e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,2,AB,A,analise,1,1,,,0,1,1.280195708037354,510,61,0,0,8.15e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,2,AB,B,analise,1,1,analise,0.99,0,1,0.24814787495415658,173,0,0,0,1.73e-05
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,2,AB,A,filtro,1,1,,,0,1,1.2213710829382762,509,65,0,0,8.340000000000001e-05
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,2,AB,B,filtro,1,1,filtro,0.96,0,1,0.26924912503454834,172,0,0,0,1.7199999999999998e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,2,AB,A,filtro,1,1,,,0,1,1.1725157909095287,505,56,0,0,7.85e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,2,AB,B,filtro,1,1,filtro,0.96,0,1,0.29733524995390326,168,0,0,0,1.6800000000000002e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,2,BA,A,widget,1,1,,,0,1,1.197679333970882,515,64,0,0,8.35e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,2,BA,B,widget,1,1,widget,0.96,0,1,0.2701392919989303,178,0,0,0,1.7800000000000002e-05
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,2,AB,A,widget,1,1,,,0,1,1.5519229170167819,513,106,0,0,0.00010430000000000001
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,2,AB,B,widget,1,1,widget,0.93,0,1,0.2476134590106085,176,0,0,0,1.76e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,2,BA,A,filtro,1,1,,,0,1,1.0670833330368623,507,70,0,0,8.570000000000001e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,2,BA,B,filtro,1,1,filtro,0.97,0,1,0.27279850002378225,170,0,0,0,1.7e-05
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,2,AB,A,analise,1,1,,,0,1,1.2413392079761252,513,82,0,0,9.230000000000001e-05
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,2,AB,B,analise,1,1,analise,0.53,1,2,1.5309290420264006,689,72,0,0,0.0001049
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,2,AB,A,widget,1,1,,,0,1,1.2679834580048919,511,55,0,0,7.86e-05
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,2,AB,B,widget,1,1,widget,0.91,0,1,0.26495799992699176,174,0,0,0,1.7400000000000003e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,2,BA,A,filtro,1,1,,,0,1,1.2515342920087278,510,68,0,0,8.5e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,2,BA,B,filtro,1,1,filtro,0.97,0,1,0.2728188330074772,173,0,0,0,1.73e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,2,AB,A,analise,1,1,,,0,1,1.149070666055195,505,61,0,0,8.1e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,2,AB,B,analise,1,1,analise,0.85,0,1,0.26375583396293223,168,0,0,0,1.6800000000000002e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,2,AB,A,filtro,1,1,,,0,1,1.1606129159918055,508,59,0,0,8.030000000000001e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,2,AB,B,filtro,1,1,filtro,0.79,0,1,0.24666179192718118,171,0,0,0,1.7100000000000002e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,2,BA,A,widget,1,1,,,0,1,1.3243132499046624,512,60,0,0,8.120000000000001e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,2,BA,B,widget,1,1,widget,0.99,0,1,0.27489720890298486,175,0,0,0,1.75e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,2,BA,A,analise,1,1,,,0,1,1.1018894590670243,505,51,0,0,7.6e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,2,BA,B,analise,1,1,analise,0.93,0,1,0.2884948329301551,168,0,0,0,1.6800000000000002e-05
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,2,BA,A,widget,1,1,,,0,1,1.3330368340248242,511,71,0,0,8.659999999999999e-05
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,2,BA,B,widget,1,1,widget,0.86,0,1,0.6249617909779772,174,0,0,0,1.7400000000000003e-05
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,2,AB,A,analise,1,1,,,0,1,1.16702625004109,511,66,0,0,8.41e-05
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,2,AB,B,analise,1,1,analise,0.97,0,1,0.230709416908212,174,0,0,0,1.7400000000000003e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,2,BA,A,widget,1,1,,,0,1,1.2798186669824645,510,62,0,0,8.2e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,2,BA,B,widget,1,1,widget,0.91,0,1,0.2647179579362273,173,0,0,0,1.73e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,2,BA,A,widget,1,1,,,0,1,1.308924000011757,506,50,0,0,7.56e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,2,BA,B,widget,1,1,widget,0.85,0,1,0.2816192500758916,169,0,0,0,1.69e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,2,AB,A,widget,1,1,,,0,1,1.075304041034542,510,54,0,0,7.8e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,2,AB,B,widget,1,1,widget,0.91,0,1,0.2674792920006439,173,0,0,0,1.73e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,2,AB,A,analise,1,1,,,0,1,0.990041165961884,509,28,0,0,6.49e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,2,AB,B,analise,1,1,analise,0.99,0,1,0.26116162503603846,172,0,0,0,1.7199999999999998e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,2,AB,A,analise,1,1,,,0,1,1.2640911670168862,507,75,0,0,8.82e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,2,AB,B,analise,1,1,analise,0.86,0,1,0.2835227920440957,170,0,0,0,1.7e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,2,BA,A,widget,1,1,,,0,1,1.409122540964745,508,59,0,0,8.030000000000001e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,2,BA,B,widget,1,1,widget,0.6,1,2,1.7072712080553174,679,69,0,0,0.00010240000000000002
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,2,BA,A,analise,1,1,,,0,1,1.2908437919104472,513,65,0,0,8.380000000000002e-05
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,2,BA,B,analise,1,1,analise,0.77,0,1,0.2767073749564588,176,0,0,0,1.76e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,2,AB,A,analise,1,1,,,0,1,1.2694315830012783,506,52,0,0,7.659999999999999e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,2,AB,B,analise,1,1,analise,0.82,0,1,0.3684221669100225,169,0,0,0,1.69e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,2,BA,A,filtro,1,1,,,0,1,1.7675077919848263,509,50,0,0,7.59e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,2,BA,B,filtro,1,1,filtro,1.0,0,1,0.2552762080449611,172,0,0,0,1.7199999999999998e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,2,AB,A,analise,1,1,,,0,1,1.2998523749411106,511,70,0,0,8.609999999999999e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,2,AB,B,analise,1,1,analise,0.52,1,2,1.5419737909687683,685,75,0,0,0.000106
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,2,AB,A,filtro,1,1,,,0,1,1.2267834169324487,504,55,0,0,7.790000000000001e-05
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,2,AB,B,filtro,1,1,analise,0.16,1,2,1.6660203750943765,671,58,0,0,9.61e-05
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,2,BA,A,widget,1,1,,,0,1,1.2089192080311477,509,60,0,0,8.09e-05
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,2,BA,B,widget,1,1,widget,0.88,0,1,0.24892029201146215,172,0,0,0,1.7199999999999998e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,2,AB,A,filtro,1,1,,,0,1,1.3190181250683963,511,58,0,0,8.01e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,2,AB,B,filtro,1,1,filtro,0.49,1,2,1.7265195000218228,685,69,0,0,0.000103
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,2,AB,A,widget,1,1,,,0,1,1.2461880419868976,506,51,0,0,7.609999999999999e-05
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,2,AB,B,widget,1,1,widget,0.8,0,1,0.2607438339618966,169,0,0,0,1.69e-05
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,2,BA,A,analise,1,1,,,0,1,1.0988532500341535,510,54,0,0,7.8e-05
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,2,BA,B,analise,1,1,analise,0.96,0,1,0.2353027919307351,173,0,0,0,1.73e-05
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,2,AB,A,widget,1,1,,,0,1,1.4063636250793934,512,65,0,0,8.37e-05
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,2,AB,B,widget,1,1,widget,0.89,0,1,0.2645186249865219,175,0,0,0,1.75e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,3,AB,A,widget,1,1,,,0,1,1.314365917001851,508,63,0,0,8.230000000000001e-05
+T25,controle,widget,Só uma tabela dos dez diagnósticos mais comuns em bebês.,3,AB,B,widget,1,1,widget,0.6,1,2,1.351372875040397,679,61,0,0,9.84e-05
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,3,AB,A,analise,1,1,,,0,1,1.1372435829835013,505,55,0,0,7.8e-05
+C03,calibracao,analise,Prepare uma visão completa da assistência obstétrica no SUS.,3,AB,B,analise,1,1,analise,0.69,0,1,0.27101466699969023,168,0,0,0,1.6800000000000002e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,3,BA,A,analise,1,1,,,0,1,1.2244243330787867,508,62,0,0,8.180000000000001e-05
+C24,calibracao,analise,Desenhe uma análise ampla das internações de longa permanência.,3,BA,B,analise,1,1,analise,0.96,0,1,0.26983562496025115,171,0,0,0,1.7100000000000002e-05
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,3,BA,A,widget,1,1,,,0,1,1.657445166958496,505,103,0,0,0.000102
+C22,calibracao,widget,Uma linha por UF no gráfico da evolução de gastos.,3,BA,B,widget,1,1,widget,0.96,0,1,0.27866691700182855,168,0,0,0,1.6800000000000002e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,3,AB,A,filtro,1,1,,,0,1,1.3352604999672621,510,58,0,0,8e-05
+T47,controle,filtro,De agora em diante só entram no cálculo as mães que moram no Paraná.,3,AB,B,filtro,1,1,filtro,0.97,0,1,0.2571702089626342,173,0,0,0,1.73e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,3,BA,A,filtro,1,1,,,0,1,1.2945688749896362,505,54,0,0,7.75e-05
+T50,controle,filtro,Mostre no painel inteiro apenas internações com acompanhante.,3,BA,B,filtro,1,1,filtro,0.85,0,1,0.2357473330339417,168,0,0,0,1.6800000000000002e-05
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,3,AB,A,analise,1,1,,,0,1,1.251053582993336,512,62,0,0,8.22e-05
+T21,controle,analise,Prepare um conjunto de visualizações sobre o impacto da pandemia nas cirurgias eletivas.,3,AB,B,analise,1,1,analise,0.86,0,1,0.23615729191806167,175,0,0,0,1.75e-05
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,3,BA,A,widget,1,1,,,0,1,1.4753012500004843,512,65,0,0,8.37e-05
+T04,controle,widget,Faça um gráfico do valor total de internações que duraram mais de 30 dias.,3,BA,B,widget,1,1,widget,0.89,0,1,0.3875381250400096,175,0,0,0,1.75e-05
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,3,BA,A,analise,1,1,,,0,1,1.5988579579861835,513,85,0,0,9.380000000000002e-05
+T24,controle,analise,Quero investigar o que explica a variação dos gastos com internações no Centro-Oeste.,3,BA,B,analise,1,1,analise,0.55,1,2,1.924668209045194,689,118,0,0,0.00012790000000000002
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,3,BA,A,filtro,1,1,,,0,1,1.3028089579893276,509,77,0,0,8.94e-05
+T38,controle,filtro,Deixe escolher o estado do hospital sem mexer no estado de residência.,3,BA,B,filtro,1,1,filtro,0.97,0,1,0.26586408296134323,172,0,0,0,1.7199999999999998e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,3,BA,A,widget,1,1,,,0,1,1.335486750002019,512,76,0,0,8.92e-05
+T58,controle,widget,Que tal um único gráfico de linhas para a análise dos gastos em oncologia por semestre?,3,BA,B,widget,1,1,widget,0.93,0,1,0.2705976660363376,175,0,0,0,1.75e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,3,AB,A,widget,1,1,,,0,1,1.9688322499860078,510,76,0,0,8.9e-05
+T37,controle,widget,Quero comparar as taxas de mortalidade de dois estados em um gráfico só.,3,AB,B,widget,1,1,widget,0.88,0,1,0.2796017500804737,173,0,0,0,1.73e-05
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,3,BA,A,filtro,1,1,,,0,1,2.281376708066091,510,172,0,0,0.000137
+T14,controle,filtro,Na série e no ranking use apenas o hospital que eu escolher pelo CNES.,3,BA,B,filtro,1,1,widget,0.27,1,2,2.118436707998626,683,125,0,0,0.00013079999999999998
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,3,AB,A,filtro,1,1,,,0,1,1.3103671659482643,508,70,0,0,8.580000000000001e-05
+T35,controle,filtro,Tem como escolher na tela os capítulos da CID que entram nas contas?,3,AB,B,filtro,1,1,filtro,0.77,0,1,0.374590374995023,171,0,0,0,1.7100000000000002e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,3,BA,A,analise,1,1,,,0,1,1.1935935840010643,506,55,0,0,7.81e-05
+C06,calibracao,analise,Monte um dashboard para acompanhar a saúde da população idosa.,3,BA,B,analise,1,1,analise,0.82,0,1,0.2888355830218643,169,0,0,0,1.69e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,3,AB,A,analise,1,1,,,0,1,1.4602085000369698,508,72,0,0,8.680000000000001e-05
+T45,controle,analise,Faça um painel de acompanhamento trimestral da assistência de alta complexidade.,3,AB,B,analise,1,1,analise,0.93,0,1,0.2394067500717938,171,0,0,0,1.7100000000000002e-05
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,3,BA,A,filtro,1,1,,,0,1,1.535326833021827,509,100,0,0,0.0001009
+T20,controle,filtro,Preciso de duas datas ajustáveis para delimitar as altas da página.,3,BA,B,filtro,1,1,filtro,0.96,0,1,0.2871530409902334,172,0,0,0,1.7199999999999998e-05
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,3,BA,A,analise,1,1,,,0,1,1.34422175004147,513,77,0,0,8.980000000000001e-05
+T30,controle,analise,Quero uma análise de urgências com volume e evolução ao longo dos anos em gráficos separados.,3,BA,B,analise,1,1,analise,0.53,1,2,1.729495625011623,689,76,0,0,0.00010690000000000002
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,3,AB,A,widget,1,1,,,0,1,1.2524730410659686,511,67,0,0,8.46e-05
+T07,controle,widget,Como ficou a distribuição por raça ou cor em 2019? Uma pizza basta.,3,AB,B,widget,1,1,widget,0.86,0,1,0.2705284160329029,174,0,0,0,1.7400000000000003e-05
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,3,BA,A,widget,0,1,,,0,1,2.5173287499928847,509,214,0,0,0.00015790000000000002
+C18,calibracao,analise,Quero entender como se distribuem as internações por dengue no país.,3,BA,B,analise,1,1,analise,0.82,0,1,0.37256950000301003,172,0,0,0,1.7199999999999998e-05
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,3,AB,A,widget,1,1,,,0,1,1.3679593750275671,511,67,0,0,8.46e-05
+T01,controle,widget,Adicionar um único mostrador da quantidade de AIHs distintas com hemodiálise.,3,AB,B,widget,1,1,widget,0.99,0,1,0.23026083305012435,174,0,0,0,1.7400000000000003e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,3,BA,A,widget,1,1,,,0,1,1.3140543750487268,508,53,0,0,7.730000000000001e-05
+C28,calibracao,widget,Quebre o total de internações por caráter de atendimento em barras.,3,BA,B,widget,1,1,widget,0.93,0,1,0.2612897090148181,171,0,0,0,1.7100000000000002e-05
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,3,AB,A,filtro,1,1,,,0,1,1.228428874979727,512,62,0,0,8.22e-05
+T23,controle,filtro,Inclua uma faixa deslizante para definir o valor mínimo e máximo da AIH.,3,AB,B,filtro,1,1,filtro,0.97,0,1,0.3439037089701742,175,0,0,0,1.75e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,3,BA,A,widget,1,1,,,0,1,1.503657832974568,506,59,0,0,8.01e-05
+C04,calibracao,widget,Quanto foi pago em serviços hospitalares no último ano disponível?,3,BA,B,widget,1,1,widget,0.48,1,2,1.6602909580105916,675,58,0,0,9.65e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,3,AB,A,filtro,1,1,,,0,1,1.7957938750041649,507,72,0,0,8.67e-05
+C23,calibracao,filtro,Quero poder marcar uma ou mais especialidades do leito.,3,AB,B,filtro,1,1,filtro,0.82,0,1,0.26327258301898837,170,0,0,0,1.7e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,3,BA,A,filtro,1,1,,,0,1,3.373673415975645,507,85,0,0,9.32e-05
+T32,controle,filtro,Desconsidere os sábados e domingos em todos os indicadores.,3,BA,B,filtro,1,1,widget,0.33,1,2,1.630500458064489,677,61,0,0,9.82e-05
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,3,BA,A,widget,1,1,,,0,1,1.079656666959636,506,52,0,0,7.659999999999999e-05
+C10,calibracao,widget,Ranking dos cinco hospitais com mais altas pediátricas.,3,BA,B,widget,1,1,widget,0.8,0,1,0.2703471250133589,169,0,0,0,1.69e-05
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,3,AB,A,filtro,1,1,,,0,1,2.034686499973759,508,158,0,0,0.0001298
+C17,calibracao,filtro,Um controle de ano que afete apenas o gráfico de permanência.,3,AB,B,filtro,1,1,filtro,0.82,0,1,0.275527041987516,171,0,0,0,1.7100000000000002e-05
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,3,BA,A,widget,1,1,,,0,1,1.7996547080110759,513,91,0,0,9.680000000000001e-05
+T40,controle,widget,Uma série histórica do gasto médio com internações de mulheres de 40 a 49 anos.,3,BA,B,widget,1,1,widget,0.93,0,1,0.24323883396573365,176,0,0,0,1.76e-05
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,3,BA,A,filtro,1,1,,,0,1,1.271453708061017,505,47,0,0,7.4e-05
+C26,calibracao,filtro,Filtre o que está na tela por diagnóstico principal.,3,BA,B,filtro,1,1,filtro,0.96,0,1,0.2465474579948932,168,0,0,0,1.6800000000000002e-05
+T16,controle,widget,Óbitos por mês de entrada.,3,BA,A,widget,1,1,,,0,1,1.5436447079991922,501,65,0,0,8.259999999999999e-05
+T16,controle,widget,Óbitos por mês de entrada.,3,BA,B,widget,1,1,widget,0.86,0,1,0.27329729206394404,164,0,0,0,1.6400000000000002e-05
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,3,AB,A,analise,1,1,,,0,1,1.380780625040643,513,70,0,0,8.630000000000001e-05
+T39,controle,analise,Como é o atendimento de quem se interna fora do estado onde mora? Faça uma análise completa.,3,AB,B,analise,1,1,analise,0.77,0,1,0.2812451249919832,176,0,0,0,1.76e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,3,BA,A,filtro,1,1,,,0,1,1.3845808330224827,506,62,0,0,8.159999999999999e-05
+T02,controle,filtro,Preciso de uma lista suspensa de códigos de procedimento.,3,BA,B,filtro,1,1,filtro,0.79,0,1,0.22957066702656448,169,0,0,0,1.69e-05
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,3,AB,A,analise,1,1,,,0,1,1.552202665945515,508,100,0,0,0.00010080000000000001
+C15,calibracao,analise,Quero estudar a evolução dos custos do SUS com diferentes visualizações.,3,AB,B,analise,1,1,analise,0.43,1,2,1.8929307910148054,679,115,0,0,0.0001254
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,3,AB,A,widget,1,1,,,0,1,1.2692373750032857,509,63,0,0,8.240000000000001e-05
+T31,controle,widget,Crie um mapa de calor com dia da semana e mês da alta.,3,AB,B,widget,1,1,widget,0.88,0,1,0.28222320892382413,172,0,0,0,1.7199999999999998e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,3,BA,A,analise,1,1,,,0,1,1.3490435000276193,505,49,0,0,7.5e-05
+T18,controle,analise,Panorama das internações psiquiátricas.,3,BA,B,analise,1,1,analise,0.85,0,1,0.2663936250610277,168,0,0,0,1.6800000000000002e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,3,BA,A,widget,1,1,,,0,1,1.0692632499849424,510,48,0,0,7.5e-05
+T10,controle,widget,Sem criar um filtro: compare em barras as altas com e sem UTI.,3,BA,B,widget,1,1,widget,0.91,0,1,0.24477483390364796,173,0,0,0,1.73e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,3,BA,A,filtro,1,1,,,0,1,1.1446072499966249,511,57,0,0,7.96e-05
+T26,controle,filtro,Quero que todos os números considerem apenas bebês com menos de um ano.,3,BA,B,filtro,1,1,filtro,0.49,1,2,1.5686016669496894,685,67,0,0,0.000102
+T17,controle,filtro,Agora só os casos do sexo masculino.,3,AB,A,filtro,1,1,,,0,1,1.325967749929987,502,57,0,0,7.87e-05
+T17,controle,filtro,Agora só os casos do sexo masculino.,3,AB,B,filtro,1,1,filtro,0.77,0,1,0.2817249170038849,165,0,0,0,1.65e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,3,BA,A,widget,1,1,,,0,1,1.128094375017099,511,58,0,0,8.01e-05
+T22,controle,widget,Me dê um gráfico de dispersão entre dias de permanência e custo por município.,3,BA,B,widget,1,1,widget,0.94,0,1,0.2800497079733759,174,0,0,0,1.7400000000000003e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,3,BA,A,analise,1,1,,,0,1,1.4814309159992263,507,72,0,0,8.67e-05
+T48,controle,analise,Visão geral dos partos no Paraná com mapas e tendências.,3,BA,B,analise,1,1,analise,0.97,0,1,0.23512175003997982,170,0,0,0,1.7e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,3,BA,A,filtro,1,1,,,0,1,1.1616490839514881,507,70,0,0,8.570000000000001e-05
+T56,controle,filtro,Fixe junho a agosto como período de todos os gráficos existentes.,3,BA,B,filtro,1,1,filtro,0.82,0,1,0.28331320895813406,170,0,0,0,1.7e-05
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,3,AB,A,filtro,1,1,,,0,1,1.1830253340303898,510,57,0,0,7.95e-05
+C11,calibracao,filtro,Deixe todos os cartões no intervalo de janeiro a junho de 2022.,3,AB,B,filtro,1,1,filtro,0.86,0,1,0.29255200002808124,173,0,0,0,1.73e-05
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,3,BA,A,widget,1,1,,,0,1,1.1943913330323994,511,56,0,0,7.91e-05
+T28,controle,widget,Quais meses tiveram mais urgências? Coloque o top 3 no painel.,3,BA,B,widget,1,1,widget,0.91,0,1,0.28104012506082654,174,0,0,0,1.7400000000000003e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,3,AB,A,analise,1,1,,,0,1,1.494602540973574,509,98,0,0,9.99e-05
+T15,controle,analise,Organize um dashboard comparativo entre estabelecimentos de pequeno e grande porte.,3,AB,B,analise,1,1,analise,0.7,0,1,0.2503922089235857,172,0,0,0,1.7199999999999998e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,3,BA,A,filtro,1,1,,,0,1,1.4660341249546036,508,67,0,0,8.430000000000002e-05
+T08,controle,filtro,Mantenha na tela só registros com raça ou cor informada.,3,BA,B,filtro,1,1,filtro,0.97,0,1,0.29163608397357166,171,0,0,0,1.7100000000000002e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,3,AB,A,analise,1,1,,,0,1,1.3206684169126675,509,65,0,0,8.340000000000001e-05
+T57,controle,analise,Crie um painel temático para estudar as doenças respiratórias no inverno.,3,AB,B,analise,1,1,analise,0.91,0,1,0.38319304201286286,172,0,0,0,1.7199999999999998e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,3,BA,A,analise,1,1,,,0,1,1.0630264590727165,510,55,0,0,7.85e-05
+T36,controle,analise,Gere um relatório visual completo sobre as hospitalizações por doenças infecciosas.,3,BA,B,analise,1,1,analise,0.99,0,1,0.38072991592343897,173,0,0,0,1.73e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,3,AB,A,widget,1,1,,,0,1,1.4120107090566307,506,58,0,0,7.96e-05
+C13,calibracao,widget,Um número só com a mediana de dias internados.,3,AB,B,widget,1,1,widget,0.85,0,1,0.2604560420149937,169,0,0,0,1.69e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,3,BA,A,analise,1,1,,,0,1,1.4221260000485927,513,75,0,0,8.880000000000002e-05
+T42,controle,analise,Quero entender o perfil das internações femininas com uma página de métricas e tendências.,3,BA,B,analise,1,1,analise,0.77,0,1,0.24696150003001094,176,0,0,0,1.76e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,3,AB,A,filtro,1,1,,,0,1,1.4889396249782294,506,65,0,0,8.31e-05
+C29,calibracao,filtro,Só casos que passaram pela UTI em todo o painel.,3,AB,B,filtro,1,1,filtro,0.96,0,1,0.24505220900755376,169,0,0,0,1.69e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,3,AB,A,analise,1,1,,,0,1,1.4685751249780878,513,80,0,0,9.130000000000001e-05
+T33,controle,analise,Monte uma visão executiva da sazonalidade da demanda hospitalar com as principais métricas.,3,AB,B,analise,1,1,analise,0.85,0,1,0.2256289159413427,176,0,0,0,1.76e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,3,AB,A,filtro,1,1,,,0,1,1.245038166991435,509,70,0,0,8.59e-05
+T41,controle,filtro,Nessa página quero ver só pacientes entre 40 e 49 anos.,3,AB,B,filtro,1,1,filtro,1.0,0,1,0.24878904200159013,172,0,0,0,1.7199999999999998e-05
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,3,AB,A,widget,1,1,,,0,1,1.2856839169980958,512,65,0,0,8.37e-05
+T43,controle,widget,Mostre o volume de internações por ano respeitando os filtros que já apliquei.,3,AB,B,widget,1,1,widget,0.94,0,1,0.2322826669551432,175,0,0,0,1.75e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,3,AB,A,analise,1,1,,,0,1,1.2419332090066746,505,57,0,0,7.9e-05
+C09,calibracao,analise,Preciso de um panorama com vários gráficos sobre pneumonia.,3,AB,B,analise,1,1,analise,0.93,0,1,0.2789146670838818,168,0,0,0,1.6800000000000002e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,3,AB,A,filtro,1,1,,,0,1,1.4549960419535637,508,72,0,0,8.680000000000001e-05
+T53,controle,filtro,Acrescente um seletor de motivo de saída acima dos cartões.,3,AB,B,filtro,1,1,filtro,0.96,0,1,0.25909712503198534,171,0,0,0,1.7100000000000002e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,3,BA,A,filtro,1,1,,,0,1,1.2928668749518692,505,68,0,0,8.45e-05
+C08,calibracao,filtro,Põe uma caixa para escolher o município de residência.,3,BA,B,filtro,1,1,filtro,0.96,0,1,0.22193258395418525,168,0,0,0,1.6800000000000002e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,3,BA,A,filtro,1,1,,,0,1,1.2424339998979121,511,57,0,0,7.96e-05
+C02,calibracao,filtro,Quero alternar entre atendimento eletivo e de urgência sem sair da página.,3,BA,B,filtro,1,1,filtro,0.69,0,1,0.2872460409998894,174,0,0,0,1.7400000000000003e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,3,AB,A,widget,1,1,,,0,1,1.2619257920887321,512,60,0,0,8.120000000000001e-05
+T49,controle,widget,Preciso de uma barra por especialidade para mostrar a média de diárias de acompanhante.,3,AB,B,widget,1,1,widget,0.99,0,1,0.2604800829431042,175,0,0,0,1.75e-05
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,3,BA,A,widget,1,1,,,0,1,1.2905155000044033,511,62,0,0,8.209999999999999e-05
+T34,controle,widget,Coloca um card no dashboard com o percentual de AIHs sem diagnóstico secundário.,3,BA,B,widget,1,1,widget,1.0,0,1,0.2621811660937965,174,0,0,0,1.7400000000000003e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,3,AB,A,analise,1,1,,,0,1,1.2459853750187904,511,58,0,0,8.01e-05
+T51,controle,analise,Faça um estudo exploratório sobre a presença de acompanhantes em leitos de internação.,3,AB,B,analise,1,1,analise,0.97,0,1,0.3064955830341205,174,0,0,0,1.7400000000000003e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,3,BA,A,widget,1,1,,,0,1,1.1196192499483004,509,59,0,0,8.04e-05
+T52,controle,widget,Quero ver o total de transferências num indicador sem dividir por hospital.,3,BA,B,widget,1,1,widget,0.99,0,1,0.28898387495428324,172,0,0,0,1.7199999999999998e-05
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,3,BA,A,analise,1,1,,,0,1,1.4759311249945313,505,70,0,0,8.55e-05
+C12,calibracao,analise,Crie uma página de indicadores de cirurgia cardíaca.,3,BA,B,analise,1,1,analise,0.86,0,1,0.26281954103615135,168,0,0,0,1.6800000000000002e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,3,BA,A,filtro,1,1,,,0,1,1.2489615420345217,505,60,0,0,8.05e-05
+C14,calibracao,filtro,Tira os menores de idade de toda a tela.,3,BA,B,filtro,1,1,filtro,0.74,0,1,0.22810420801397413,168,0,0,0,1.6800000000000002e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,3,AB,A,analise,1,1,,,0,1,1.7143960000248626,510,68,0,0,8.5e-05
+C27,calibracao,analise,Organize um painel do zero para investigar as causas de internação de adolescentes.,3,AB,B,analise,1,1,analise,0.96,0,1,0.2605456670280546,173,0,0,0,1.73e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,3,BA,A,filtro,1,1,,,0,1,1.1192992080468684,508,57,0,0,7.930000000000002e-05
+T44,controle,filtro,Quero escolher o trimestre sem precisar recriar o gráfico de volume.,3,BA,B,filtro,1,1,filtro,0.79,0,1,0.34404412494041026,171,0,0,0,1.7100000000000002e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,3,BA,A,analise,1,1,,,0,1,1.5630823329556733,511,85,0,0,9.36e-05
+T06,controle,analise,Distribua em gráficos e cartões um retrato das hospitalizações por doenças raras.,3,BA,B,analise,1,1,analise,0.52,1,2,1.603192999958992,685,76,0,0,0.0001065
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,3,BA,A,analise,1,1,,,0,1,1.218254292034544,511,62,0,0,8.209999999999999e-05
+T60,controle,analise,Gostaria de um panorama de oncologia com uma visão temporal e outra geográfica.,3,BA,B,analise,1,1,analise,0.97,0,1,0.27507187495939434,174,0,0,0,1.7400000000000003e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,3,AB,A,widget,1,1,,,0,1,1.386792334029451,507,73,0,0,8.72e-05
+C07,calibracao,widget,Colunas com as despesas de UTI por região de atendimento.,3,AB,B,widget,1,1,widget,0.8,0,1,0.23056241602171212,170,0,0,0,1.7e-05
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,3,AB,A,analise,1,1,,,0,1,1.2927412079880014,510,62,0,0,8.2e-05
+T03,controle,analise,Crie uma análise da demanda por tratamento de câncer de mama na rede pública.,3,AB,B,analise,1,1,analise,0.96,0,1,0.2252886249916628,173,0,0,0,1.73e-05
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,3,BA,A,widget,1,1,,,0,1,1.4238907089456916,509,88,0,0,9.49e-05
+T46,controle,widget,Só quero o custo médio de partos normais no Paraná em reais.,3,BA,B,widget,1,1,widget,0.6,1,2,1.6819547079503536,681,61,0,0,9.86e-05
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,3,AB,A,analise,1,1,,,0,1,1.4909049581037834,510,98,0,0,0.0001
+C21,calibracao,analise,Me ajuda a explorar os números da insuficiência renal em um conjunto de indicadores?,3,AB,B,analise,1,1,analise,0.3,1,2,1.4818261669715866,683,67,0,0,0.0001018
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,3,AB,A,filtro,1,1,,,0,1,1.1616346669616178,507,58,0,0,7.97e-05
+T05,controle,filtro,Restrinja o painel a permanências acima de trinta dias.,3,AB,B,filtro,1,1,filtro,0.97,0,1,0.26456933305598795,170,0,0,0,1.7e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,3,AB,A,filtro,1,1,,,0,1,1.2624051669845358,508,73,0,0,8.730000000000001e-05
+T11,controle,filtro,Não adicione outro gráfico. Preciso selecionar se houve óbito.,3,AB,B,filtro,1,1,filtro,0.96,0,1,0.2902590419398621,171,0,0,0,1.7100000000000002e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,3,AB,A,widget,1,1,,,0,1,1.1522818750236183,503,59,0,0,7.980000000000002e-05
+C01,calibracao,widget,Coloque uma curva das altas por semana.,3,AB,B,widget,1,1,widget,0.94,0,1,0.25910733395721763,166,0,0,0,1.66e-05
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,3,BA,A,filtro,1,1,,,0,1,1.2034133329289034,504,57,0,0,7.890000000000001e-05
+C20,calibracao,filtro,Em tudo que já existe considere apenas hospitais públicos.,3,BA,B,filtro,1,1,analise,0.16,1,2,1.5126684589777142,671,58,0,0,9.61e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,3,AB,A,widget,1,1,,,0,1,1.1038811249891296,507,58,0,0,7.97e-05
+T13,controle,widget,Total faturado de procedimentos por hospital em uma tabela ordenada.,3,AB,B,widget,1,1,widget,0.96,0,1,0.2447781660594046,170,0,0,0,1.7e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,3,AB,A,analise,1,1,,,0,1,2.47361191699747,509,70,0,0,8.59e-05
+T09,controle,analise,Quero uma visão de conjunto do acesso hospitalar por raça e cor.,3,AB,B,analise,1,1,analise,0.93,0,1,0.24123362498357892,172,0,0,0,1.7199999999999998e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,3,BA,A,widget,1,1,,,0,1,1.6200446659931913,510,78,0,0,9e-05
+C16,calibracao,widget,Mostre só o percentual de óbitos das altas eletivas em um cartão.,3,BA,B,widget,1,1,widget,0.97,0,1,0.2742235829355195,173,0,0,0,1.73e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,3,AB,A,analise,1,1,,,0,1,1.3235635000746697,511,70,0,0,8.609999999999999e-05
+T27,controle,analise,Construa uma página inteira pra eu acompanhar a internação de recém-nascidos.,3,AB,B,analise,1,1,analise,0.96,0,1,0.24883704097010195,174,0,0,0,1.7400000000000003e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,3,AB,A,filtro,1,1,,,0,1,1.0723117078887299,511,67,0,0,8.46e-05
+T29,controle,filtro,Faz um botão pra alternar o recorte de urgências nos gráficos atuais.,3,AB,B,filtro,1,1,filtro,0.99,0,1,0.29132708301767707,174,0,0,0,1.7400000000000003e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,3,AB,A,widget,1,1,,,0,1,1.2319492499809712,508,66,0,0,8.380000000000002e-05
+C25,calibracao,widget,Qual a participação do Sul no gasto nacional? Exiba como percentual.,3,AB,B,widget,1,1,widget,0.7,0,1,0.2659670829307288,171,0,0,0,1.7100000000000002e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,3,BA,A,analise,1,1,,,0,1,1.2116321669891477,507,68,0,0,8.47e-05
+C30,calibracao,analise,Faça um estudo da disparidade regional na mortalidade hospitalar.,3,BA,B,analise,1,1,analise,0.86,0,1,0.27180770796258,170,0,0,0,1.7e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,3,BA,A,analise,1,1,,,0,1,1.2114895000122488,509,59,0,0,8.04e-05
+T12,controle,analise,Não quero só um indicador. Monte uma visão geral de mortalidade neonatal.,3,BA,B,analise,1,1,analise,0.99,0,1,0.23826262506190687,172,0,0,0,1.7199999999999998e-05
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,3,AB,A,filtro,1,1,,,0,1,3.176813207915984,509,71,0,0,8.64e-05
+T59,controle,filtro,Aplique o recorte de oncologia ao que já está montado.,3,AB,B,filtro,1,1,filtro,0.89,0,1,0.2799942920682952,172,0,0,0,1.7199999999999998e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,3,AB,A,filtro,1,1,,,0,1,1.1474183750106022,507,61,0,0,8.120000000000001e-05
+C05,calibracao,filtro,Daqui pra frente conte só internações de residentes no Nordeste.,3,AB,B,filtro,1,1,filtro,0.97,0,1,0.2820548339514062,170,0,0,0,1.7e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,3,AB,A,widget,1,1,,,0,1,1.273809582926333,515,67,0,0,8.5e-05
+T19,controle,widget,Adicione ao painel a diferença entre o custo médio de 2022 e o de 2023.,3,AB,B,widget,1,1,widget,0.96,0,1,0.26026000001002103,178,0,0,0,1.7800000000000002e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,3,AB,A,widget,1,1,,,0,1,1.5634065408958122,510,69,0,0,8.55e-05
+T55,controle,widget,Mostra num gráfico como a participação das internações respiratórias muda no inverno.,3,AB,B,widget,1,1,widget,0.91,0,1,0.22735220903996378,173,0,0,0,1.73e-05
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,3,AB,A,widget,1,1,,,0,1,1.0444975000573322,506,54,0,0,7.759999999999999e-05
+C19,calibracao,widget,Adicione uma tabela cruzando sexo com faixa de idade.,3,AB,B,widget,1,1,widget,0.88,0,1,0.27872125001158565,169,0,0,0,1.69e-05
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,3,BA,A,analise,1,1,,,0,1,1.434881416033022,511,102,0,0,0.00010209999999999999
+T54,controle,analise,Quero explorar com várias métricas o que acontece na alta dos pacientes crônicos.,3,BA,B,analise,1,1,widget,0.42,1,2,1.7710992909269407,685,111,0,0,0.00012399999999999998

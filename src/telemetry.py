@@ -124,3 +124,37 @@ def measured_create(create, **kwargs):
         return response
     finally:
         record(kwargs, response, start)
+
+
+def record_decision(data, start, choice, confidence):
+    """Decisions usa input_tokens e não cobra pela saída. Não registrar o pedido."""
+    events = _events.get()
+    if events is None:
+        return
+    data = data if isinstance(data, dict) else {}
+    usage = data.get("usage") or {}
+    details = usage.get("input_tokens_details") or {}
+    inputs = usage.get("input_tokens")
+    cached = details.get("cached_tokens")
+    writes = details.get("cache_write_tokens", 0)
+    long_writes = (details.get("cache_write_tokens_details") or {}).get(
+        "ttl_12h_tokens", 0
+    )
+    model = data.get("model", "gpt-6-luna")
+    tier = data.get("service_tier") or "default"
+    events.append(
+        dict(
+            stage="decisions",
+            elapsed_s=perf_counter() - start,
+            model=model,
+            tier=tier,
+            choice=choice,
+            confidence=confidence,
+            input_tokens=inputs,
+            output_tokens=usage.get("output_tokens"),
+            cached_tokens=cached,
+            cache_write_tokens=writes,
+            write_12h_tokens=long_writes,
+            cost_usd=cost(model, tier, inputs, 0, cached, writes, long_writes),
+        )
+    )

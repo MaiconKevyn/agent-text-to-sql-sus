@@ -11,6 +11,7 @@ import yaml
 from eval.run_eval import CONTROL, evaluate, metrics
 from eval.scoring import (
     expected_action,
+    normalize,
     references,
     results_match,
     score,
@@ -21,6 +22,7 @@ from eval.testa_continuidade import declaracao_coerente
 from eval.testa_investigacao import relata
 from src.agent import AgentResult
 from src.config import settings
+from src.schema_context import load_schema
 from src.investigation import Achado, Etapa, Relatorio
 
 
@@ -80,17 +82,20 @@ class ComparatorTests(TestCase):
 
 class ContractTests(TestCase):
     def test_versions(self):
-        main, control = [
-            yaml.safe_load(p.read_text())["cases"]
-            for p in [settings.ground_truth_file, CONTROL]
-        ]
-        validate_cases(main + control)
+        main = yaml.safe_load(settings.ground_truth_file.read_text())["cases"]
         self.assertEqual(len(main), 272)
         self.assertEqual(sum(expected_action(c) == "sql" for c in main), 266)
-        self.assertEqual(len(control), 12)
-        self.assertFalse(
-            {c["question"] for c in main} & {c["question"] for c in control}
-        )
+        seen = {normalize(c["question"]) for c in main + load_schema()["examples"]}
+        cases = list(main)
+        for name, count in (("controle", 12), ("controle_24", 24), ("controle_32", 18), ("controle_33", 12)):
+            control = yaml.safe_load(CONTROL.with_name(f"{name}.yaml").read_text())["cases"]
+            questions = {normalize(c["question"]) for c in control}
+            self.assertEqual(len(questions), count)
+            self.assertEqual(len(control), count)
+            self.assertFalse(questions & seen)
+            seen.update(questions)
+            cases.extend(control)
+        validate_cases(cases)
 
     def test_preflight(self):
         c = dict(id="a", category="taxa", question="qual?", gold_sql="SELECT 1")

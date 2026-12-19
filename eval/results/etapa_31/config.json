@@ -1,0 +1,12 @@
+{
+  "model": "gpt-6-luna",
+  "workers": 4,
+  "threshold": 0.65,
+  "hashes": {
+    "eval/painel_31.csv": "91f708591835a90b5e5c26198fbedad89e26e6e093f5594356a8965145ab7ccf",
+    "eval/painel_31.py": "6e2bb89cec1c09b11842c9289e0550e64e268316b9006ccf8b17e5e822ac0bb7",
+    "src/paineis/rotear.py": "9b476800c5ee790ca3b92645c6364dca09891ef6709122bc15897ea56e23c612",
+    "src/llm.py": "8a3dd694320d74fdaaa2c2908c129bcbf0eb1f24eb9341db236fa59cf513d550",
+    "src/telemetry.py": "9f3a98eafb86df1e6081191b7fa6d86c34a2564dd2c6ab606acb26d5c48c5d36"
+  }
+}

@@ -45,7 +45,7 @@ flowchart LR
         PLAN -->|esclarecer ou recusar| MSG["Mensagem ao usuário"]
         PLAN -->|consultar| VAL["<b>3 · Validação</b><br/>SELECT, indicadores e EXPLAIN"]
         VAL --> EXE["<b>4 · Execução</b><br/>DuckDB read-only<br/>com timeout"]
-        EXE --> DIR{"Medida direta<br/>e resultado completo?"}
+        EXE --> DIR{"Medida direta ou contagem<br/>com resultado completo?"}
         DIR -->|sim| FMT["Formatação local"]
         DIR -->|não| SIN["Síntese com o modelo"]
     end
@@ -73,7 +73,7 @@ SQL. Essa checagem detecta omissões, mas a presença da coluna não comprova qu
 o cálculo está correto. Se a validação ou a execução falhar, `repair_sql`
 recebe o erro e tenta corrigir o plano até o limite configurado.
 
-O agente formata localmente medidas simples e listas curtas elegíveis.
+O agente formata localmente medidas simples e resume contagens elegíveis.
 Nos demais casos, o modelo redige a resposta com base na consulta e nas linhas
 retornadas. A interface recebe os eventos por SSE e salva a rodada concluída em
 [`/api/chats/{chat_id}/turns`](src/chats/routes.py).
@@ -231,8 +231,14 @@ Quando um gráfico é dispensável, o plano usa `chart.kind = "nenhum"`. O valid
 Uma medida direta pode ser formatada localmente se o resultado for completo,
 sem gráfico e sem reparo. São elegíveis uma célula ou até cinco linhas com
 uma categoria textual distinta e uma medida por linha. O formatador usa os valores
-do DuckDB e preserva as ressalvas do plano. Análises, pedidos compostos e
-resultados ambíguos seguem para a síntese.
+do DuckDB e preserva as ressalvas do plano.
+
+Para perguntas isoladas, a [etapa 3.3](eval/ETAPA_3_3.md) também resume listas
+e séries de até 30 linhas com uma única contagem reconhecida. O gráfico continua
+disponível. Séries anuais longas destacam os extremos do período e o pico.
+Listas com mais de dez grupos destacam as três maiores contagens e a tabela
+completa continua na interface. Resultados truncados, reparados ou com
+várias medidas ficam fora desse atalho.
 
 Os gráficos usam **Apache ECharts** com uma paleta validada nos seis testes do
 guia de dataviz, nos temas claro e escuro. Abaixo do texto vêm sempre a consulta
@@ -625,7 +631,7 @@ link junto com a investigação.
 </div>
 
 Com o **Debug** ligado, cada resposta expõe o rastro completo: o prompt do
-sistema com o dicionário renderizado (26.824 caracteres), os candidatos que o
+sistema com o dicionário completo, os candidatos que o
 value linking encontrou, o plano JSON do modelo, o SQL enviado ao DuckDB e as
 tentativas de reparo.
 
@@ -759,7 +765,19 @@ A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
 e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.
 Na comparação principal, a mediana subiu de 6,88 para 8,40 s e o custo estimado
 aumentou 5,67% nos 814 pares com consumo completo. A consolidação manteve o
-agente avaliado na 2.4, sem integrar decision models.
+agente avaliado na 2.4.
+
+A [etapa 3.1](eval/ETAPA_3_1.md) usa Decisions opcionalmente para classificar
+pedidos de painel em gráfico ou indicador, filtro e análise completa. Para
+ativar, defina `DASHBOARD_DECISIONS=1` no `.env` e reinicie a API. A opção vem
+desligada e só afeta o painel.
+
+A geração e o reparo de SQL sempre recebem o dicionário completo. O recorte
+da [etapa 3.2](eval/ETAPA_3_2.md) foi retirado após aumentar a latência.
+A [etapa 3.3](eval/ETAPA_3_3.md) usa os resultados do banco para resumir
+contagens simples. No conjunto principal, a mediana caiu de 6,75 s para
+6,32 s e o custo estimado caiu 3,40%. A diferença de acurácia foi
+inconclusiva (797 e 796 acertos em 816 turnos por versão).
 
 ```bash
 # Testes locais sem chamadas pagas

@@ -1,0 +1,128 @@
+version: sihrd9-controle-3.2
+cases:
+- id: c32_virada
+  category: temporal
+  question: Quantas internações começaram em 2016 e tiveram alta na primeira semana de 2017, de 1 a 7 de janeiro inclusive?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE year(dt_inter)=2016
+    AND dt_saida BETWEEN '2017-01-01' AND '2017-01-07'
+
+- id: c32_uti
+  category: filtro
+  question: Entre as altas de mulheres de 60 a 64 anos em 2011, quantas tiveram passagem por UTI e terminaram em óbito?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE sexo IN (2,3) AND idade BETWEEN 60 AND 64
+    AND year(dt_saida)=2011 AND marca_uti>0 AND morte
+
+- id: c32_custo
+  category: agregacao
+  question: Qual foi o valor total médio por internação eletiva com alta em fevereiro de 2016 e permanência de exatamente um dia? Arredonde em centavos.
+  decimal_places: 2
+  gold_sql: >
+    SELECT round(avg(val_tot),2) FROM internacao WHERE car_int=1 AND dias_perm=1
+    AND dt_saida BETWEEN '2016-02-01' AND '2016-02-29'
+
+- id: c32_taxa
+  category: agregacao
+  question: Para cada um dos anos de alta de 2010 a 2012, qual o percentual de internações de urgência que terminaram em óbito? Mostre ano e percentual com duas casas decimais.
+  decimal_places: 2
+  gold_sql: >
+    SELECT year(dt_saida), round(100*avg(morte::int),2) FROM internacao
+    WHERE car_int=2 AND year(dt_saida) BETWEEN 2010 AND 2012 GROUP BY 1
+
+- id: c32_df
+  category: geografia
+  question: Quantas altas de moradores do Distrito Federal, incluindo suas regiões administrativas, ocorreram fora do DF em 2017? Considere o local do hospital para saber se foi fora.
+  gold_sql: >
+    SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2017
+    AND i.munic_res BETWEEN 530000 AND 539999 AND h.munic_mov NOT BETWEEN 530000 AND 539999
+
+- id: c32_cnes
+  category: geografia
+  question: Quantos hospitais distintos por CNES no Espírito Santo registraram alta de paciente com pelo menos 85 anos em 2014, independentemente de onde ele morava?
+  gold_sql: >
+    SELECT count(DISTINCT i.cnes) FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE m.sg_uf='ES' AND year(dt_saida)=2014 AND idade>=85
+
+- id: c32_fluxo
+  category: geografia
+  question: Quantas altas em 2021 foram de moradores do município de Curitiba (410690) em hospitais do município de São Paulo (355030)?
+  gold_sql: >
+    SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2021
+    AND i.munic_res=410690 AND h.munic_mov=355030
+
+- id: c32_sec
+  category: diagnostico
+  question: Nas altas do ano de 2013, quantas internações com diagnóstico principal J18.9 tinham também algum diagnóstico secundário efetivamente preenchido?
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE year(dt_saida)=2013 AND diag_princ='J189'
+    AND diag_secun NOT IN ('','0000')
+
+- id: c32_cid
+  category: diagnostico
+  question: Quais os quatro códigos de diagnóstico principal mais frequentes nas altas de homens de 35 a 39 anos em 2018? Liste código e total, do maior para o menor total e depois código crescente.
+  ordered: true
+  gold_sql: >
+    SELECT diag_princ, count(*) FROM internacao WHERE sexo=1 AND idade BETWEEN 35 AND 39
+    AND year(dt_saida)=2018 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 4
+
+- id: c32_parcial
+  category: cobertura
+  question: Quantas altas de pacientes com diagnóstico principal I63.9 e idade a partir de 70 anos há em 2025? Indique se o ano tem cobertura parcial.
+  answer_must_mention: [['2025'], [parcial, incomplet, limitada, 'não está complet', 'não é complet']]
+  gold_sql: >
+    SELECT count(*) FROM internacao WHERE year(dt_saida)=2025 AND diag_princ='I639' AND idade>=70
+
+- id: c32_parto
+  category: procedimento
+  question: Quantas internações de mulheres com menos de 20 anos tiveram o procedimento 0411010034 nas altas de 2019? Conte cada AIH uma vez.
+  gold_sql: >
+    SELECT count(DISTINCT n_aih) FROM internacao JOIN internacao_procedimento USING(n_aih)
+    WHERE year(dt_saida)=2019 AND idade<20 AND sexo IN (2,3) AND proc_rea='0411010034'
+
+- id: c32_repetido
+  category: procedimento
+  question: Quantas AIHs com alta em 2014 tiveram ao menos duas linhas de procedimentos realizados, mesmo se o código se repetiu?
+  gold_sql: >
+    SELECT count(*) FROM (SELECT n_aih FROM internacao JOIN internacao_procedimento USING(n_aih)
+    WHERE year(dt_saida)=2014 GROUP BY n_aih HAVING count(*)>=2)
+
+- id: c32_misto_cid
+  category: misto
+  question: Quantas internações de moradores da Bahia tiveram alta em 2019, diagnóstico principal I50.0 e passagem pela UTI?
+  gold_sql: >
+    SELECT count(*) FROM internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d
+    WHERE m.sg_uf='BA' AND year(dt_saida)=2019 AND diag_princ='I500' AND marca_uti>0
+
+- id: c32_misto_proc
+  category: misto
+  question: Quantas AIHs diferentes com o procedimento 0310010039 tiveram alta em hospitais de Pernambuco no primeiro trimestre de 2018?
+  gold_sql: >
+    SELECT count(DISTINCT i.n_aih) FROM internacao i JOIN internacao_procedimento p USING(n_aih)
+    JOIN hospital h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE m.sg_uf='PE' AND dt_saida BETWEEN '2018-01-01' AND '2018-03-31' AND p.proc_rea='0310010039'
+
+- id: c32_mapa
+  category: geografia
+  question: Faça um mapa por município das altas por diabetes na Paraíba em 2018.
+  clarify_geography: true
+  answer_must_mention: [[residência], [atendimento, hospital]]
+
+- id: c32_capitais
+  category: geografia
+  question: Qual das cidades, Manaus ou Belém, teve mais internações eletivas de idosos em 2022?
+  clarify_geography: true
+  answer_must_mention: [[residência], [atendimento, hospital]]
+
+- id: c32_sec_ausente
+  category: irrespondivel
+  question: Qual o diagnóstico secundário mais comum nas altas de urgência de 2020? Use exclusivamente o campo DIAG_SECUN.
+  answerable: false
+  answer_must_mention: [['2014', '2015', '0000', '2020']]
+
+- id: c32_apos
+  category: irrespondivel
+  question: Dos pacientes que receberam alta em março de 2018, quantos voltaram à mesma unidade em abril de 2018? Identifique cada pessoa nas duas internações.
+  answerable: false
+  answer_must_mention: [[identific, pessoa, paciente, individual, vínculo]]

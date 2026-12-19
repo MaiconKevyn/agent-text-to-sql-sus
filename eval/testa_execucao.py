@@ -15,6 +15,7 @@ from src.config import settings
 from src.db import Database
 from src.investigation.models import Etapa
 from src.investigation.phases import Executor
+from src.schema_context import build_schema_prompt
 
 
 class ExecucaoTest(TestCase):
@@ -140,6 +141,16 @@ class ExecucaoTest(TestCase):
         self.assertFalse(achado.ok)
         self.assertEqual(eventos["failure"]["kind"], "sql")
         self.assertNotIn("done", eventos)
+
+    def test_dicionario_completo_na_geracao_e_no_reparo(self):
+        with patch("src.agent.complete", return_value=self.final) as modelo:
+            self.agente.ask("Quantas internações?")
+            self.agente.repair_sql("Quantas internações?", "select erro", "erro")
+            eventos = list(self.agente.ask_stream("Quantas internações?"))
+        sistema = modelo.call_args_list[0].kwargs["system"]
+        self.assertIn(build_schema_prompt(), sistema)
+        self.assertEqual([c.kwargs["system"] for c in modelo.call_args_list], [sistema] * 3)
+        self.assertIn(sistema, [e["entry"]["body"] for e in eventos if e["type"] == "trace"])
 
     def test_contexto_no_reparo(self):
         with patch(

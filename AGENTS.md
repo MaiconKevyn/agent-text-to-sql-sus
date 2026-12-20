@@ -74,34 +74,23 @@ out="eval/results/geo_$(date +%Y%m%d_%H%M%S)"
 
 ## Revisar e atualizar o artigo em toda mudança
 
-Sempre revise o artigo **Towards Database-Agnostic Text-to-SQL Agents for Healthcare** no Solaris ao alterar código, configuração, dados, testes, avaliação ou documentação. O arquivo de edição e sua cópia versionada ficam nestes locais no Mac.
+O artigo deste projeto é [Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions](paper/main.tex). A cada mudança, revise o manuscrito no Solaris e mantenha a cópia versionada neste repositório sincronizada.
 
 ```bash
-solaris="/Users/maiconkevyn/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/Towards Database-Agnostic Text-to-SQL Agents for Healthcare: Evaluating Dynamic Value Linking, Structured Planning and Reliable Abstention.tex"
-estudo="$HOME/PycharmProjects/Lab/general-health-agent"
-diff -u "$estudo/paper/main.tex" "$solaris"
+solaris="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions.tex"
+diff -u paper/main.tex "$solaris"
 ```
 
-1. Antes de editar, confira o diff acima, o estado do Git e as [instruções do estudo](https://github.com/MaiconKevyn/general-health-agent/blob/main/paper/README.md). Reconcilie divergências preservando edições manuais. Se o iCloud estiver indisponível, informe a pendência de sincronização.
-2. Confira o impacto sobre recuperação de valores, planejamento, abstenção, método, dados, exemplos, métricas, limitações e reprodução. Atualize as seções afetadas, incluindo resumo e conclusão, no mesmo ciclo da mudança. Vincule as afirmações aos experimentos correspondentes. Se não houver impacto no texto, registre na entrega o que revisou e por quê.
-3. O artigo indicado avalia SQLite com Spider, BIRD e EHRSQL. O [artigo geográfico deste repositório](paper/main.tex) usa SIHRD9 e DuckDB. Mantenha cada estudo com suas próprias evidências. Nunca copie um artigo sobre o outro. Se a mudança afetar o estudo do SUS, atualize também o fonte local, o PDF e a cópia homônima no Solaris.
-4. Ao editar o artigo indicado, sincronize o fonte revisado com `$estudo/paper/main.tex`, confira as tabelas, compile e inspecione paginação e citações. Execute os testes do manuscrito e confira a igualdade final. Mantenha as alterações de cada projeto no repositório correspondente.
+1. Antes de editar, compare as duas cópias com a última versão do Git. Reconcilie diferenças preservando edições manuais. Se o iCloud estiver indisponível, informe a pendência de sincronização.
+2. Revise dados, métodos, exemplos, resultados, limitações e reprodução. Confira a [consulta geográfica](paper/geography.sql), as [contagens](paper/geography.csv) e as [avaliações pareadas](eval/ETAPA_4_2.md). Distinga os resultados originais do reteste após a correção.
+3. Atualize as seções afetadas em inglês, incluindo resumo e conclusão, e revise os links do README. Se a mudança não afetar o artigo, registre o motivo na entrega.
+4. Após editar, sincronize o LaTeX nos dois locais e confira com `cmp paper/main.tex "$solaris"`. Recompile o [PDF](paper/main.pdf) com `tectonic --untrusted --outdir paper paper/main.tex` na raiz do projeto. Confira figuras, tabelas, citações e paginação.
 
-```bash
-(
-  cd "$estudo" &&
-  .venv/bin/python -m pytest -q tests/test_manuscript.py tests/test_d1.py tests/test_d1_recheck.py tests/test_external_d1.py tests/test_semantic.py tests/test_c3_diagnosis.py &&
-  mkdir -p runs/paper-build &&
-  tectonic --untrusted --outdir runs/paper-build paper/main.tex &&
-  cmp paper/main.tex "$solaris"
-)
-```
-
-Para o estudo geográfico, use `tectonic --untrusted --outdir paper paper/main.tex` na raiz deste projeto. Sem Tectonic no PATH, use a habilidade `latex-compile` do Codex. Preserve autoria, declaração de uso de IA e situação da revisão ética. Publicar no Git não autoriza submissão à conferência.
+Mantenha o fonte autocontido em IEEEtran. Preserve autoria, declaração de uso de IA e situação da revisão ética. Publicar no Git não autoriza submissão à conferência.
 
 ## Concluir cada mudança
 
-Sempre faça commit e push das mudanças concluídas para `origin/main`, salvo instrução explícita diferente. Confira `git status -sb`, atualize as referências remotas e revise os diffs. Inclua os arquivos pertinentes à tarefa, a documentação e os artefatos atualizados do estudo correspondente. Preserve trabalho alheio. Exclua chaves, `.env`, banco, microdados, conversas e respostas brutas. Use `git diff --cached --check` antes do commit. Integre sem sobrescrever o remoto, sem push forçado. Confirme o hash de `main` em `git ls-remote origin refs/heads/main` e relate validações realizadas e pendências.
+Sempre faça commit e push das mudanças concluídas para `origin/main`, salvo instrução explícita diferente. Confira `git status -sb`, atualize as referências remotas e revise os diffs. Inclua os arquivos pertinentes à tarefa, a documentação e os artefatos atualizados do artigo. Preserve trabalho alheio. Exclua chaves, `.env`, banco, microdados, conversas e respostas brutas. Use `git diff --cached --check` antes do commit. Integre sem sobrescrever o remoto, sem push forçado. Confirme o hash de `main` em `git ls-remote origin refs/heads/main` e relate validações realizadas e pendências.
 
 Na `main`, selecione explicitamente os arquivos da tarefa com `git add -- <caminhos>`. Descreva a mudança e o motivo no editor do Git.
 

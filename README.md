@@ -808,6 +808,8 @@ A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadore
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
+Com [180 perguntas sintéticas novas](eval/TRIAGEM_NOVA.md) e 124 revisões por política, a triagem estrutural com Decisions corrigiu 16 erros em 540 turnos, preservando os 498 acertos. Sem Decisions, recuperou oito. Os oito ganhos adicionais concentraram-se em dois perfis com filtros de CID. O custo estimado total foi de US$ 0,3584 com Decisions e US$ 0,2812 sem ele.
+
 Na [triagem híbrida](eval/SELECAO_HIBRIDA.md), consultar o Decisions em 529 SQLs inconclusivos recuperou os mesmos três acertos das regras. Com um filtro estrutural exploratório, o Luna recuperou quatro acertos em 124 revisões. Nenhuma resposta piorou nas seleções fixas.
 
 Na [seleção com orçamento igual](eval/SELECAO_REVISAO.md), o Luna corrigiu seis erros com 124 SQLs selecionados pelo Decisions e três com regras e preenchimento de vagas. Nenhum acerto piorou. Com quatro revisões por seletor, ambos recuperaram o mesmo erro. A comparação reutiliza revisões neutras já executadas.

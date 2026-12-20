@@ -20,6 +20,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+Com [180 perguntas sintéticas novas](TRIAGEM_NOVA.md) e 124 revisões por política, a triagem estrutural com Decisions corrigiu 16 erros em 540 turnos, preservando os 498 acertos. Sem Decisions, recuperou oito. Os oito ganhos adicionais concentraram-se em dois perfis com filtros de CID. O custo estimado total foi de US$ 0,3584 com Decisions e US$ 0,2812 sem ele.
+
 Na [triagem híbrida](SELECAO_HIBRIDA.md), consultar o Decisions em 529 SQLs inconclusivos recuperou os mesmos três acertos das regras. Com um filtro estrutural exploratório, o Luna recuperou quatro acertos em 124 revisões. Nenhuma resposta piorou nas seleções fixas.
 
 Na [seleção com orçamento igual](SELECAO_REVISAO.md), o Luna corrigiu seis erros com 124 SQLs selecionados pelo Decisions e três com regras e preenchimento de vagas. Nenhum acerto piorou. Com quatro revisões por seletor, ambos recuperaram o mesmo erro. A comparação reutiliza revisões neutras já executadas.

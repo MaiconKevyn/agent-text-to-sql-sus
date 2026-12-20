@@ -1,6 +1,6 @@
 # Etapa 6.3 · Pares semânticos do SIHRD9 v3.1
 
-**372 pares executáveis em 400 perguntas (93%).** Os 744 candidatos passaram pelas proteções comuns e retornaram resultados distintos dentro de cada par. A revisão semântica independente está pendente. Nenhum verificador foi implementado ou avaliado.
+**372 pares executáveis em 400 perguntas (93%).** Os 744 candidatos passaram pelas proteções comuns e retornaram resultados distintos dentro de cada par. A [revisão automatizada 6.5](ETAPA_6_5.md) foi concluída. A revisão humana independente está pendente. Nenhum verificador foi implementado ou avaliado.
 
 [Protocolo 6.2](ETAPA_6_2.md) · [Perguntas e SQLs de referência](sihrd9_v31.yaml) · [SQLs alterados e exclusões](pares_63.yaml) · [Auditoria por ID](auditoria/pares_63.csv) · [Artigo](../paper/main.pdf)
 

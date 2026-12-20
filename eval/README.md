@@ -10,7 +10,7 @@ O padrão de `eval.run_eval` é o [SIHRD9 v3.2](sihrd9_v32.yaml), com 400 consul
 
 As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comportamento`) ficam fora dos 400. Para reproduzir os 330 casos da [etapa 5.3](ETAPA_5_3.md), use `--v3` com os [resultados originais](gold_v3.json). O [protocolo da etapa 6.2](ETAPA_6_2.md) usa a v3.1 na comparação principal e reserva 180 famílias inéditas para um controle cego futuro. A [etapa 6.3](ETAPA_6_3.md) reúne [372 pares para desenvolvimento](pares_63.yaml), 28 exclusões justificadas e a [conferência de execução por ID](auditoria/pares_63.csv).
 
-No [piloto 6.4.1](ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Os rótulos são provisórios. A revisão humana e a avaliação dos 372 pares continuam pendentes.
+No [piloto 6.4.1](ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Na [revisão em lote 6.5](ETAPA_6_5.md), os mesmos juízes concordaram em 658/734 vereditos comparáveis e confirmaram integralmente 217/372 pares da v3.1. Dez SQLs ficaram sem dois pareceres válidos. Os rótulos continuam provisórios até a revisão humana.
 
 A [baseline da etapa 5.5](ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL equivalentes em 1.200 turnos. A mediana foi de 6,27 s e o custo estimado de US$ 0,5562 por mil perguntas. O relatório detalha os quatro níveis e os 40 erros.
 

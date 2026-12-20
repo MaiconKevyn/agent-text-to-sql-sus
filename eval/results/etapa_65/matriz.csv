@@ -1,0 +1,15 @@
+helium,sonnet,n
+ausente,correto,2
+ausente,erro_unico,2
+ausente,indeterminado,2
+correto,correto,289
+correto,erro_unico,6
+correto,indeterminado,27
+erro_unico,ausente,3
+erro_unico,correto,12
+erro_unico,erro_unico,347
+erro_unico,indeterminado,16
+indeterminado,correto,11
+indeterminado,indeterminado,22
+multiplos,ausente,1
+multiplos,erro_unico,4

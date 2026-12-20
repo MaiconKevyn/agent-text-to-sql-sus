@@ -1,0 +1,5 @@
+juiz,fase,tentativas,falhas,sem_telemetria,entrada,saida,cache,usd_conhecido
+helium,principal,763,25,0,949509,880365,0,4.01350050
+helium,estabilidade,86,10,0,109520,108543,0,0.48917625
+sonnet,principal,750,10,0,1456238,168689,0,2.299683
+sonnet,estabilidade,80,0,0,158211,18367,0,0.250046

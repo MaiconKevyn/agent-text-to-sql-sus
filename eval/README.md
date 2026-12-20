@@ -4,6 +4,8 @@ Para consultar a cobertura da base e as limitações conhecidas dos gabaritos, v
 
 Execute os comandos na raiz do repositório, após [configurar o projeto](../README.md#começar-em-5-minutos). O caminho mais curto para verificar uma alteração é rodar os testes locais e validar os gabaritos no banco. A validação não chama o modelo.
 
+A [etapa 1 do agente para o CBMS 2027](ETAPA_1_AGENTE.md) documenta a correção de filtros CID, limites e contexto geográfico, com testes sintéticos e reexecução local dos planos históricos.
+
 ## Conjunto ativo
 
 O padrão de `eval.run_eval` é o [SIHRD9 v3.2](sihrd9_v32.yaml), com 400 consultas SQL e 100 por nível. A [etapa 5.4](ETAPA_5_4.md) preservou 301 consultas, reservou seis médias e acrescentou 99 inéditas. Os [gabaritos congelados](gold_v32.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.

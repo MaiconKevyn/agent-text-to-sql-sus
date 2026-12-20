@@ -66,6 +66,10 @@ O [chat web](frontend/src/hooks/useChat.ts) envia a pergunta e o histórico a
 [`/api/ask`](src/api.py). O [agente](src/agent.py) usa até três turnos anteriores.
 Se a pergunta deixar o recorte geográfico em aberto, pode pedir que o usuário
 escolha entre residência e atendimento antes de consultar o banco.
+O agente reúne a escolha e a pergunta original, preserva os filtros na troca
+simples de ano e verifica se a perspectiva escolhida entrou na consulta.
+As [verificações locais](src/filters.py) também conferem prefixos e intervalos
+CID e limites de idade e permanência. Veja os [testes da etapa 1](eval/ETAPA_1_AGENTE.md).
 
 `execute_plan` reúne validação, execução e reparo. Para certos pedidos de óbitos
 ou uso de UTI, o [validador](src/db.py) procura a coluna correspondente na árvore

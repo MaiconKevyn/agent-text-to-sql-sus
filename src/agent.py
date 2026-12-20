@@ -14,11 +14,17 @@ import re
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP, localcontext
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
-from .geography import should_clarify
+from .filters import check_filters
+from .geography import (
+    HISTORY_TURNS,
+    contextual_question,
+    resolve_geography,
+    should_clarify,
+)
 from .llm import SQL_SCHEMA, SQL_SCHEMA_COM_HISTORICO, complete, complete_streaming
 from .schema_context import build_schema_prompt, capability_notes
 from .telemetry import timed
@@ -61,6 +67,13 @@ definição clínica própria (uma lista de CIDs "equivalentes") para substituir
 um campo quebrado — isso produz um número que parece oficial e não é.
 10. Se a pergunta for ambígua, escolha a leitura mais natural, siga em frente e \
 registre a escolha em `assumptions`.
+11. Para prefixos alternativos da CID use IN sobre LEFT ou LIKEs entre
+parênteses, com os filtros comuns fora do OR. LIKE não aceita classes [AB].
+Compare categorias e intervalos inclusivos em LEFT(DIAG_PRINC, 3), incluindo
+as subcategorias da última. Preserve códigos completos quando especificados.
+12. Superior a / inferior a excluem o limite. Pelo menos / até o incluem.
+Compare datas de entrada e alta pelo calendário (DT_INTER e DT_SAIDA), sem
+inferir essas datas a partir de DIAS_PERM.
 
 Restrições:
 - Apenas um SELECT (ou WITH ... SELECT). Nada de DDL/DML.
@@ -142,9 +155,6 @@ curta de aviso; se não se aplicar, não mencione:
 """
 
 
-# Quantas rodadas anteriores entram no prompt. Mais que isso polui o contexto e
-# faz o modelo arrastar filtros que o usuário já abandonou.
-HISTORY_TURNS = 3
 GEOGRAPHY_QUESTION = "Você quer considerar o local de residência do paciente ou o local da internação (município do hospital)?"
 
 
@@ -451,7 +461,7 @@ class TextToSQLAgent:
     ) -> dict:
         if not history and not contexto_tema and should_clarify(self.geography, question, hints):
             return {"esclarecer_geografia": True, "answerable": False, "sql": "", "atalho": self.geography}
-        user = f"Pergunta: {question}"
+        user = f"Pergunta: {contextual_question(question, history)}"
         if hints:
             user += f"\n\n{hints}"
         # O contexto do tema entra SÓ aqui, na geração de SQL. Ele nunca chega
@@ -513,6 +523,8 @@ class TextToSQLAgent:
         history: list[Turn] | None = None, contexto_tema: str = "",
     ) -> AgentResult:
         """Executa até o plano final. A investigação dispensa a síntese do chat."""
+        base, geography = resolve_geography(question, history)
+        question = contextual_question(question, history)
         out = AgentResult(question, "", attempts=0, value_hints=hints)
         while True:
             out.reasoning = plan.get("reasoning", "")
@@ -530,8 +542,13 @@ class TextToSQLAgent:
             out.attempts += 1
             sql = _clean_sql(plan["sql"])
             try:
-                validate_sql(sql)
-                self.db.explain(sql, question=question, required_columns=_indicadores_pedidos(question))
+                sql = validate_sql(sql)
+                required = _indicadores_pedidos(base)
+                if geography:
+                    required.add(geography)
+                previous_sql = history[-1].sql if geography and history else None
+                sql = check_filters(sql, base, geography, previous_sql)
+                self.db.explain(sql, question=base, required_columns=required)
                 res = self.db.run(sql)
             except Exception as exc:
                 msg = f"{type(exc).__name__}: {exc}"
@@ -589,14 +606,14 @@ class TextToSQLAgent:
     # -- orquestração -------------------------------------------------------
     def query(self, question: str, history: list[Turn] | None = None) -> AgentResult:
         """Consulta sem síntese, usada também pelas etapas da investigação."""
-        hints = self._hints(question)
+        hints = self._hints(contextual_question(question, history))
         plan = self.generate_sql(question, hints, history)
         return self.execute_plan(question, plan, hints, history)
 
     def ask(self, question: str, history: list[Turn] | None = None) -> AgentResult:
         out = self.query(question, history)
         if out.result is not None and not out.answer:
-            out.answer = self.synthesize(question, out.result, out.assumptions)
+            out.answer = self.synthesize(out.question, out.result, out.assumptions)
         return out
 
     # -- streaming de eventos ------------------------------------------------
@@ -654,9 +671,10 @@ class TextToSQLAgent:
         # ---- 2. Value linking -----------------------------------------------
         yield passo("vincular", "ativo")
         t1 = time.perf_counter()
-        hints = self._hints(question)
+        context = contextual_question(question, history)
+        hints = self._hints(context)
         dt_link = round(time.perf_counter() - t1, 3)
-        termos = _termos_da_pergunta(question)
+        termos = _termos_da_pergunta(context)
         if hints:
             yield rastro(
                 "vincular", "Códigos encontrados nas dimensões", hints, elapsed=dt_link
@@ -779,7 +797,7 @@ class TextToSQLAgent:
             yield rastro("resumir", "Instruções de redação da resposta", ANSWER_SYSTEM_PROMPT)
         t3 = time.perf_counter()
         try:
-            chunks = (direct,) if direct else self.synthesize_streaming(question, res, out.assumptions)
+            chunks = (direct,) if direct else self.synthesize_streaming(out.question, res, out.assumptions)
             for pedaco in chunks:
                 yield {"type": "token", "text": pedaco}
         except Exception as exc:  # noqa: BLE001

@@ -1,6 +1,6 @@
 # CBMS 2027 · Em quais decisões o agente melhora?
 
-**Objetivo geral.** Melhorar o agente que responde em português sobre o SIH/SUS. Identificar em que etapa consultar um modelo de decisão reduz erros relevantes, espera ou custo por resposta correta, preservando o recorte solicitado e evitando interrupções indevidas.
+**Objetivo geral.** Melhorar o agente submetido ao CBMS 2026 para responder em português sobre o SIH/SUS, preservando a população, o período e a granularidade pedidos. Identificar em que etapa consultar um modelo de decisão reduz erros relevantes, espera ou custo por resposta correta, preservando o recorte solicitado e evitando interrupções indevidas.
 
 **Pergunta de pesquisa.** Com o mesmo gerador, banco e proteções, o que o usuário ganha quando uma decisão específica passa do fluxo atual ou de uma regra local para uma política que também consulta um modelo?
 
@@ -22,7 +22,7 @@ As três linhas têm perguntas, populações e desfechos diferentes. O roteament
 2. **Medir a resposta entregue.** Acompanhar acerto completo, concordância do resultado SQL, erros silenciosos, pedidos de esclarecimento, recusas e preservação de filtros. Mostrar separadamente quantos erros viraram acertos e quantos acertos foram degradados. Uma classificação correta não garante um reparo correto.
 3. **Medir utilidade operacional.** Verificar mediana, p95 e custo por acerto, incluindo retornos ao gerador e reparos. Preservar as margens de qualidade e os critérios H2 e H3. Se somente as regras se justificarem, preferir as regras. Se nenhuma intervenção passar, manter o agente atual.
 
-## Próximo experimento com o agente
+## Da seleção de revisões à correção do agente
 
 **Seleção com orçamento igual** · Na [reanálise das revisões neutras](SELECAO_REVISAO.md), o Decisions selecionou seis erros recuperados em 124 revisões e as regras com preenchimento selecionaram três. Nenhum dos dois perdeu acertos. Somente um ganho local veio de um alerta, também recuperado pelo Decisions. A diferença de +0,16 p.p. teve IC de 95% de −0,16 a +0,54. Com quatro revisões os dois recuperaram um erro cada.
 
@@ -30,7 +30,7 @@ As três linhas têm perguntas, populações e desfechos diferentes. O roteament
 
 **Transferência para [perguntas sintéticas novas](TRIAGEM_NOVA.md)** · Congelamos os seis seletores antes da coleta em 30 famílias de seis cenários. Nos 540 turnos, a triagem estrutural com Decisions recuperou 16 respostas e a mesma regra sem o modelo recuperou oito, ambas sem perdas. A diferença de +1,48 p.p. teve IC de 95% de +0,37 a +2,59 por família. Os oito ganhos adicionais envolveram dois recortes de CID. O teste não substitui o controle independente de H1.
 
-**Decisão de entrega** · Manter o chat atual e o teste de recusa do protocolo 6.2 separado desta comparação. Para o agente, a questão em aberto é se a priorização por Decisions acrescenta correções além de verificações locais de CID em outras populações. Na geografia, investigar a perda da granularidade solicitada após o esclarecimento. Tratar este painel como desenvolvimento em estudos futuros.
+**[Etapa 1 do agente](ETAPA_1_AGENTE.md)** · Incorporamos verificações locais de CID, limites e contexto geográfico. Na reexecução dos 540 planos originais, 15 resultados foram corrigidos, 498 acertos foram preservados, 26 planos ficaram pendentes de reparo e um erro passou sem alerta. Este painel passou a ser de desenvolvimento. O efeito do novo fluxo completo em perguntas inéditas permanece desconhecido. A pergunta sobre Decisions passa a ser quanto ele acrescenta ao agente corrigido. A recusa do protocolo 6.2 continua separada.
 
 **Confirmação e limites.** Os [372 pares](ETAPA_6_6.md) servem para testar o reconhecimento de erros controlados. A concordância de revisores automáticos não substitui a arbitragem humana. A H1 permanece a única hipótese confirmatória planejada, sobre 180 famílias inéditas. O teste do agente continua separado, com três rodadas pareadas na v3.1 e recortes comportamentais. B3 é o fluxo atual, B4 adiciona regras e B7 acrescenta o especialista escolhido. B7 menos B4 mede a contribuição incremental do modelo. B7 menos B3 mede a intervenção completa. A v3.2 deste replay não substitui essa comparação.
 

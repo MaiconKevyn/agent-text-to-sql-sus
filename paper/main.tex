@@ -3,7 +3,7 @@
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
 \ifXeTeX\RequirePackage[T1]{fontenc}\fi
-\documentclass[conference]{IEEEtran}
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
 \ifXeTeX
   \usepackage{fontspec}
   \setmainfont{texgyretermes-regular.otf}[
@@ -11,14 +11,17 @@
     ItalicFont=texgyretermes-italic.otf,
     BoldItalicFont=texgyretermes-bolditalic.otf]
 \fi
-\usepackage{amsmath,booktabs,cite,tikz,url}
+\usepackage{amsmath,array,booktabs,cite,tikz,url}
 \usepackage[hidelinks,pdftitle={When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data}]{hyperref}
 \definecolor{homecolor}{HTML}{175E75}
 \definecolor{carecolor}{HTML}{923D1D}
 \newcommand{\model}{\texttt{gpt-6-luna}}
-\title{When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data}
-\author{\IEEEauthorblockN{CBMS 2027 working draft}
-\IEEEauthorblockA{Author names, affiliations and contact details pending confirmation}}
+\title{\fontsize{20}{24}\selectfont
+  When Should Healthcare Text-to-SQL\\
+  Agents Use Decision Models?\\
+  An Empirical Study on Brazilian Public Health Data}
+\author{\IEEEauthorblockN{\large\itshape CBMS 2027 working draft}
+\IEEEauthorblockA{\large Author names, affiliations and contact details pending confirmation}}
 \begin{document}
 \maketitle
 
@@ -55,10 +58,9 @@ The 2026 study covered 18,671,329 records from Rio Grande do Sul and Maranhão i
 \caption{Reconstruction of the 2026 paired execution outcomes. The two middle columns identify discordant questions.}
 \label{tab:legacy}
 \centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lrrrr}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Difficulty & Both correct & Agent only & Prompt only & Neither\\
+\textbf{Difficulty} & \textbf{Both correct} & \textbf{Agent only} & \textbf{Prompt only} & \textbf{Neither}\\
 \midrule
 Easy & 39 & 1 & 0 & 0\\
 Medium & 39 & 0 & 1 & 0\\
@@ -66,7 +68,7 @@ Hard & 28 & 5 & 1 & 6\\
 \midrule
 Total & 106 & 6 & 2 & 6\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 The graph matched 112/120 references versus 108/120 for the prompt (Table~\ref{tab:legacy}, two-sided exact McNemar $p=0.289$). The published discussion attributed the two losses unique to the agent to table selection. Both recorded selections included the expected tables. GT070 combined two states where the reference separated them, though the wording was ambiguous. In GT084, the filter removed survivors before the query grouped admissions by year and state. Additional tables would not change this denominator. Six of eight failures included all reference tables, while 13 of 15 incomplete selections still led to matches. Selection logs alone cannot establish which tables reached the generator.
@@ -82,8 +84,10 @@ Consider the request \emph{“Quantas internações com diagnóstico principal J
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
-  \draw[homecolor,fill=homecolor!9,thick] (-1.15,0) circle (1.78);
-  \draw[carecolor,fill=carecolor!10,fill opacity=.60,thick] (1.15,0) circle (1.78);
+  \fill[homecolor!9] (-1.15,0) circle (1.78);
+  \fill[carecolor!10,fill opacity=.60] (1.15,0) circle (1.78);
+  \draw[homecolor,thick] (-1.15,0) circle (1.78);
+  \draw[carecolor,thick,dashed] (1.15,0) circle (1.78);
   \node[homecolor,font=\small\bfseries] at (-1.85,2.10) {Residents (414)};
   \node[carecolor,font=\small\bfseries] at (1.85,2.10) {Treated locally (438)};
   \node[align=center] at (-1.74,0) {\large\bfseries 110\\[2pt]Treated\\elsewhere};
@@ -114,31 +118,30 @@ Three rounds rotated variant order within question and shuffled question order a
 \caption{Geographic evaluation across three rounds. Time in seconds and estimated USD per 1,000 turns.}
 \label{tab:geo}
 \centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrr}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Variant & Correct & Mean & Median & 95th pct. & USD\\
+\textbf{Variant} & \textbf{Correct} & \textbf{Mean} & \textbf{Median} & \textbf{95th pct.} & \textbf{USD}\\
 \midrule
-\multicolumn{6}{l}{\emph{All 90 geographic scenarios, 270 turns per variant}}\\
+\multicolumn{6}{@{}l}{\emph{All 90 geographic scenarios, 270 turns per variant}}\\
 A. Planner & 264 & 3.44 & 3.092 & 5.84 & 0.2923\\
 B. Local & 267 & 2.86 & 2.966 & 5.41 & 0.2091\\
 C. Confirm & 265 & 2.91 & 3.012 & 4.84 & 0.2217\\
 \midrule
-\multicolumn{6}{l}{\emph{Ambiguous subset, 90 turns per variant}}\\
+\multicolumn{6}{@{}l}{\emph{Ambiguous subset, 90 turns per variant}}\\
 A. Planner & 89 & 2.73 & 2.529 & 3.51 & 0.2551\\
 B. Local & 90 & 1.08 & 0.009 & 3.08 & 0.0168\\
 C. Confirm & 90 & 1.01 & 0.353 & 3.76 & 0.0582\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 \begin{table}[t]
 \caption{Previously evaluated scenarios. Early errors count premature clarifications on turns requiring SQL or refusal.}
 \label{tab:prior}
 \centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrrrr@{}}
 \toprule
-Set & Variant & Correct & Early errors & Median (s) & USD/1k\\
+\textbf{Set} & \textbf{Variant} & \textbf{Correct} & \textbf{Early errors} & \textbf{Median (s)} & \textbf{USD/1k}\\
 \midrule
 Development & A & 799/816 & 0 & 5.26 & 0.5169\\
 & B & 792/816 & 6 & 5.29 & 0.5175\\
@@ -148,7 +151,7 @@ Controls & A & 198/198 & 0 & 3.58 & 0.3372\\
 & B & 189/198 & 9 & 3.55 & 0.2998\\
 & C & 195/198 & 3 & 3.58 & 0.3110\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \subsection{Timing, cost and failure modes}
@@ -170,9 +173,10 @@ We ran three shuffled rounds with eight workers, fresh sessions, \model{}, full 
 \caption{Observed SIHRD9 v3.1 baseline. Each level contains 100 questions asked three times. Time includes planning through synthesis. Costs are estimated per 1,000 requests.}
 \label{tab:baseline}
 \centering\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Level & SQL match & Full pass & Median (s) & p95 (s) & USD\\
+\textbf{Level} & \textbf{SQL match} & \textbf{Full pass} & \textbf{Median (s)} & \textbf{p95 (s)} & \textbf{USD}\\
 \midrule
 Easy & 297/300 & 297/300 & 3.03 & 6.86 & 0.2761\\
 Medium & 295/300 & 295/300 & 4.60 & 9.58 & 0.3967\\
@@ -208,7 +212,7 @@ We then implemented local checks over the question and DuckDB syntax tree. A vio
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Policy & Failed (27) & Passed (1,173) & Decisions\\
+\textbf{Policy} & \textbf{Failed (27)} & \textbf{Passed (1,173)} & \textbf{Decisions}\\
 \midrule
 Rules & 1 & 3 & 0\\
 Model alone & 7 & 223 & 1,200\\
@@ -257,9 +261,9 @@ We retain protocol IDs (Table~\ref{tab:arms}) and rerun the reference alongside 
 \caption{Planned comparisons. B4 provides the rule baseline for both studies.}
 \label{tab:arms}
 \centering\footnotesize
-\begin{tabular}{@{}llp{4.96cm}@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll>{\raggedright\arraybackslash}p{.64\columnwidth}@{}}
 \toprule
-ID & Evaluation & Intervention\\
+\textbf{ID} & \textbf{Evaluation} & \textbf{Intervention}\\
 \midrule
 B3 & Agent & Current planner and safeguards.\\
 B4 & Both & Add deterministic semantic checks.\\
@@ -267,7 +271,7 @@ B5 & Pairs & OpenAI Decisions as verifier.\\
 B6 & Pairs & TypeSafe Jev as verifier.\\
 B7 & Agent & B4 consults the selected model only when no rule applies.\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 Each verifier will see the same request, permitted history, candidate SQL and authorized metadata. It may accept, identify one error class or return uncertainty. A missing rule yields uncertainty. Otherwise B4 reports the first violation in Table~\ref{tab:defects} or accepts. Remote checks get two seconds without retry. Timeouts and invalid choices count as uncertainty.
@@ -281,9 +285,9 @@ We screened all 400 questions and retained 372 pairs, each linking a reference q
 \caption{Provisional error labels for development pairs. Each ID contributes one altered SQL query.}
 \label{tab:defects}
 \centering\footnotesize
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrp{5.40cm}@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr>{\raggedright\arraybackslash}p{.62\columnwidth}@{}}
 \toprule
-Class & Pairs & Example of a single induced error\\
+\textbf{Class} & \textbf{Pairs} & \textbf{Example of a single induced error}\\
 \midrule
 Eligibility & 98 & Omit the minimum age.\\
 Geography & 31 & Use hospital location for residence.\\

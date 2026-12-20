@@ -220,3 +220,176 @@ class FiltrosAgente(TestCase):
         ):
             self.assertEqual(contextual_question(text, history), text)
         self.assertEqual(contextual_question("Hospital", []), "Hospital")
+
+    def test_coorte_comum_exige_os_dois_prefixos_e_todos_os_filtros(self):
+        question = "Altas de 2021 com diagnóstico principal começando por I ou J e idade de 15 a 16 anos"
+        year = "year(i.DT_SAIDA) = 2021"
+        age = "i.IDADE BETWEEN 15 AND 16"
+        first = "i.DIAG_PRINC LIKE 'I%'"
+        second = "i.DIAG_PRINC LIKE 'J%'"
+        for predicate in (
+            f"{year} AND {first} AND {age}",
+            f"{year} AND {first} AND {second} AND {age}",
+            f"{year} AND {first} AND i.DIAG_PRINC NOT LIKE 'I%' AND {age}",
+            f"{year} AND {second} OR {first} AND {age}",
+            f"{year} AND {second} OR {year} AND {first} AND {age}",
+        ):
+            with self.subTest(predicate=predicate):
+                out = self.count(question, predicate, 2)
+                self.assertEqual(check_filters(out.sql, question), out.sql)
+
+    def test_prefixos_preservam_cte_e_agregados_condicionais(self):
+        sql = """WITH medidas AS (
+            SELECT avg(DIAS_PERM) FILTER (WHERE CNES=1) AS a,
+                   avg(DIAS_PERM) FILTER (WHERE CNES=2) AS b
+            FROM internacao WHERE DIAG_PRINC LIKE 'J%' AND DIAG_PRINC LIKE 'I%'
+              AND IDADE BETWEEN 14 AND 16)
+            SELECT round(a-b,2) AS diferenca FROM medidas"""
+        out = self.agent.execute_plan(
+            "CID principal iniciado por J ou I e idade de 14 a 16 anos",
+            {"sql": sql},
+            "",
+        )
+        self.assertEqual(out.result.rows, [(-7.33,)])
+
+    def test_nao_funde_ramos_com_recortes_diferentes(self):
+        q = "Em 2021, CID principal iniciado por I ou J e idade de 15 a 16 anos"
+        for condition in (
+            "CNES=1 AND DIAG_PRINC LIKE 'I%' OR DIAG_PRINC LIKE 'J%' AND IDADE BETWEEN 15 AND 16",
+            "year(DT_SAIDA)=2019 AND DIAG_PRINC LIKE 'I%' OR DIAG_PRINC LIKE 'J%' AND IDADE BETWEEN 15 AND 16",
+            "DIAG_PRINC LIKE 'I%' AND IDADE BETWEEN 25 AND 30",
+        ):
+            with (
+                self.subTest(condition=condition),
+                self.assertRaisesRegex(ValueError, "prefixos"),
+            ):
+                check_filters("SELECT count(*) FROM internacao WHERE " + condition, q)
+        sql = """SELECT count(*) FROM internacao
+                 WHERE (DIAG_PRINC LIKE 'I%' OR DIAG_PRINC LIKE 'J%')
+                 AND IDADE BETWEEN 15 AND 16"""
+        self.assertEqual(check_filters(sql, q), sql)
+
+    def test_tres_prefixos_confirmados_preservam_intersecao(self):
+        q = "Diagnóstico principal iniciado por I, J ou K"
+        self.count(q, "i.DIAG_PRINC LIKE '[IJK]%' AND i.IDADE >= 16", 4)
+        self.count(
+            q,
+            "i.DIAG_PRINC ILIKE '[IJK]%' AND left(i.DIAG_PRINC,3) BETWEEN 'K00' AND 'K93'",
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "LIKE"):
+            check_filters("SELECT * FROM internacao WHERE DIAG_PRINC LIKE '[IJN]%'", q)
+
+    def test_limite_de_categoria_99_exige_limite_inferior_correspondente(self):
+        q = "CID de K00 a K93 ou de N00 a N99, incluindo subcategorias"
+        self.count(
+            q,
+            "(i.DIAG_PRINC >= 'K00' AND i.DIAG_PRINC < 'K94') OR (i.DIAG_PRINC >= 'N00' AND i.DIAG_PRINC < 'N100')",
+            2,
+        )
+        with self.assertRaisesRegex(ValueError, "subcategorias"):
+            check_filters(
+                "SELECT * FROM internacao WHERE DIAG_PRINC >= 'N12' AND DIAG_PRINC < 'N100'",
+                q,
+            )
+
+    def test_calendario_usa_datas_e_preserva_periodo(self):
+        sql = """SELECT count(*) AS n FROM (VALUES
+            (DATE '2020-12-31', DATE '2021-01-01', 3),
+            (DATE '2021-02-01', DATE '2021-02-01', 0),
+            (DATE '2021-02-01', DATE '2021-02-04', 1),
+            (DATE '2021-02-01', DATE '2021-01-30', 1),
+            (DATE '2020-01-01', DATE '2020-01-02', 0)
+        ) AS i(DT_INTER, DT_SAIDA, DIAS_PERM)
+        WHERE year(i.DT_SAIDA)=2021 AND i.DIAS_PERM <= 1"""
+        q = "Quantas altas em 2021 no mesmo dia da entrada ou no dia seguinte?"
+        out = self.agent.execute_plan(q, {"sql": sql}, "")
+        self.assertEqual(out.result.rows, [(2,)])
+        self.assertIn("DT_INTER", out.sql.split("WHERE")[-1])
+        self.assertEqual(
+            check_filters(sql, "Quantas com permanência de até um dia?"), sql
+        )
+
+    agrupada = """SELECT h.MUNIC_MOV, {medida}
+        FROM internacao i JOIN hospital h USING (CNES)
+        JOIN (VALUES (292740, 'BA'), (330455, 'BA')) m(codigo, SG_UF)
+        ON m.codigo=h.MUNIC_MOV WHERE m.SG_UF='BA'
+        GROUP BY h.MUNIC_MOV"""
+
+    def test_escalar_apos_esclarecimento_recalcula_a_medida_na_uf(self):
+        for pedido, medida, esperado in (
+            ("Quantas internações na Bahia?", "count(*) AS valor", 7),
+            (
+                "Qual a média de dias na Bahia?",
+                "round(avg(i.DIAS_PERM),2) AS valor",
+                9.71,
+            ),
+            (
+                "Qual o percentual na Bahia?",
+                """count(*) AS total, count(*) FILTER (WHERE i.CNES=1) AS parte,
+                 round(100.0*count(*) FILTER (WHERE i.CNES=1)/count(*),2) AS valor""",
+                42.86,
+            ),
+        ):
+            with self.subTest(pedido=pedido):
+                sql = (
+                    self.agrupada.format(medida=medida)
+                    + " ORDER BY valor DESC LIMIT 10000"
+                )
+                out = self.agent.execute_plan(
+                    "Pelo hospital", {"sql": sql}, "", [Turn(pedido, None, True)]
+                )
+                self.assertEqual(out.result.columns, ["valor"])
+                self.assertEqual(out.result.rows, [(esperado,)])
+                self.assertEqual(out.attempts, 1)
+                self.assertIn("MUNIC_MOV", out.sql)
+                self.assertNotIn("GROUP BY", out.sql)
+                self.assertEqual(self.db.run(out.sql).rows, out.result.rows)
+
+    def test_percentual_preserva_protecao_do_denominador(self):
+        sql = self.agrupada.format(
+            medida="""sum(DIAS_PERM) AS dias,
+            round(100.0*sum(DIAS_PERM) FILTER (WHERE i.CNES=1)/nullif(sum(DIAS_PERM),0),2) AS valor"""
+        )
+        q = "Qual o percentual de dias na Bahia?"
+        out = self.agent.execute_plan(
+            "Hospital",
+            {"sql": sql + " HAVING sum(DIAS_PERM)>0"},
+            "",
+            [Turn(q, None, True)],
+        )
+        self.assertEqual(out.result.rows, [(60.29,)])
+        self.assertIn("HAVING", out.sql)
+        for condition in ("sum(DIAS_PERM)>10", "sum(IDADE)>0"):
+            with self.assertRaisesRegex(ValueError, "escalar"):
+                check_filters(sql + " HAVING " + condition, q, "MUNIC_MOV")
+
+    def test_nao_remove_ranking_quebra_ou_limite_explicito(self):
+        sql = self.agrupada.format(medida="count(*) AS total")
+        for q in (
+            "Quantas por município?",
+            "Quais cidades têm mais internações?",
+            "Mostre o ranking por cidade",
+        ):
+            self.assertEqual(check_filters(sql, q, "MUNIC_MOV"), sql)
+        for suffix in (" LIMIT 1", ", i.IDADE", " HAVING count(*)>2"):
+            with self.assertRaisesRegex(ValueError, "escalar"):
+                check_filters(
+                    sql + suffix, "Quantas internações na Bahia?", "MUNIC_MOV"
+                )
+
+    def test_total_e_limiar_no_mesmo_plano_do_chat(self):
+        question = "Na Bahia, quantas tiveram permanência zero ou superior a 20 dias?"
+        sql = self.agrupada.format(medida="count(*) AS total").replace(
+            "GROUP BY", "AND (i.DIAS_PERM = 0 OR i.DIAS_PERM >= 20) GROUP BY"
+        )
+        with patch("src.agent.complete", return_value={"sql": sql}) as model:
+            events = {
+                e["type"]: e
+                for e in self.agent.ask_stream(
+                    "Pelo município do hospital.", [Turn(question, None, True)]
+                )
+            }
+        model.assert_called_once()
+        self.assertEqual(events["result"]["result"]["rows"], [[3]])
+        self.assertEqual(self.db.run(events["sql"]["sql"]).rows, [(3,)])

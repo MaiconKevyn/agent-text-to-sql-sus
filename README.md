@@ -69,7 +69,10 @@ escolha entre residência e atendimento antes de consultar o banco.
 O agente reúne a escolha e a pergunta original, preserva os filtros na troca
 simples de ano e verifica se a perspectiva escolhida entrou na consulta.
 As [verificações locais](src/filters.py) também conferem prefixos e intervalos
-CID e limites de idade e permanência. Veja os [testes da etapa 1](eval/ETAPA_1_AGENTE.md).
+CID, limites de idade e permanência e intervalos entre entrada e alta.
+Em totais estaduais após esclarecimento, o agente pode retirar uma divisão
+municipal indevida e recalcular a medida diretamente sobre as internações.
+Veja os [testes da etapa 1](eval/ETAPA_1_AGENTE.md).
 
 `execute_plan` reúne validação, execução e reparo. Para certos pedidos de óbitos
 ou uso de UTI, o [validador](src/db.py) procura a coluna correspondente na árvore

@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 19
+% CBMS 2027 | Study protocol and historical evidence | Draft 20
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We examined how a Portuguese text-to-SQL agent for Brazilian hospital data could better preserve the requested population. After clarification, 538 of 662 simulated follow-ups passed. We tested 372 SQL pairs three times each. Under provisional labels, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591. Each flagged only seven of 23 result mismatches in 1,200 generated queries. We froze six review policies before testing 180 synthetic questions over three rounds. Each selected 124 of 540 turns. Review based on structural checks recovered eight of 42 errors. Adding Decisions recovered 16 without losses, raising estimated cost from USD 0.281 to 0.358. All eight extra gains involved two diagnosis filters. Local checks developed afterward corrected 15 original SQL results on replay. Their effect on new answers remains unknown.
+We examined how a Portuguese text-to-SQL agent for Brazilian hospital data could better preserve the requested population. After clarification, 538 of 662 simulated follow-ups passed. We tested 372 SQL pairs three times each. Under provisional labels, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591. Each flagged only seven of 23 result mismatches in 1,200 generated queries. We froze six review policies before testing 180 synthetic questions over three rounds. Each selected 124 of 540 turns. Review based on structural checks recovered eight of 42 errors. Adding Decisions recovered 16 without losses, raising estimated cost from USD 0.281 to 0.358. All eight extra gains involved two diagnosis filters. Two subsequent revisions recovered 38 of the 42 errors on the same plans. These development results do not estimate performance on new questions.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -230,7 +230,7 @@ We froze six policies and dual SQL references before inference (\texttt{7693a4d}
 
 Luna passed 498/540 turns. Structural selection recovered eight errors alone and 16 with Decisions, with no losses ($+1.48$ percentage points, 95\% interval $[0.37,2.59]$ from 10,000 resamples by task within sets). Six extra gains involved diagnoses starting with I or J and two involved ranges of K or N codes. Screening all queries recovered 11. The hybrid policy used 470 calls. Of 26 remaining failures, 25 followed geographic clarification.
 
-\textit{Post hoc agent changes.} We now retain the request through clarification and check predicates before execution. Replaying the same 540 original plans preserved 498 correct results and corrected ten length-of-stay thresholds and five diagnosis filters. Of 26 plans flagged for repair, 13 grouped a requested total or rate by municipality. One error escaped detection. Replay excluded remote repair and synthesis.
+\textit{Post hoc agent changes.} We replayed all 540 original plans after each revision, without generation, remote repair or synthesis. The first revision recovered 15 results (\texttt{164f24d}). The second preserved all 513 matches and recovered 23 more across 19 questions. We recalculated 13 state measures over admissions after removing unintended municipal grouping, corrected eight diagnosis filters and used admission and discharge dates in two queries. Three incomplete conditions still required repair. One misplaced urgency filter escaped detection.
 
 \section{Semantic Pairs and Study Protocol}
 \subsection{Reuse and independent evaluation}
@@ -359,7 +359,7 @@ We recruited no participants. Review used questions, SQL and schema descriptions
 The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), selection and replay (\path{eval/README.md}). H1 preregistration is pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Decisions improved review in two diagnosis cohorts. Testing its incremental benefit now requires fresh questions and the revised agent as a comparator.
+Decisions improved review in two diagnosis cohorts. Local revisions later recovered 38 errors on the same data. Measuring what Decisions adds to the revised agent requires new questions.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

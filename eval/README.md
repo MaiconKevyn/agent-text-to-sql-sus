@@ -4,7 +4,7 @@ Para consultar a cobertura da base e as limitações conhecidas dos gabaritos, v
 
 Execute os comandos na raiz do repositório, após [configurar o projeto](../README.md#começar-em-5-minutos). O caminho mais curto para verificar uma alteração é rodar os testes locais e validar os gabaritos no banco. A validação não chama o modelo.
 
-A [etapa 1 do agente para o CBMS 2027](ETAPA_1_AGENTE.md) documenta a correção de filtros CID, limites e contexto geográfico, com testes sintéticos e reexecução local dos planos históricos.
+A [etapa 1 do agente para o CBMS 2027](ETAPA_1_AGENTE.md) reúne testes de filtros e geografia e duas reexecuções locais dos 540 planos históricos. A segunda recuperou mais 23 resultados, preservou os 513 acertos anteriores e deixou quatro casos em aberto.
 
 ## Conjunto ativo
 

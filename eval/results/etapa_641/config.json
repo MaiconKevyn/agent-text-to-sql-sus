@@ -1,0 +1,37 @@
+{
+  "base": "ebedec2",
+  "data_utc": "2026-12-20",
+  "coleta_sha256": {
+    "pares_641.yaml": "b59f7bd1c723ba73b85fb25440f34c29e08f7e19937e4c5ddc4b87f65c8cc18c",
+    "rubrica_641.txt": "e1a15f0592e2440c3d4564434593124dede32460d3397225785c1706bcc0b8d0",
+    "piloto_641.py": "488111d7e76dd2d2cdb88e211cbe14e127833fbe987cef61d8282f90efdaa8af"
+  },
+  "semente_lados": 6401,
+  "semente_helium": 6402,
+  "semente_sonnet": 6403,
+  "semente_repeticao": 6404,
+  "max_output_tokens": 2048,
+  "esforco": "medium",
+  "regiao_vertex": "global",
+  "modelos": {
+    "helium": {
+      "retornado": "gemini-helium",
+      "inicio_utc": "2026-12-20T13:09:29.132976+00:00",
+      "ultima_requisicao_utc": "2026-12-20T13:12:00.641642+00:00",
+      "usd_por_milhao_entrada_saida": [
+        1.5,
+        7.5
+      ]
+    },
+    "sonnet": {
+      "retornado": "claude-sonnet-5-5",
+      "inicio_utc": "2026-12-20T13:09:29.133597+00:00",
+      "ultima_requisicao_utc": "2026-12-20T13:10:28.334363+00:00",
+      "usd_por_milhao_entrada_saida": [
+        2,
+        10
+      ]
+    }
+  },
+  "script_publicado_sha256": "b46c24bee3dd662279c486a8cd6ebaa23e3781a6b47cecf76e55f05a985c33e1"
+}

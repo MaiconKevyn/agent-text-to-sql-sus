@@ -769,6 +769,8 @@ O manuscrito parte de erros observados no CBMS 2026 e da avaliação geográfica
 
 A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. A [etapa 6.3](eval/ETAPA_6_3.md) derivou [372 pares de SQL](eval/pares_63.yaml) das 400 perguntas. As duas consultas de cada par executaram no DuckDB com resultados diferentes. A revisão semântica independente está pendente. As 400 perguntas continuam na comparação dos agentes. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. As comparações entre verificadores ainda não foram executadas.
 
+No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Os rótulos são provisórios. A revisão humana e a avaliação dos 372 pares continuam pendentes.
+
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.

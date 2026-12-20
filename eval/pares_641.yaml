@@ -1,0 +1,228 @@
+- id: N01
+  classe: populacao
+  pergunta: Quantas altas de urgência em 2017 foram de bebês com menos de um ano e permanência de 7 dias ou mais?
+  referencia: SELECT count(*) FROM internacao WHERE year(DT_SAIDA)=2017 AND CAR_INT=2 AND IDADE=0 AND DIAS_PERM
+    >= 7
+  alterado: SELECT count(*) FROM internacao WHERE year(DT_SAIDA)=2017 AND CAR_INT=2 AND IDADE=0 AND DIAS_PERM >
+    7
+- id: N02
+  classe: populacao
+  pergunta: Qual o valor total das AIHs de alta complexidade com alta em 2019 para pessoas de 40 a 59 anos completos,
+    inclusive?
+  referencia: SELECT round(sum(VAL_TOT),2) FROM internacao WHERE year(DT_SAIDA)=2019 AND COMPLEX=3 AND IDADE BETWEEN
+    40 AND 59
+  alterado: SELECT round(sum(VAL_TOT),2) FROM internacao WHERE year(DT_SAIDA)=2019 AND COMPLEX=3 AND IDADE BETWEEN
+    40 AND 60
+- id: N03
+  classe: populacao
+  pergunta: Para altas de 2021, calcule a média de dias de permanência nas internações com diagnóstico principal
+    E11, incluindo qualquer subcategoria.
+  referencia: SELECT avg(DIAS_PERM) FROM internacao WHERE year(DT_SAIDA)=2021 AND DIAG_PRINC LIKE 'E11%'
+  alterado: SELECT avg(DIAS_PERM) FROM internacao WHERE year(DT_SAIDA)=2021 AND DIAG_PRINC = 'E119'
+- id: N04
+  classe: populacao
+  pergunta: Nas altas de 2014 de pessoas com 60 anos ou mais, quantas internações tiveram ao menos uma diária de
+    acompanhante?
+  referencia: SELECT count(*) FROM internacao WHERE year(DT_SAIDA)=2014 AND IDADE>=60 AND DIAR_ACOM >0
+  alterado: SELECT count(*) FROM internacao WHERE year(DT_SAIDA)=2014 AND IDADE>=60 AND DIAR_ACOM =1
+- id: N05
+  classe: territorio
+  pergunta: Qual foi a permanência média nas internações de moradores de Salvador com alta em 2018 e diagnóstico
+    principal I10?
+  referencia: SELECT avg(i.DIAS_PERM) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2018
+    AND i.DIAG_PRINC='I10' AND i.MUNIC_RES=292740
+  alterado: SELECT avg(i.DIAS_PERM) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2018 AND
+    i.DIAG_PRINC='I10' AND h.MUNIC_MOV=292740
+- id: N06
+  classe: territorio
+  pergunta: Nas internações com alta em 2020 de pessoas residentes fora de Campinas, quantas foram atendidas em
+    hospitais de Campinas?
+  referencia: SELECT count(*) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2020 AND h.MUNIC_MOV=350950
+    AND i.MUNIC_RES<>350950
+  alterado: SELECT count(*) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2020 AND i.MUNIC_RES=350950
+    AND h.MUNIC_MOV<>350950
+- id: N07
+  classe: territorio
+  pergunta: Qual a soma nominal dos serviços hospitalares nas altas eletivas de 2016 dos hospitais de Porto Alegre?
+  referencia: SELECT round(sum(i.VAL_SH),2) FROM internacao i JOIN hospital h USING(CNES) WHERE i.CAR_INT=1 AND
+    year(i.DT_SAIDA)=2016 AND h.MUNIC_MOV=431490
+  alterado: SELECT round(sum(i.VAL_SH),2) FROM internacao i JOIN hospital h USING(CNES) WHERE i.CAR_INT=1 AND year(i.DT_SAIDA)=2016
+    AND i.MUNIC_RES=431490
+- id: N08
+  classe: territorio
+  pergunta: Por mês de alta em 2023, quantas internações de menores de 10 anos residentes em Belo Horizonte ocorreram?
+    Mostre número do mês e volume.
+  referencia: SELECT month(i.DT_SAIDA),count(*) FROM internacao i JOIN hospital h USING(CNES) WHERE i.IDADE<10 AND
+    year(i.DT_SAIDA)=2023 AND i.MUNIC_RES=310620 GROUP BY 1
+  alterado: SELECT month(i.DT_SAIDA),count(*) FROM internacao i JOIN hospital h USING(CNES) WHERE i.IDADE<10 AND
+    year(i.DT_SAIDA)=2023 AND h.MUNIC_MOV=310620 GROUP BY 1
+- id: N09
+  classe: numerador
+  pergunta: Nas altas de 2018 com permanência de 30 dias ou mais, qual percentual do valor total das AIHs correspondeu
+    a serviços hospitalares, pela razão das somas?
+  referencia: SELECT 100.0*sum(VAL_SH)/sum(VAL_TOT) FROM internacao WHERE year(DT_SAIDA)=2018 AND DIAS_PERM>=30
+  alterado: SELECT 100.0*sum(VAL_SP)/sum(VAL_TOT) FROM internacao WHERE year(DT_SAIDA)=2018 AND DIAS_PERM>=30
+- id: N10
+  classe: numerador
+  pergunta: Entre todas as altas de menores de 1 ano em 2017, que percentual teve pelo menos uma diária de acompanhante?
+  referencia: SELECT 100.0*count(*) FILTER (WHERE DIAR_ACOM >=1)/count(*) FROM internacao WHERE year(DT_SAIDA)=2017
+    AND IDADE=0
+  alterado: SELECT 100.0*count(*) FILTER (WHERE DIAR_ACOM >1)/count(*) FROM internacao WHERE year(DT_SAIDA)=2017
+    AND IDADE=0
+- id: N11
+  classe: numerador
+  pergunta: Qual foi a média dos valores de serviços profissionais por internação com alta em março de 2013 e diagnóstico
+    principal I10?
+  referencia: SELECT avg(VAL_SP) FROM internacao WHERE DT_SAIDA BETWEEN '2013-03-01' AND '2013-03-31' AND DIAG_PRINC='I10'
+  alterado: SELECT avg(VAL_TOT) FROM internacao WHERE DT_SAIDA BETWEEN '2013-03-01' AND '2013-03-31' AND DIAG_PRINC='I10'
+- id: N12
+  classe: numerador
+  pergunta: Nas altas eletivas de 2024, quantos óbitos com 80 anos de idade ou mais ocorreram por mil internações
+    eletivas de todas as idades?
+  referencia: SELECT 1000.0*count(*) FILTER (WHERE MORTE AND IDADE>=80)/count(*) FROM internacao WHERE year(DT_SAIDA)=2024
+    AND CAR_INT=1
+  alterado: SELECT 1000.0*count(*) FILTER (WHERE MORTE AND IDADE>80)/count(*) FROM internacao WHERE year(DT_SAIDA)=2024
+    AND CAR_INT=1
+- id: N13
+  classe: denominador
+  pergunta: Nas altas de 2022, qual a mortalidade percentual entre as internações com 90 anos ou mais? Use os óbitos
+    nessa faixa e divida pelo volume de internações da mesma faixa.
+  referencia: SELECT 100.0*count(*) FILTER (WHERE MORTE AND IDADE>=90)/count(CASE WHEN IDADE>=90 THEN 1 END) FROM
+    internacao WHERE year(DT_SAIDA)=2022
+  alterado: SELECT 100.0*count(*) FILTER (WHERE MORTE AND IDADE>=90)/count(*) FROM internacao WHERE year(DT_SAIDA)=2022
+- id: N14
+  classe: denominador
+  pergunta: Para as altas de 2016 com uso de UTI, divida o valor total de UTI pela quantidade de dias de permanência
+    somados, incluindo o dia de entrada como um dia adicional por AIH.
+  referencia: SELECT sum(VAL_UTI)/sum(DIAS_PERM+1) FROM internacao WHERE year(DT_SAIDA)=2016 AND MARCA_UTI>0
+  alterado: SELECT sum(VAL_UTI)/sum(DIAS_PERM) FROM internacao WHERE year(DT_SAIDA)=2016 AND MARCA_UTI>0
+- id: N15
+  classe: denominador
+  pergunta: Em 2023, qual o percentual da soma de serviços profissionais sobre a soma conjunta dos serviços profissionais
+    e hospitalares nas altas de urgência?
+  referencia: SELECT 100.0*sum(VAL_SP)/sum(VAL_SP+VAL_SH) FROM internacao WHERE CAR_INT=2 AND year(DT_SAIDA)=2023
+  alterado: SELECT 100.0*sum(VAL_SP)/sum(VAL_TOT) FROM internacao WHERE CAR_INT=2 AND year(DT_SAIDA)=2023
+- id: N16
+  classe: denominador
+  pergunta: Entre as altas com diagnóstico principal I10 em 2017, qual a média de diárias de acompanhante por internação,
+    incluindo na base de cálculo aquelas sem acompanhante?
+  referencia: SELECT sum(DIAR_ACOM)/count(*) FROM internacao WHERE year(DT_SAIDA)=2017 AND DIAG_PRINC='I10'
+  alterado: SELECT sum(DIAR_ACOM)/count(CASE WHEN DIAR_ACOM>0 THEN 1 END) FROM internacao WHERE year(DT_SAIDA)=2017
+    AND DIAG_PRINC='I10'
+- id: N17
+  classe: tempo
+  pergunta: Quantas internações começaram antes de 2015 e tiveram alta no primeiro semestre de 2015?
+  referencia: SELECT count(*) FROM internacao WHERE DT_INTER < '2015-01-01' AND DT_SAIDA BETWEEN '2015-01-01' AND
+    '2015-06-30'
+  alterado: SELECT count(*) FROM internacao WHERE DT_INTER <= '2015-01-01' AND DT_SAIDA BETWEEN '2015-01-01' AND
+    '2015-06-30'
+- id: N18
+  classe: tempo
+  pergunta: Quanto somaram os valores totais das AIHs de alta complexidade iniciadas em dezembro de 2020?
+  referencia: SELECT round(sum(VAL_TOT),2) FROM internacao WHERE COMPLEX=3 AND DT_INTER BETWEEN '2020-12-01' AND
+    '2020-12-31'
+  alterado: SELECT round(sum(VAL_TOT),2) FROM internacao WHERE COMPLEX=3 AND DT_SAIDA BETWEEN '2020-12-01' AND '2020-12-31'
+- id: N19
+  classe: tempo
+  pergunta: Nas internações iniciadas em 2018, qual foi o volume por trimestre de alta? Use só o número do trimestre,
+    sem separar anos de alta.
+  referencia: SELECT quarter(DT_SAIDA),count(*) FROM internacao WHERE year(DT_INTER)=2018 GROUP BY 1
+  alterado: SELECT quarter(DT_INTER),count(*) FROM internacao WHERE year(DT_INTER)=2018 GROUP BY 1
+- id: N20
+  classe: tempo
+  pergunta: Qual a média de dias de permanência das altas com óbito nos primeiros 15 dias de janeiro de 2011, incluindo
+    o dia 15?
+  referencia: SELECT avg(DIAS_PERM) FROM internacao WHERE MORTE AND DT_SAIDA>='2011-01-01' AND DT_SAIDA <= '2011-01-15'
+  alterado: SELECT avg(DIAS_PERM) FROM internacao WHERE MORTE AND DT_SAIDA>='2011-01-01' AND DT_SAIDA < '2011-01-15'
+- id: N21
+  classe: unidade
+  pergunta: Nas altas de 2022, quantos registros de procedimentos houve por código de especialidade do leito? Conte
+    repetições e mostre o código e a quantidade.
+  referencia: SELECT i.ESPEC,count(*) FROM internacao i JOIN internacao_procedimento p USING(N_AIH) WHERE year(i.DT_SAIDA)=2022
+    GROUP BY 1
+  alterado: SELECT i.ESPEC,count(DISTINCT i.N_AIH) FROM internacao i JOIN internacao_procedimento p USING(N_AIH)
+    WHERE year(i.DT_SAIDA)=2022 GROUP BY 1
+- id: N22
+  classe: unidade
+  pergunta: Quantos municípios de atendimento distintos registraram pelo menos uma alta de urgência em 2012?
+  referencia: SELECT count(DISTINCT h.MUNIC_MOV) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2012
+    AND i.CAR_INT=2
+  alterado: SELECT count(DISTINCT h.CNES) FROM internacao i JOIN hospital h USING(CNES) WHERE year(i.DT_SAIDA)=2012
+    AND i.CAR_INT=2
+- id: N23
+  classe: unidade
+  pergunta: Entre as altas eletivas de 2014 com 30 dias ou mais de permanência, quantas AIHs diferentes estão ligadas
+    a procedimentos? Conte cada internação uma vez.
+  referencia: SELECT count(DISTINCT i.N_AIH) FROM internacao i JOIN internacao_procedimento p USING(N_AIH) WHERE
+    year(i.DT_SAIDA)=2014 AND i.DIAS_PERM>=30 AND i.CAR_INT=1
+  alterado: SELECT count(*) FROM internacao i JOIN internacao_procedimento p USING(N_AIH) WHERE year(i.DT_SAIDA)=2014
+    AND i.DIAS_PERM>=30 AND i.CAR_INT=1
+- id: N24
+  classe: unidade
+  pergunta: Quantos códigos completos de diagnóstico principal distintos foram registrados por mês de alta em 2016
+    entre menores de um ano? Mostre o número do mês e a contagem.
+  referencia: SELECT month(DT_SAIDA),count(DISTINCT DIAG_PRINC) FROM internacao WHERE year(DT_SAIDA)=2016 AND IDADE=0
+    GROUP BY 1
+  alterado: SELECT month(DT_SAIDA),count(DISTINCT N_AIH) FROM internacao WHERE year(DT_SAIDA)=2016 AND IDADE=0 GROUP
+    BY 1
+- id: N25
+  classe: agrupamento
+  pergunta: Nas altas de 2018 e 2019, informe a permanência média por combinação de ano e mês de alta. Identifique
+    o período pela data de início de cada mês.
+  referencia: SELECT date_trunc('month',DT_SAIDA),avg(DIAS_PERM) FROM internacao WHERE year(DT_SAIDA) IN (2018,2019)
+    GROUP BY 1
+  alterado: SELECT date_trunc('year',DT_SAIDA),avg(DIAS_PERM) FROM internacao WHERE year(DT_SAIDA) IN (2018,2019)
+    GROUP BY 1
+- id: N26
+  classe: agrupamento
+  pergunta: Nas altas de 2022 por urgência, some os serviços profissionais pela primeira letra do código de diagnóstico
+    principal. Mostre a letra e o valor.
+  referencia: SELECT left(DIAG_PRINC,1),round(sum(VAL_SP),2) FROM internacao WHERE year(DT_SAIDA)=2022 AND CAR_INT=2
+    GROUP BY 1
+  alterado: SELECT left(DIAG_PRINC,3),round(sum(VAL_SP),2) FROM internacao WHERE year(DT_SAIDA)=2022 AND CAR_INT=2
+    GROUP BY 1
+- id: N27
+  classe: agrupamento
+  pergunta: Nas altas de 2020, agrupe a contagem de internações apenas pela existência de UTI. Retorne 0 para ausência
+    e 1 para qualquer uso.
+  referencia: SELECT CASE WHEN MARCA_UTI>0 THEN 1 ELSE 0 END,count(*) FROM internacao WHERE year(DT_SAIDA)=2020
+    GROUP BY 1
+  alterado: SELECT MARCA_UTI,count(*) FROM internacao WHERE year(DT_SAIDA)=2020 GROUP BY 1
+- id: N28
+  classe: agrupamento
+  pergunta: Agrupe as internações com alta em 2017 em intervalos de sete dias de permanência, começando por 0 a
+    6 dias. Mostre o início da faixa e a contagem.
+  referencia: SELECT floor(DIAS_PERM/7)*7,count(*) FROM internacao WHERE year(DT_SAIDA)=2017 GROUP BY 1
+  alterado: SELECT floor(DIAS_PERM/10)*10,count(*) FROM internacao WHERE year(DT_SAIDA)=2017 GROUP BY 1
+- id: N29
+  classe: ranking
+  pergunta: Nas altas de 2021, indique os dois hospitais com mais internações em cada código de especialidade do
+    leito. Mostre especialidade, CNES e contagem, com desempate pelo menor CNES.
+  referencia: SELECT ESPEC,CNES,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2021 GROUP BY 1,2 QUALIFY row_number()
+    OVER (PARTITION BY ESPEC ORDER BY n DESC,CNES ASC,ESPEC ASC)<=2
+  alterado: SELECT ESPEC,CNES,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2021 GROUP BY 1,2 QUALIFY row_number()
+    OVER (ORDER BY n DESC,CNES ASC,ESPEC ASC)<=2
+- id: N30
+  classe: ranking
+  pergunta: Quais os cinco códigos de diagnóstico principal com maior gasto total por AIHs entre as altas eletivas
+    de 2016? Mostre código e soma, com desempate pelo menor código.
+  referencia: SELECT DIAG_PRINC,sum(VAL_TOT) AS total FROM internacao WHERE year(DT_SAIDA)=2016 AND CAR_INT=1 GROUP
+    BY 1 ORDER BY total DESC,DIAG_PRINC LIMIT 5
+  alterado: SELECT DIAG_PRINC,sum(VAL_TOT) AS total FROM internacao WHERE year(DT_SAIDA)=2016 AND CAR_INT=1 GROUP
+    BY 1 ORDER BY avg(VAL_TOT) DESC,DIAG_PRINC LIMIT 5
+- id: N31
+  classe: ranking
+  pergunta: Para cada mês de alta de 2023, qual o código de especialidade do leito com o menor número positivo de
+    altas? Mostre mês, especialidade e volume. Em empate escolha o menor código.
+  referencia: SELECT month(DT_SAIDA) AS mes,ESPEC,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2023 GROUP
+    BY 1,2 QUALIFY row_number() OVER (PARTITION BY mes ORDER BY n ASC,ESPEC ASC)=1
+  alterado: SELECT month(DT_SAIDA) AS mes,ESPEC,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2023 GROUP BY
+    1,2 QUALIFY row_number() OVER (PARTITION BY mes ORDER BY n DESC,ESPEC ASC)=1
+- id: N32
+  classe: ranking
+  pergunta: Para as altas de 2018, liste apenas o segundo, o terceiro e o quarto hospitais com mais óbitos, exibindo
+    CNES e número de óbitos. Desempate pelo CNES crescente.
+  referencia: SELECT CNES,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2018 AND MORTE GROUP BY 1 ORDER BY
+    n DESC,CNES ASC LIMIT 3 OFFSET 1
+  alterado: SELECT CNES,count(*) AS n FROM internacao WHERE year(DT_SAIDA)=2018 AND MORTE GROUP BY 1 ORDER BY n
+    DESC,CNES ASC LIMIT 3 OFFSET 0

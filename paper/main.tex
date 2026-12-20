@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 20
+% CBMS 2027 | Study protocol and historical evidence | Draft 21
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We examined how a Portuguese text-to-SQL agent for Brazilian hospital data could better preserve the requested population. After clarification, 538 of 662 simulated follow-ups passed. We tested 372 SQL pairs three times each. Under provisional labels, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591. Each flagged only seven of 23 result mismatches in 1,200 generated queries. We froze six review policies before testing 180 synthetic questions over three rounds. Each selected 124 of 540 turns. Review based on structural checks recovered eight of 42 errors. Adding Decisions recovered 16 without losses, raising estimated cost from USD 0.281 to 0.358. All eight extra gains involved two diagnosis filters. Two subsequent revisions recovered 38 of the 42 errors on the same plans. These development results do not estimate performance on new questions.
+We studied how a Portuguese text-to-SQL agent preserved the requested population in Brazilian hospital data. After clarification, 538 of 662 simulated follow-ups passed. Three rounds on 400 unique questions yielded 1,200 agent runs per model. Jev and Decisions each detected seven of Luna's 23 SQL result mismatches. On 372 SQL pairs tested three times each, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591 under provisional labels. We froze six policies before testing 180 synthetic questions. Each selected 124 of 540 turns for review. Structural checks helped correct eight of 42 errors. Adding Decisions corrected 16 without losses, raising estimated cost from USD 0.281 to 0.358. Two diagnosis filters accounted for all eight extra gains. Later revisions recovered 38 errors on the same plans. Performance on new questions remains unknown.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -55,7 +55,7 @@ Result agreement on one database can conceal a semantic error~\cite{zhong}. Like
 The 2026 study used 18,671,329 records from Rio Grande do Sul and Maranhão (2008--2023) and 40 questions at each of three difficulty levels. We matched archived execution labels by ID and verified identical questions and reference SQL~\cite{archive}.
 
 \begin{table}[t]
-\caption{Reconstruction of the 2026 paired execution outcomes. The two middle columns identify discordant questions.}
+\caption{Paired outcomes by question in the 2026 study.}
 \label{tab:legacy}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -94,7 +94,7 @@ For \emph{“Quantas internações com diagnóstico principal J189 em Salvador e
   \node[align=center] at (0,0) {\large\bfseries 304\\[2pt]Both};
   \node[align=center] at (1.74,0) {\large\bfseries 134\\[2pt]Live\\elsewhere};
 \end{tikzpicture}
-\caption{Admissions attributed to Salvador, Brazil, by either definition. Discharges in 2021 with principal diagnosis J189. Counts refer to admissions. Circle areas are schematic.}
+\caption{Salvador admissions by residence and place of care, 2021 discharges with principal diagnosis J189. Areas are schematic.}
 \label{fig:salvador}
 \end{figure}
 
@@ -142,7 +142,7 @@ Neither shortcut interrupted prematurely in the full repeat. All 99 candidates n
 For the 30 ambiguous requests and seven controls requiring clarification, we branched each observed question into two separate replies choosing residence or hospital. The agent retained the original request. B missed two clarifications outside the filter, losing four branches. Each result had to reference the chosen field exclusively, match frozen grouped values and return nonempty text. We checked each of 74 references by a second calculation. Elapsed time sums both agent turns and excludes user delay.
 
 \begin{table}[t]
-\caption{Paired continuations by policy. Each of 37 requests had two possible replies per round. Missed clarifications count against completion. Median time covers observed dialogues.}
+\caption{Two replies per request per round. Missed clarifications count as failures. Medians cover observed dialogues.}
 \label{tab:follow}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -158,14 +158,15 @@ C. Confirm & 111/111 & 222/222 & 182/222 & 7.61\\
 
 One reply led to refusal. All 661 queries used the requested field (Table~\ref{tab:follow}). C had three more passes than B in 222 opportunities ($+1.35$ percentage points, 95\% interval $-1.80$ to $5.41$) and took longer on 218 shared dialogues (median difference 0.57 s, interval 0.13 to 1.06 s). For dengue admissions in Sergipe, one query applied the state and year filters to only one of two diagnosis codes. It reported 999,312 admissions instead of 157. Post hoc review found 18 correct differences of means rejected because the scorer expected two rows. We did not assess every textual claim.
 
-
 \section{Agent Performance and SQL Verification}
-For the v3.1 baseline, we retained 301 of 307 v3.0 SQL questions, reserved six medium questions and added 99. All 400 queries reproduced the frozen results (29,300 rows). Independent calculations confirmed the 99 new results. Agreement on one extract cannot prove equivalence.
+For SIHRD9 v3.1, we kept 301 of 307 SQL questions, reserved six medium items and added 99. All 400 references reproduced the frozen results (29,300 rows). Alternative calculations confirmed the 99 additions.
 
-We ran three shuffled rounds with eight workers, fresh sessions, \model{}, full context, low initial effort and up to two repairs. Scoring checks values, multiplicity, precision and requested order, allowing extra columns. Full passes require the expected action, nonempty text and specified caveats. Other claims can go unchecked. Costs use recorded tokens and project rates. Cache reads covered 95.45\% of input tokens.
+\textit{Repeated measures.} We asked 400 unique questions in three shuffled rounds with fresh sessions (1,200 agent runs per model). Three rounds, also used in clinical and general text-to-SQL studies~\cite{blaskovic,divideprompt,cscsql}, let us assess variability at limited cost. If scores for a given question are independent with equal variance, averaging three reduces the variance due to generation by two thirds~\cite{miller}. Paired resampling kept all runs together by question.
+
+Eight workers ran the shuffled baseline with \model{}, full context, low initial effort and up to two repairs per run. SQL scoring checks values, multiplicity, precision and requested order, allowing extra columns. Full passes also require the correct action, nonempty text and specified caveats. Costs use recorded tokens and project rates (95.45\% of input tokens cached).
 
 \begin{table}[t]
-\caption{Observed SIHRD9 v3.1 baseline. Each level contains 100 questions asked three times. Time includes planning through synthesis. Costs are estimated per 1,000 requests.}
+\caption{SIHRD9 v3.1 baseline. Each level covers 100 questions over three rounds. Times include planning through synthesis. Costs per 1,000 runs.}
 \label{tab:baseline}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -183,24 +184,24 @@ All & 1,164/1,200 & 1,160/1,200 & 6.27 & 14.99 & 0.5562\\
 \end{tabular*}
 \end{table}
 
-Of 40 failures, 23 were very hard (Table~\ref{tab:baseline}). Four answers omitted a coverage notice. Safeguards blocked 14 before execution, beyond the reach of a subsequent verifier.
+Luna passed 387, 390 and 383 questions in successive rounds. A post hoc analysis found 379 questions always passed, eight always failed and 13 varied. Six first failed in round three. Of 40 failures, 23 were very hard (Table~\ref{tab:baseline}). Four answers omitted caveats and 14 runs stopped before SQL execution.
 
-Among 22 result mismatches, two used the wrong denominator for interstate referrals. Of 49,054 discharges of Acre residents, 971 involved care elsewhere and 395 were in Rondônia. Dividing by all 49,054 gave 0.81\% instead of 40.68\% of the 971 out-of-state admissions.
+Two of 22 mismatches used all 49,054 discharges of Acre residents as the denominator for referrals to Rondônia (395, 0.81\%). Only 971 received care outside Acre (395/971, 40.68\%).
 
 \subsection{Paired check of the death-field rule}
-The validator required the inpatient death flag (\texttt{MORTE}) for municipal infant and traffic deaths. We exempted those indicators outside hospital contexts and repeated all 400 questions three times per agent with fixed scoring and alternating order. On five known failures, passes rose from 0/15 to 15/15 and repairs fell from 28 to zero. The original rule blocked 13 correct queries and led to two substitutions of inpatient deaths.
+The validator required the inpatient death flag (\texttt{MORTE}) for municipal infant and traffic deaths. We exempted these indicators outside hospital contexts. Three paired rounds used fixed scoring and alternating order. On five known failures, passes rose from 0/15 to 15/15 and repairs fell from 28 to zero. The original rule blocked 13 correct queries and twice substituted inpatient deaths.
 
 Passes rose from 1,157 to 1,169 out of 1,200 (31 gains, 19 losses). Resampling by question across versions and rounds (2,000 draws) gave a 95\% percentile interval of $-0.33$ to $+2.58$ percentage points. Median latency fell from 6.94 to 6.81 seconds under variable load. Estimated cost per 1,000 turns fell from \$0.543 to \$0.522.
 
-\textit{Scoring audit.} In v3.2, accepting equivalent state codes, labels, series layouts and plural warnings recovered one original and five revised passes on 398 unchanged questions. Each agent passed six fresh trials on two clarified questions about admission costs and procedures. Combined totals were 1,161 and 1,178 of 1,200. The protocol keeps v3.1 because this audit used observed errors.
+\textit{Scoring audit.} On 398 unchanged questions, v3.2 accepted equivalent state codes, labels, layouts and plural warnings, restoring one original and five revised passes. Both agents passed all six fresh trials on two reworded cost and procedure questions (combined totals 1,161 and 1,178 of 1,200). The protocol retains v3.1 because observed errors informed v3.2.
 
-\textit{Generator.} On v3.2, GPT-6.1 Terra passed 116/120 pilot turns versus 108 for Luna on 17 prior failures and 23 controls. In three paired Flex rounds on all 400 questions Terra gained ten passes on pilot items but lost eight elsewhere (1,175 versus 1,173 of 1,200). Estimated costs per 1,000 turns were \$1.91 versus \$0.27.
+\textit{Generator.} GPT-6.1 Terra passed 116/120 v3.2 pilot turns versus Luna's 108 (17 prior failures, 23 controls). In three paired Flex rounds on all 400 questions, Terra gained ten passes on pilot items and lost eight elsewhere (1,175 vs.\ 1,173 of 1,200 per model). Estimated costs per 1,000 runs were \$1.91 and \$0.27, respectively.
 
 \subsection{Which errors reached the verifier?}
-We checked 1,200 queries from Luna (940 distinct question--SQL pairs). OpenAI Decisions (\model{}) and TypeSafe Jev (\texttt{jev-1.16.0}) received the same question, SQL, schema notes and rubric in separate runs. A defect label triggered an alert. Abstentions (two and 13) and four Decisions timeouts did not. We linked choices to turn scores after collection. Four failures concerned text invisible to the verifiers. We measured detection alone.
+Decisions (\model{}) and Jev (\texttt{jev-1.16.0}) separately checked Luna's 1,200 queries (940 distinct question--SQL pairs) with identical inputs and rubric. Only defect labels triggered alerts. Abstentions (two for Decisions, 13 for Jev) and four Decisions timeouts did not. We linked scores after collection. Four failures concerned text the verifiers could not see.
 
 \begin{table}[t]
-\caption{Alerts by automated turn score on v3.2. The last two policies reuse model choices only where no local rule applied.}
+\caption{Alerts on v3.2. Hybrid policies consult a model only where local rules lack coverage.}
 \label{tab:replay}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -257,17 +258,17 @@ We use v3.1 for development (Fig.~\ref{fig:protocol}). Excluding one prompt exam
 \foreach \a/\b in {p0/p1,p1/p2,p2/p3,t0/t1,t1/t2,t2/t3}
  \draw[pathline] (\a.east) -- (\b.west);
 \end{tikzpicture}
-\caption{Study design. We evaluated the development pairs on SIHRD9 v3.1. Only the verifier comparison on unseen pairs is confirmatory. Replaying the same unseen questions through the agent provides a secondary transfer check.}
+\caption{Only the verifier comparison on unseen pairs is confirmatory. The agent study reuses those questions to assess transfer.}
 \label{fig:protocol}
 \end{figure*}
 
 We score 16 refusals and seven clarifications separately. The 90 geographic scenarios (30 ambiguous) test interruptions, missed clarifications and lost filters. They cannot estimate ambiguity prevalence in practice.
 
 \subsection{Comparators and selection}
-We retain protocol IDs (Table~\ref{tab:arms}) and rerun the reference alongside each intervention to control for service changes. The 2026 agent is historical.
+We will rerun the reference alongside each intervention (Table~\ref{tab:arms}) to control for service changes.
 
 \begin{table}[t]
-\caption{Comparators for development pairs and the planned agent study.}
+\caption{Development and planned agent comparisons.}
 \label{tab:arms}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll>{\raggedright\arraybackslash}p{.64\columnwidth}@{}}
@@ -283,15 +284,15 @@ B7 & Agent & B4 consults the selected model only when no rule applies.\\
 \end{tabular*}
 \end{table}
 
-All verifiers saw one question and one SQL at a time. Both models received identical schema notes and choices. B4 reports the first violation in Table~\ref{tab:defects}, accepts if applicable rules pass and abstains without coverage. Invalid remote choices and two-second timeouts count as abstentions. We do not retry.
+Verifiers saw one question and SQL at a time. Both models received identical notes and choices. B4 reports the first violation (Table~\ref{tab:defects}), accepts covered passes and otherwise abstains. Invalid choices and two-second timeouts count as abstentions without retry.
 
-Selection awaits human review of the labels. Mean pair accuracy over three rounds on v3.1 will determine the choice between B5 and B6. Ties favor fewer false alerts, lower documented cost, then B5. We use explicit choices without confidence tuning and lock policies before opening the unseen set.
+After human review, mean pair accuracy across three v3.1 rounds will select B5 or B6. Ties favor fewer false alerts, lower documented cost, then B5. We lock policies before unseen testing without tuning confidence.
 
 \subsection{Construction and execution audit}
-All 400 references reproduced frozen results. We paired 372 with one intended change each (Table~\ref{tab:defects}). We excluded 14 unsuitable lookups or extremes, eight indistinguishable changes, five municipal indicators blocked by a death-field requirement and one ambiguous cost measure. All 400 remain in agent tests.
+We altered one decision in 372 references (Table~\ref{tab:defects}). We excluded 14 lookups or extremes, eight indistinguishable changes, five blocked municipal indicators and one ambiguous cost measure. Agent tests retain all 400 questions.
 
 \begin{table}[t]
-\caption{Provisional error labels for development pairs. Each ID contributes one altered SQL query.}
+\caption{Provisional labels for the 372 altered queries.}
 \label{tab:defects}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr>{\raggedright\arraybackslash}p{.62\columnwidth}@{}}
@@ -319,9 +320,9 @@ After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently revi
 
 Agreement on verdicts (correct, single error, multiple errors, uncertain) rose from 658/734 to 699/731 ($\kappa=0.816$ to 0.913), from 647 to 691 on 722 common items. Both models accepted the reference and confirmed error class and plausibility on 217 then 283 of 372 pairs (94 gains, 28 losses, $+17.7$ points, 95\% interval 12.1--23.4 across 10,000 paired resamples of 362 approximate SQL families). Missing judgments failed confirmation. Costs including 80 retests per model rose from USD 7.05 to 8.32.
 
-Both reviewers initially missed three missing-code errors. A non-null occupation test counted every admission instead of 22,168. Both later attributed it to the numerator. The provisional label was eligibility.
+Both reviewers initially missed three missing-code errors. A non-null occupation check counted every admission instead of 22,168. Both later labeled this a numerator error (provisional label, eligibility).
 
-Human review is pending. After 16 separate calibration exercises, two reviewers will independently assess all 744 queries in counterbalanced blocks, blind to labels, results and model judgments. Before arbitration we will report agreement and Cohen's $\kappa$ for verdicts and for class when both see a single error.
+After 16 calibration exercises, two human reviewers will independently assess all 744 queries in counterbalanced blocks, blind to labels, results and model judgments. Before arbitration we will report agreement and Cohen's $\kappa$ for verdicts and, on shared single-error judgments, class.
 
 \subsection{Exploratory verifier results}
 On 32 separate pilot pairs over three rounds, both models flagged all 96 changes. Decisions flagged 24 references and Jev none. We then ran three rounds on the 372 development pairs before human adjudication. Eight workers presented the two candidates in separate blocks and rotated all three methods through each position. A pair required explicit acceptance of the reference and the intended defect class on the alteration. Abstentions failed.
@@ -336,22 +337,22 @@ A custodian will screen 180 unseen intent families for overlap with prior materi
 \textbf{H1.} The sole confirmatory test compares the selected specialist with B4 on unseen pairs in round one. We require at least nine net wins in 180 pairs and a favorable two-sided exact McNemar test ($p<0.05$). Under independent families with 30\% discordance, modeled power is 82\% for a 12-point gain and 45\% for eight points. Too few independent families would make the analysis exploratory.
 
 \subsection{Agent outcomes and operational criteria}
-Each agent generates its own SQL. One semantic repair counts toward the two-repair budget. A repeated alert forces refusal, a failure on answerable requests. Uncertainty preserves ordinary handling. We count corrections, new errors and unnecessary refusals. B7 versus B4 isolates the specialist's contribution.
+Each agent generates its own SQL. One semantic repair counts toward the two-repair budget. A repeated alert forces refusal, scored as failure on answerable requests. Uncertainty preserves ordinary handling. B7 versus B4 isolates the specialist's effect on corrections, new errors and refusals.
 
 \textbf{H2.} On v3.1, B7 relative to B3 must have a one-sided 95\% lower bound above $-1$ percentage point for the change in full passes and an upper bound below $+1$ point for the change in silent errors. A silent error is a materially wrong answer presented without adequate warning. Two reviewers blinded to the variant will assess the answers, with arbitration. We will combine opposite one-sided 97.5\% exact binomial bounds on discordant proportions in round one. The bounds assume independent questions from a common mixture. These engineering criteria on known data cannot certify clinical safety.
 
 \textbf{H3.} After H2, the upper 95\% interval limit for the ratio of 95th-percentile times must be at most 1.10. We then require either a reduction in silent errors supported by an upper difference bound below zero with a cost ratio upper limit of 1.10, or at least 10\% lower observed cost per full pass with a ratio upper limit below one. To recommend the specialist, B7 must also meet H2 and H3 against B4. We prefer B4 if only rules qualify against B3. If neither intervention qualifies, we retain B3.
 
-Cost per full pass includes failed attempts, verification, cache use, repairs and fallbacks. Missing telemetry precludes a cost claim. Latency covers agent entry through response. Incomplete attempts receive the common 180 s timeout for tail latency.
+Costs include failures, verification, caching, repairs and fallbacks. Missing telemetry precludes cost claims. We time agent entry to response, assigning incomplete runs 180 s for tail latency.
 
-\textbf{H4.} We will stratify by difficulty, source, error type and rule coverage. Separate agent sessions on H1 questions will hide paired SQL. This secondary analysis shares H1 items.
+\textbf{H4.} We will stratify by difficulty, source, error type and coverage. A secondary transfer test reuses H1 questions in fresh agent sessions without the paired SQL.
 
-Three paired rounds will use eight workers, shuffled IDs and balanced order. We will resample questions 10,000 times within difficulty on v3.1, keeping rounds together, and check sensitivity to related intentions. Gains must persist across pooled rounds with equivalent review.
+Three paired rounds will use eight workers, shuffled IDs and balanced order. We will bootstrap questions within difficulty 10,000 times on v3.1, preserving rounds, and check sensitivity to related intents. Gains must persist under equivalent review across pooled rounds.
 
 \section{Discussion and Limitations}
-We developed checks on known failures. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Network conditions vary. Agreement on one extract cannot establish semantic equivalence.
+Three rounds can miss rare failures and add no new questions. We developed checks on known errors. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Network load varies. Matching results on one extract cannot establish semantic equivalence.
 
-Rechecking a ranking with ties raised agreement from 364 to 365 of 365 historical queries. Facility codes lack relocation histories. Eligibility and time account for 183/372 provisional pairs. On the same referral question, Jev caught a denominator that pooled states but missed three generated queries that included local admissions.
+Resolving ties raised historical agreement from 364/365 to 365/365. Facility codes lack relocation histories. Eligibility and time explain 183/372 labels. Jev caught a pooled-state denominator but missed three queries including local admissions on the same referral question.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
@@ -359,7 +360,7 @@ We recruited no participants. Review used questions, SQL and schema descriptions
 The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), selection and replay (\path{eval/README.md}). H1 preregistration is pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Decisions improved review in two diagnosis cohorts. Local revisions later recovered 38 errors on the same data. Measuring what Decisions adds to the revised agent requires new questions.
+Baseline scores varied on 13 of 400 questions. Decisions improved review in two diagnosis cohorts. Local revisions recovered 38 errors on the same plans. Testing the added value of Decisions now requires new questions.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

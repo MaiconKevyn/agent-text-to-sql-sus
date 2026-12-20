@@ -20,6 +20,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+Na [triagem híbrida](SELECAO_HIBRIDA.md), consultar o Decisions em 529 SQLs inconclusivos recuperou os mesmos três acertos das regras. Com um filtro estrutural exploratório, o Luna recuperou quatro acertos em 124 revisões. Nenhuma resposta piorou nas seleções fixas.
+
 Na [seleção com orçamento igual](SELECAO_REVISAO.md), o Luna corrigiu seis erros com 124 SQLs selecionados pelo Decisions e três com regras e preenchimento de vagas. Nenhum acerto piorou. Com quatro revisões por seletor, ambos recuperaram o mesmo erro. A comparação reutiliza revisões neutras já executadas.
 
 Na [revisão pareada dos 1.862 turnos](REVISAO_PAREADA.md), sem recusa automática, o Luna corrigiu 21 erros e perdeu quatro acertos. Com o diagnóstico do Decisions, corrigiu 19 e perdeu quatro. O parecer não mostrou ganho adicional sobre a segunda leitura (−0,11 p.p., IC de 95% de −0,54 a +0,27).

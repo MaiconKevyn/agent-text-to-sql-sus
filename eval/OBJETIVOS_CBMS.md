@@ -26,6 +26,8 @@ As três linhas têm perguntas, populações e desfechos diferentes. O roteament
 
 **Seleção com orçamento igual** · Na [reanálise das revisões neutras](SELECAO_REVISAO.md), o Decisions selecionou seis erros recuperados em 124 revisões e as regras com preenchimento selecionaram três. Nenhum dos dois perdeu acertos. Somente um ganho local veio de um alerta, também recuperado pelo Decisions. A diferença de +0,16 p.p. teve IC de 95% de −0,16 a +0,54. Com quatro revisões os dois recuperaram um erro cada.
 
+**Custo da [triagem híbrida](SELECAO_HIBRIDA.md)** · Consultar o Decisions nos 529 SQLs inconclusivos recuperou as mesmas três respostas das regras e elevou o custo estimado de US$ 0,033 para US$ 0,105. Uma regra estrutural criada em perguntas conhecidas selecionou dois erros recuperados sem Decisions e quatro com ele. A diferença foi inconclusiva. A triagem estrutural com Decisions custou US$ 0,195 conhecidos e perdeu duas oportunidades de correção frente à triagem completa de US$ 0,322.
+
 **Próximo teste** · Fixar cotas e critérios de desempate antes de avaliar perguntas inéditas. Separar a utilidade da triagem do custo de consultar o modelo para todos os SQLs. Medir também as perdas da síntese sobre a cobertura de 2025.
 
 **Decisão de entrega** · Manter o chat atual. As duas revisões perderam acertos e o diagnóstico não mostrou benefício incremental claro. Preservar o teste de recusa do protocolo 6.2 para a comparação planejada.

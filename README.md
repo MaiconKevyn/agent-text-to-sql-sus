@@ -808,6 +808,8 @@ A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadore
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
+Na [triagem híbrida](eval/SELECAO_HIBRIDA.md), consultar o Decisions em 529 SQLs inconclusivos recuperou os mesmos três acertos das regras. Com um filtro estrutural exploratório, o Luna recuperou quatro acertos em 124 revisões. Nenhuma resposta piorou nas seleções fixas.
+
 Na [seleção com orçamento igual](eval/SELECAO_REVISAO.md), o Luna corrigiu seis erros com 124 SQLs selecionados pelo Decisions e três com regras e preenchimento de vagas. Nenhum acerto piorou. Com quatro revisões por seletor, ambos recuperaram o mesmo erro. A comparação reutiliza revisões neutras já executadas.
 
 Na [revisão pareada dos 1.862 turnos](eval/REVISAO_PAREADA.md), sem recusa automática, o Luna corrigiu 21 erros e perdeu quatro acertos. Com o diagnóstico do Decisions, corrigiu 19 e perdeu quatro. O parecer não mostrou ganho adicional sobre a segunda leitura (−0,11 p.p., IC de 95% de −0,54 a +0,27).

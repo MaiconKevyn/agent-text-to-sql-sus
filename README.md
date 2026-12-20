@@ -777,6 +777,8 @@ No [piloto técnico 6.8.1](eval/ETAPA_6_8_1.md), Jev acertou 91/96 apresentaçõ
 
 Na [avaliação 6.8.2](eval/ETAPA_6_8_2.md), Jev e Decisions sinalizaram 7 das 27 falhas em 1.200 turnos gerados pelo Luna, com apenas três falhas em comum. Jev gerou 40 falsos positivos e Decisions 223. As regras sinalizaram uma falha e três aprovações. Em execuções separadas, Jev teve média de 193 ms e custo estimado de US$ 0,079 por mil chamadas medidas, contra 286 ms e US$ 0,159 do Decisions. O chat segue sem reparo automático por esses alertas.
 
+Na [etapa 6.8.3](eval/ETAPA_6_8_3.md), com 372 pares da v3.1 em três rodadas, Jev acertou 818/1.116 pares (73,30%), Decisions 591 (52,96%) e as regras 264 (23,66%). O acerto exige aceitar a referência e identificar a classe da alteração. Houve 49, 276 e três falsos positivos, respectivamente. As regras lideraram nos erros de tempo. Os rótulos são provisórios e a seleção formal aguarda revisão humana. Para recalcular os resultados sem API, rode `.venv/bin/python -m eval.resumo_683 eval/results/etapa_683`.
+
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.

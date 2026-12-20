@@ -13,7 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from eval import resultados  # noqa: E402
-from eval.run_eval import BENCHMARK, CONTROL, SNAPSHOT, decode, encode, metrics, sha  # noqa: E402
+from eval.run_eval import CONTROL, SNAPSHOTS, decode, encode, metrics, sha  # noqa: E402
 from eval.scoring import score, validate_cases  # noqa: E402
 from src.config import settings  # noqa: E402
 
@@ -28,7 +28,7 @@ def replay(report, archived=None):
     source = next(
         (
             p
-            for p in (BENCHMARK, settings.ground_truth_file, CONTROL)
+            for p in (*SNAPSHOTS, settings.ground_truth_file, CONTROL)
             if report["hashes"].get(f"eval/{p.name}") == sha(p)
         ),
         None,
@@ -74,10 +74,12 @@ def replay(report, archived=None):
 
 def revise(report, path):
     """Produz nova pontuação, preservando a rodada original e todas as predições."""
-    v3 = f"eval/{BENCHMARK.name}" in report["hashes"]
-    source = BENCHMARK if v3 else settings.ground_truth_file
+    source = next(
+        (p for p in SNAPSHOTS if f"eval/{p.name}" in report["hashes"]),
+        settings.ground_truth_file,
+    )
     spec = yaml.safe_load(source.read_text())
-    snapshot_path = SNAPSHOT if v3 else source.with_name("gold_snapshot.json")
+    snapshot_path = SNAPSHOTS.get(source, source.with_name("gold_snapshot.json"))
     snap = json.loads(snapshot_path.read_text(), object_hook=decode)
     if snap["sha256"] != sha(source) or snap["internacoes"] != report["base"][0]:
         raise ValueError("Snapshot desatualizado ou de outra população")

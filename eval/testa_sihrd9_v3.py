@@ -10,9 +10,9 @@ import yaml
 from eval.auditoria.auditar import inputs
 from eval.rescore import replay
 from eval.run_eval import (
-    BENCHMARK,
     LEVELS,
-    SNAPSHOT,
+    SNAPSHOTS,
+    V3,
     check_snapshot,
     decode,
     metrics,
@@ -31,10 +31,10 @@ from src.db import enforce_limit
 class BenchmarkV3(TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.spec = yaml.safe_load(BENCHMARK.read_text())
+        cls.spec = yaml.safe_load(V3.read_text())
         validate_cases(cls.spec["cases"])
         cls.cases = {c["id"]: c for c in cls.spec["cases"]}
-        cls.frozen = json.loads(SNAPSHOT.read_text(), object_hook=decode)["cases"]
+        cls.frozen = json.loads(SNAPSHOTS[V3].read_text(), object_hook=decode)["cases"]
         original, cls.gold = inputs()
         cls.original = {c["id"]: c for c in original}
 
@@ -66,7 +66,7 @@ class BenchmarkV3(TestCase):
 
     def test_reference_delta(self):
         changed = set()
-        check_snapshot(self.spec, 211824495, {})
+        check_snapshot(self.spec, 211824495, {}, V3)
         for k, c in self.cases.items():
             if not c.get("gold_sql"):
                 self.assertEqual(self.frozen[k]["rows"], [])
@@ -102,7 +102,7 @@ class BenchmarkV3(TestCase):
         rows = self.frozen[key]["rows"]
         self.assertEqual(rows, sorted(rows, key=lambda r: (-r[2] / r[1], r[0])))
         with self.assertRaisesRegex(ValueError, key):
-            check_snapshot(self.spec, 211824495, {key: rows[::-1]})
+            check_snapshot(self.spec, 211824495, {key: rows[::-1]}, V3)
         self.assertFalse(
             score(self.cases[key], {"action": "sql", "answer": "ok"}, rows, rows[::-1])[
                 "correct"
@@ -189,7 +189,7 @@ class BenchmarkV3(TestCase):
                 "results": results,
                 "n_cases": len(results),
                 "gold_rows": rows,
-                "hashes": {"eval/" + BENCHMARK.name: sha(BENCHMARK)},
+                "hashes": {"eval/" + V3.name: sha(V3)},
             }
         )
         self.assertTrue(all(r["correct"] for r in replayed))

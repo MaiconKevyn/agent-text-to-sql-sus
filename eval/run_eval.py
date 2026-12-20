@@ -34,8 +34,10 @@ from src.config import settings  # noqa: E402
 from src.db import Database  # noqa: E402
 from src.schema_context import load_schema  # noqa: E402
 
-BENCHMARK = Path(__file__).with_name("sihrd9_v3.yaml")
-SNAPSHOT = BENCHMARK.with_name("gold_v3.json")
+V3 = Path(__file__).with_name("sihrd9_v3.yaml")
+BENCHMARK = V3.with_name("sihrd9_v31.yaml")
+SNAPSHOT = BENCHMARK.with_name("gold_v31.json")
+SNAPSHOTS = {V3: V3.with_name("gold_v3.json"), BENCHMARK: SNAPSHOT}
 LEVELS = ("facil", "media", "dificil", "muito_dificil")
 CONTROL = Path(__file__).with_name("controle.yaml")
 
@@ -56,12 +58,12 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_snapshot(spec, population, gold):
+def check_snapshot(spec, population, gold, path=BENCHMARK):
     """Confere o conjunto inteiro e os resultados do recorte antes da inferência."""
-    snapshot = json.loads(SNAPSHOT.read_text(), object_hook=decode)
+    snapshot = json.loads(SNAPSHOTS[path].read_text(), object_hook=decode)
     frozen = snapshot["cases"]
     if (
-        snapshot["sha256"] != sha(BENCHMARK)
+        snapshot["sha256"] != sha(path)
         or snapshot["internacoes"] != population
         or snapshot["benchmark"] != spec["version"]
         or set(frozen) != {c["id"] for c in spec["cases"]}
@@ -194,22 +196,53 @@ def main():
     group.add_argument(
         "--controle", action="store_true", help="controle inicial histórico (12 casos)"
     )
+    group.add_argument(
+        "--v3", action="store_true", help="versão 3.0 histórica (330 casos)"
+    )
+    group.add_argument(
+        "--reserva", action="store_true", help="seis consultas médias da reserva"
+    )
+    group.add_argument(
+        "--comportamento", action="store_true", help="16 recusas e 7 esclarecimentos"
+    )
     args = ap.parse_args()
     if args.workers < 1 or (args.limit is not None and args.limit < 1):
         ap.error("workers e limit devem ser positivos")
     if args.model:
         for name in ("sql_model", "answer_model"):
             object.__setattr__(settings, name, args.model)
-    path = (
-        CONTROL
-        if args.controle
-        else settings.ground_truth_file
-        if args.v2
-        else BENCHMARK
-    )
+    path = BENCHMARK
+    if args.controle:
+        path = CONTROL
+    elif args.v2:
+        path = settings.ground_truth_file
+    elif (
+        args.v3
+        or args.reserva
+        or args.comportamento
+        or args.acao in ("recusar", "esclarecer")
+        or args.recusa == "apenas"
+    ):
+        path = V3
     spec = yaml.safe_load(path.read_text(encoding="utf-8"))
     cases = spec["cases"]
     validate_cases(cases)
+    benchmark = spec["version"]
+    if args.reserva:
+        benchmark += "-reserva"
+        ids = set(yaml.safe_load(BENCHMARK.read_text())["reserved"])
+        cases = [c for c in cases if c["id"] in ids]
+        if (
+            len(ids) != 6
+            or len(cases) != 6
+            or any(
+                c["difficulty"] != "media" or expected_action(c) != "sql" for c in cases
+            )
+        ):
+            ap.error("Reserva inválida")
+    elif args.comportamento:
+        benchmark += "-comportamento"
+        cases = [c for c in cases if expected_action(c) != "sql"]
     total = len(cases)
     if args.recusa != "inclui":
         cases = [
@@ -244,7 +277,7 @@ def main():
         root = Path(__file__).resolve().parents[1]
         sources = [
             path,
-            *([SNAPSHOT] if path == BENCHMARK else []),
+            *([SNAPSHOTS[path]] if path in SNAPSHOTS else []),
             settings.schema_file,
             Path(__file__),
             Path(__file__).with_name("scoring.py"),
@@ -255,9 +288,9 @@ def main():
             "SELECT count(*),min(dt_saida),max(dt_saida) FROM internacao"
         ).rows[0]
         gold = references(db, cases)
-        if path == BENCHMARK:
-            check_snapshot(spec, db_info[0], gold)
-            print("Resultados conferidos com o snapshot v3.", flush=True)
+        if path in SNAPSHOTS:
+            check_snapshot(spec, db_info[0], gold, path)
+            print(f"Resultados conferidos com {SNAPSHOTS[path].name}.", flush=True)
         print(
             f"{len(gold)} referências executadas. Sobreposição literal: {overlap}",
             flush=True,
@@ -289,7 +322,7 @@ def main():
         model=settings.sql_model,
         answer_model=settings.answer_model,
         workers=args.workers,
-        benchmark=spec["version"],
+        benchmark=benchmark,
         hashes=hashes,
         base=db_info,
         duckdb=duckdb.__version__,

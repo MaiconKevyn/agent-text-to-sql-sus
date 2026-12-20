@@ -719,8 +719,9 @@ src/
 knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 
 eval/
-  sihrd9_v3.yaml       referência ativa com 330 casos e quatro níveis
-  gold_v3.json         resultados congelados da versão ativa
+  sihrd9_v31.yaml      400 perguntas SQL, 100 por nível
+  gold_v31.json        resultados congelados da versão ativa
+  sihrd9_v3.yaml       330 casos históricos, incluindo a reserva e o comportamento
   ground_truth.yaml    272 casos históricos de desenvolvimento da v2.2
   geografia_42.yaml    90 cenários sobre localização e cobertura
   auditoria/           perfil da base e revisão de 338 perguntas anteriores
@@ -779,9 +780,11 @@ A cada mudança, revise este artigo no Solaris e atualize as seções afetadas. 
 
 ## Avaliação
 
-O [benchmark SIHRD9 v3.0](eval/sihrd9_v3.yaml) reúne 307 consultas, 16 recusas
-e sete esclarecimentos. A [etapa 5.3](eval/ETAPA_5_3.md) documenta a consolidação
-dos 338 casos anteriores, as correções e os quatro níveis de dificuldade.
+O [benchmark SIHRD9 v3.1](eval/sihrd9_v31.yaml) reúne 400 perguntas SQL, 100
+por nível de dificuldade. A [etapa 5.4](eval/ETAPA_5_4.md) documenta as 99 perguntas
+novas, a reserva de seis médias e a validação dos gabaritos no banco.
+As 16 recusas e os sete esclarecimentos podem ser avaliados com `--comportamento`.
+O recorte completo da [etapa 5.3](eval/ETAPA_5_3.md) continua disponível com `--v3`.
 Os experimentos das etapas 2 a 4 mantêm as referências históricas. Consulte o
 [guia de avaliação](eval/README.md) para selecionar a versão e o recorte.
 

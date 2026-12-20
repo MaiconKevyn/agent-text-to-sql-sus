@@ -6,11 +6,13 @@ Execute os comandos na raiz do repositório, após [configurar o projeto](../REA
 
 ## Conjunto ativo
 
-O padrão de `eval.run_eval` é o [SIHRD9 v3.0](sihrd9_v3.yaml). A [etapa 5.3](ETAPA_5_3.md) consolidou oito pares e classificou 330 casos. São 307 consultas SQL, 16 recusas e sete esclarecimentos. Os [gabaritos congelados](gold_v3.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.
+O padrão de `eval.run_eval` é o [SIHRD9 v3.1](sihrd9_v31.yaml), com 400 consultas SQL e 100 por nível. A [etapa 5.4](ETAPA_5_4.md) preservou 301 consultas, reservou seis médias e acrescentou 99 inéditas. Os [gabaritos congelados](gold_v31.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.
+
+As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comportamento`) ficam fora dos 400. Para reproduzir os 330 casos da [etapa 5.3](ETAPA_5_3.md), use `--v3` com os [resultados originais](gold_v3.json). O protocolo da [etapa 6.2](ETAPA_6_2.md) referencia essa versão histórica. As 400 perguntas da etapa 5.4 são de desenvolvimento e devem ficar fora dos testes cegos planejados.
 
 ## Referências históricas
 
-Os experimentos anteriores preservam as cinco fontes abaixo. Os 66 controles já estão incluídos na v3. Somá-los novamente duplicaria casos.
+Os experimentos anteriores preservam as cinco fontes abaixo. Os 66 controles já estão incluídos na v3.0. Somá-los novamente duplicaria casos.
 
 | Conjunto | Consultas | Recusas | Esclarecimentos | Finalidade |
 |---|---:|---:|---:|---|
@@ -32,7 +34,12 @@ O gabarito histórico de `gt_gt028` ordena as taxas já arredondadas. Ariranha e
 .venv/bin/python -m eval.run_eval --validar
 .venv/bin/python -m eval.run_eval --acao sql --nivel muito_dificil --validar
 
-# Desenvolvimento e controle inicial históricos
+.venv/bin/python -m eval.auditoria.validar_54
+.venv/bin/python -m eval.run_eval --reserva --validar
+.venv/bin/python -m eval.run_eval --comportamento --validar
+
+# Conjuntos históricos
+.venv/bin/python -m eval.run_eval --v3 --validar
 .venv/bin/python -m eval.run_eval --v2 --validar
 .venv/bin/python -m eval.run_eval --controle --validar
 .venv/bin/python eval/testa_painel_manual.py
@@ -45,7 +52,7 @@ Os próximos comandos fazem **chamadas pagas**. Escolha o teste da área modific
 
 ```bash
 .venv/bin/python -m eval.run_eval --controle --workers 4
-.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.0"
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.1"
 .venv/bin/python eval/testa_reflexao.py
 .venv/bin/python eval/testa_continuidade.py --completo
 .venv/bin/python eval/testa_investigacao.py
@@ -58,7 +65,7 @@ Os próximos comandos fazem **chamadas pagas**. Escolha o teste da área modific
 
 [run_eval.py](run_eval.py) valida os casos e executa os gabaritos antes da inferência. O modelo recebe somente a pergunta. [scoring.py](scoring.py) verifica a ação, as colunas exigidas, a associação entre valores, a multiplicidade das linhas e as ressalvas especificadas. A nota automática não substitui a revisão do texto.
 
-O [índice](results/indice.md) aponta para os resumos. Os relatórios completos com perguntas, consultas e respostas ficam locais. Com esses arquivos, `.venv/bin/python -m eval.rescore` recalcula a última medição sem chamadas pagas. [build_gold.py](build_gold.py) regrava somente o snapshot da v3 após uma mudança deliberada no conjunto. Investigue qualquer divergência antes de regenerar os resultados.
+O [índice](results/indice.md) aponta para os resumos. Os relatórios completos com perguntas, consultas e respostas ficam locais. Com esses arquivos, `.venv/bin/python -m eval.rescore` recalcula a última medição sem chamadas pagas. [build_gold.py](build_gold.py) regrava somente o snapshot da v3.1 após uma mudança deliberada no conjunto. Investigue qualquer divergência antes de regenerar os resultados.
 
 ## Comparações pareadas
 

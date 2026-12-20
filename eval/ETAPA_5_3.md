@@ -1,6 +1,6 @@
 # Etapa 5.3 · Gabaritos e dificuldade do SIHRD9 v3.0
 
-A [versão ativa](sihrd9_v3.yaml) contém **330 casos**, dos quais 307 exigem SQL, 16 exigem recusa e sete exigem esclarecimento. Todas as perguntas vêm das cinco fontes da [auditoria de 338 casos](auditoria/README.md). Oito variantes passaram a apontar para perguntas existentes. A [classificação por ID](classificacao_53.csv) mostra o nível anterior, o nível atual, o motivo predominante e o enunciado vigente. Para contar os casos da v3 nessa tabela, filtre por `situacao=ativo`.
+A [versão 3.0](sihrd9_v3.yaml) contém **330 casos**, dos quais 307 exigem SQL, 16 exigem recusa e sete exigem esclarecimento. Todas as perguntas vêm das cinco fontes da [auditoria de 338 casos](auditoria/README.md). Oito variantes passaram a apontar para perguntas existentes. A [classificação por ID](classificacao_53.csv) mostra o nível anterior, o nível atual, o motivo predominante e o enunciado vigente. Para contar os casos da v3 nessa tabela, filtre por `situacao=ativo`.
 
 Os [resultados esperados](gold_v3.json) foram obtidos no DuckDB local, com 211.824.495 internações. A referência de cada consulta é o resultado da execução do SQL. A avaliação admite outras implementações que reproduzam o resultado segundo o [contrato](scoring.py). O nível descreve a tarefa. Não foi estimado a partir dos acertos de um modelo.
 
@@ -66,9 +66,9 @@ Ações e valores foram conferidos com o [histórico](auditoria/casos.csv) e as 
 ```bash
 .venv/bin/python -m unittest discover -s eval -p 'testa_*.py'
 .venv/bin/python -m eval.auditoria.validar
-.venv/bin/python -m eval.run_eval --validar
-.venv/bin/python -m eval.run_eval --acao sql --nivel muito_dificil --validar
-.venv/bin/python -m eval.run_eval --acao esclarecer --validar
+.venv/bin/python -m eval.run_eval --v3 --validar
+.venv/bin/python -m eval.run_eval --v3 --acao sql --nivel muito_dificil --validar
+.venv/bin/python -m eval.run_eval --v3 --acao esclarecer --validar
 ```
 
 A validação executa os SQLs do recorte e confere o hash da especificação, a população, os IDs, as ações e as linhas do snapshot. A geração inicial e a segunda execução completa coincidiram em todas as 307 consultas. Os [testes da v3](testa_sihrd9_v3.py) também verificam a origem dos IDs, a pontuação de saídas congeladas e os casos de regressão. A reprodução de uma pontuação com respostas simuladas testa o avaliador e não mede o agente.

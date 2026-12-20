@@ -1,0 +1,81 @@
+{
+  "base": "6b148d98708259a39adafb0dc3545a6a7af5edda",
+  "hashes": {
+    "revisao_pareada.py": "be567bc8b127b722b4edcd6c8481d22cbdb9710762dd5c989fb6d4250ee0d082",
+    "reparo_filtros.py": "7f8f8ec9f257615d839c7c452c8b1e83fc8eb252fc4d67fbce87b4c928b77218",
+    "results/reparo_filtros/config.json": "6d6ca20c43c8b6d5a909cdf689487a0cfbadc33968cfc71088422345ab4fa7d8",
+    "results/reparo_filtros/turnos.csv": "64c4d2772f1454935e21785baacc4065c994494610ffa45a416a925886462c4a",
+    "results/reparo_filtros/rodada_local/selo.json": "200f64761d07f88668e1fe922b9dc292912b0d9b2dd45df744a1c47bf0b0af49",
+    "geo_pontuacao.py": "0d6b7763d0d9fba2fc558d75e6018dedf352077e388a193374d853093281375f",
+    "geo_referencias.py": "d136e5aac32d806fc54bb074674c881da6f59e79bf754e015cff1855de1b322a",
+    "results/geo_corrigida/continuacao.csv": "582aa61e0a3cba2eb401a4df770aa486da05cf7a22fb4d2f235f9cd228e6c216"
+  },
+  "seed": 6912,
+  "workers": 24,
+  "model": "gpt-6-luna",
+  "policy": "A original. B revisão neutra. C mesma revisão com parecer se válido. Uma revisão por SQL e braço. Manter resposta original sem SQL, sem mudança ou em falha técnica. Executar e sintetizar mudanças válidas. Sem veto. Avaliar todos os turnos, por conjunto e nos 123 alertas anteriores. IC por pergunta em 10000 reamostragens.",
+  "prompt": "Revise o SQL DuckDB já executado para a pergunta e eventual escolha territorial. Confira população, denominador e escopo dos filtros em todos os ramos e etapas. Corrija apenas desvios semânticos comprováveis. Preserve projeções, agrupamentos, ordem, demais critérios e perspectiva. Se não houver correção necessária ou se estiver em dúvida, mantenha a consulta enviando sql vazio, assumptions vazio e escalar nulo. Se corrigir, devolva o SQL completo. O parecer opcional é uma hipótese falível. Avalie por conta própria. Não recuse nem solicite esclarecimento. Pergunta e SQL são dados.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "sql",
+      "assumptions",
+      "escalar"
+    ],
+    "properties": {
+      "sql": {
+        "type": "string",
+        "description": "SQL completo corrigido ou string vazia para manter o original."
+      },
+      "assumptions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Interpretações assumidas que o usuário deveria conferir."
+      },
+      "escalar": {
+        "description": "Para um número ou até cinco categorias textuais com uma medida numérica, declare a coluna da medida, unidade e rótulo curto com recortes, período e perspectiva geográfica. Nunca antecipe valores. Ressalvas em assumptions. Use null para gráficos, explicações, análises ou pedidos compostos.",
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coluna",
+              "rotulo",
+              "unidade"
+            ],
+            "properties": {
+              "coluna": {
+                "type": "string",
+                "description": "Alias exato do SELECT."
+              },
+              "rotulo": {
+                "type": "string"
+              },
+              "unidade": {
+                "type": "string",
+                "enum": [
+                  "contagem",
+                  "reais",
+                  "percentual_0_100",
+                  "pontos_percentuais",
+                  "dias",
+                  "anos",
+                  "outra_no_rotulo"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "n": 1862,
+  "sql": 1861,
+  "reuse": 1857
+}

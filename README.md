@@ -719,7 +719,9 @@ src/
 knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 
 eval/
-  ground_truth.yaml    272 casos de desenvolvimento
+  sihrd9_v3.yaml       referência ativa com 330 casos e quatro níveis
+  gold_v3.json         resultados congelados da versão ativa
+  ground_truth.yaml    272 casos históricos de desenvolvimento da v2.2
   geografia_42.yaml    90 cenários sobre localização e cobertura
   auditoria/           perfil da base e revisão de 338 perguntas anteriores
   run_eval.py          avaliação sobre a base SIHRD9
@@ -775,10 +777,11 @@ A cada mudança, revise este artigo no Solaris e atualize as seções afetadas. 
 
 ## Avaliação
 
-O [benchmark SIHRD9 v2.2](eval/ground_truth.yaml) contém 266 consultas e seis
-recusas. Quatro conjuntos de controle somam 66 perguntas. O [guia de
-avaliação](eval/README.md) reúne comandos, gabaritos, resultados e as limitações
-para reproduzir as comparações históricas.
+O [benchmark SIHRD9 v3.0](eval/sihrd9_v3.yaml) reúne 307 consultas, 16 recusas
+e sete esclarecimentos. A [etapa 5.3](eval/ETAPA_5_3.md) documenta a consolidação
+dos 338 casos anteriores, as correções e os quatro níveis de dificuldade.
+Os experimentos das etapas 2 a 4 mantêm as referências históricas. Consulte o
+[guia de avaliação](eval/README.md) para selecionar a versão e o recorte.
 
 A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
 e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.

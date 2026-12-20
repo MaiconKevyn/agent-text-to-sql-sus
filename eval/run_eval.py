@@ -34,6 +34,9 @@ from src.config import settings  # noqa: E402
 from src.db import Database  # noqa: E402
 from src.schema_context import load_schema  # noqa: E402
 
+BENCHMARK = Path(__file__).with_name("sihrd9_v3.yaml")
+SNAPSHOT = BENCHMARK.with_name("gold_v3.json")
+LEVELS = ("facil", "media", "dificil", "muito_dificil")
 CONTROL = Path(__file__).with_name("controle.yaml")
 
 
@@ -43,8 +46,45 @@ def encode(v):
     return str(v)
 
 
+def decode(obj):
+    if set(obj) == {"decimal"}:
+        return Decimal(obj["decimal"])
+    return obj
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_snapshot(spec, population, gold):
+    """Confere o conjunto inteiro e os resultados do recorte antes da inferência."""
+    snapshot = json.loads(SNAPSHOT.read_text(), object_hook=decode)
+    frozen = snapshot["cases"]
+    if (
+        snapshot["sha256"] != sha(BENCHMARK)
+        or snapshot["internacoes"] != population
+        or snapshot["benchmark"] != spec["version"]
+        or set(frozen) != {c["id"] for c in spec["cases"]}
+    ):
+        raise ValueError("Snapshot v3 desatualizado, incompleto ou de outra população")
+    for case in spec["cases"]:
+        k = case["id"]
+        target = frozen[k]
+        if case.get("difficulty") not in LEVELS or not case.get("criterion"):
+            raise ValueError(f"Dificuldade ou critério ausente em {k}")
+        if target["action"] != expected_action(case) or target["n_rows"] != len(
+            target["rows"]
+        ):
+            raise ValueError(f"Contrato divergente em {k}")
+        if k in gold:
+            ok, mode = results_match(
+                target["rows"],
+                gold[k],
+                case.get("ordered", False),
+                decimal_places=case.get("decimal_places"),
+            )
+            if not ok or mode != "exato":
+                raise ValueError(f"Resultado divergente em {k} ({mode})")
 
 
 def evaluate(agent, case, gold, examples):
@@ -56,7 +96,9 @@ def evaluate(agent, case, gold, examples):
         with collect() as stages:
             rec["stages"] = stages
             if case.get("history"):
-                out = agent.ask(case["question"], history=[Turn(**t) for t in case["history"]])
+                out = agent.ask(
+                    case["question"], history=[Turn(**t) for t in case["history"]]
+                )
             else:
                 out = agent.ask(case["question"])
     except Exception as exc:
@@ -101,6 +143,15 @@ def metrics(results):
     categories = defaultdict(list)
     for r in results:
         categories[r["category"]].append(r["correct"])
+    difficulty = {}
+    for label in LEVELS:
+        group = [r for r in sql if r.get("difficulty") == label]
+        if group:
+            difficulty[label] = {
+                "n": len(group),
+                "result_ok": sum(bool(r["result_ok"]) for r in group),
+                "correct": sum(r["correct"] for r in group),
+            }
     times = [r["elapsed_s"] for r in results]
     return dict(
         n_cases=len(results),
@@ -111,6 +162,7 @@ def metrics(results):
         clarification_accuracy=rate(clarifications),
         action_accuracy=rate(results, "action_ok"),
         outside_prompt_accuracy=rate([r for r in results if not r["in_prompt"]]),
+        sql_by_difficulty=difficulty,
         by_category={k: [sum(v), len(v)] for k, v in sorted(categories.items())},
         median_s=median(times),
         p95_s=quantiles(times, n=100, method="inclusive")[94]
@@ -123,6 +175,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--category")
+    ap.add_argument("--nivel", choices=LEVELS)
+    ap.add_argument("--acao", choices=("sql", "recusar", "esclarecer"))
     ap.add_argument("--ids", help="IDs separados por vírgula")
     ap.add_argument("--model", help="sobrescreve SQL_MODEL e ANSWER_MODEL")
     ap.add_argument("--workers", type=int, default=8)
@@ -133,8 +187,12 @@ def main():
     ap.add_argument(
         "--validar", action="store_true", help="somente pré-validação local"
     )
-    ap.add_argument(
-        "--controle", action="store_true", help="somente lote de controle separado"
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument(
+        "--v2", action="store_true", help="desenvolvimento histórico v2.2"
+    )
+    group.add_argument(
+        "--controle", action="store_true", help="controle inicial histórico (12 casos)"
     )
     args = ap.parse_args()
     if args.workers < 1 or (args.limit is not None and args.limit < 1):
@@ -142,7 +200,13 @@ def main():
     if args.model:
         for name in ("sql_model", "answer_model"):
             object.__setattr__(settings, name, args.model)
-    path = CONTROL if args.controle else settings.ground_truth_file
+    path = (
+        CONTROL
+        if args.controle
+        else settings.ground_truth_file
+        if args.v2
+        else BENCHMARK
+    )
     spec = yaml.safe_load(path.read_text(encoding="utf-8"))
     cases = spec["cases"]
     validate_cases(cases)
@@ -153,6 +217,10 @@ def main():
             for c in cases
             if (expected_action(c) == "recusar") == (args.recusa == "apenas")
         ]
+    if args.acao:
+        cases = [c for c in cases if expected_action(c) == args.acao]
+    if args.nivel:
+        cases = [c for c in cases if c.get("difficulty") == args.nivel]
     if args.category:
         cases = [c for c in cases if c["category"] == args.category]
     if args.ids:
@@ -176,6 +244,7 @@ def main():
         root = Path(__file__).resolve().parents[1]
         sources = [
             path,
+            *([SNAPSHOT] if path == BENCHMARK else []),
             settings.schema_file,
             Path(__file__),
             Path(__file__).with_name("scoring.py"),
@@ -186,6 +255,9 @@ def main():
             "SELECT count(*),min(dt_saida),max(dt_saida) FROM internacao"
         ).rows[0]
         gold = references(db, cases)
+        if path == BENCHMARK:
+            check_snapshot(spec, db_info[0], gold)
+            print("Resultados conferidos com o snapshot v3.", flush=True)
         print(
             f"{len(gold)} referências executadas. Sobreposição literal: {overlap}",
             flush=True,

@@ -159,6 +159,19 @@ def escrever_resumo(pasta: Path, dados: dict, comando: str, nota: str = "") -> P
     ):
         linhas.append(f"| {cat} | {pct(ok, total)} |")
 
+    if dados.get("sql_by_difficulty"):
+        linhas += [
+            "",
+            "## Consultas por dificuldade",
+            "",
+            "| Nível | Resultado SQL | Resultado e texto |",
+            "|---|---:|---:|",
+        ]
+        for level, counts in dados["sql_by_difficulty"].items():
+            n = counts["n"]
+            linhas.append(
+                f"| {level} | {pct(counts['result_ok'], n)} | {pct(counts['correct'], n)} |"
+            )
     if falhas:
         linhas += ["", f"## Falhas · {len(falhas)}", ""]
         for x in falhas:

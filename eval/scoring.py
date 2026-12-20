@@ -179,7 +179,10 @@ def validate_cases(cases):
             raise ValueError(f"Precisão inválida em {key}")
         aliases = c.get("label_aliases", {})
         if not isinstance(aliases, dict) or not all(
-            isinstance(v, str) and v.strip() for pair in aliases.items() for v in pair
+            isinstance(label, str)
+            and label.strip()
+            and ((isinstance(value, str) and value.strip()) or type(value) is int)
+            for label, value in aliases.items()
         ):
             raise ValueError(f"Equivalências inválidas em {key}")
         for group in c.get("answer_must_mention", []):

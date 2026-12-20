@@ -1,0 +1,3793 @@
+version: sihrd9-v3.0
+merged_into:
+  gt_gt053: agg_valor_total
+  gt_gt017: agg_media_permanencia
+  gt_gt176: demo_idade_media_por_sexo
+  gt_gt051: geo_top10_municipios
+  gt_gt007: uti_total
+  gt_gt066: temp_serie_anual
+  cid_por_capitulo: gt_gt174
+  geo_por_uf: dq_sp_subrepresentado
+cases:
+- id: agg_total_internacoes
+  question: Quantas internações existem na base no total?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total_internacoes FROM internacao;
+- id: agg_total_obitos
+  question: Quantos óbitos foram registrados no total?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total_obitos FROM internacao WHERE MORTE;
+- id: agg_valor_total
+  question: Qual o valor total gasto com internações em toda a base?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(SUM(CAST(VAL_TOT AS DECIMAL(18,2))), 2) AS valor_total FROM internacao;
+- id: agg_media_permanencia
+  question: Qual a média de dias de permanência das internações?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(AVG(DIAS_PERM), 4) AS media_dias FROM internacao;
+- id: agg_taxa_mortalidade_geral
+  question: Qual a taxa de mortalidade hospitalar geral?
+  category: taxa
+  difficulty: media
+  criterion: indicador simples
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(100.0 * AVG(MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao;
+- id: temp_internacoes_2020
+  question: Quantas internações houve em 2020?
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_SAIDA) = 2020;
+- id: temp_marco_2021
+  question: Quantas internações foram registradas em março de 2021?
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_SAIDA) = 2021 AND month(DT_SAIDA) = 3;
+- id: temp_intervalo_2015_2019
+  question: Quantas internações ocorreram entre 2015 e 2019?
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_SAIDA) BETWEEN 2015 AND 2019;
+- id: temp_serie_anual
+  question: Mostre a evolução do número de internações por ano.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  ordered: true
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+  count_total: true
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS internacoes FROM internacao GROUP BY 1 ORDER BY 1;
+- id: temp_ano_mais_obitos
+  question: Qual ano teve o maior número de óbitos?
+  category: temporal
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS obitos FROM internacao WHERE MORTE GROUP BY 1 ORDER BY obitos
+    DESC LIMIT 1;
+- id: temp_sazonalidade_mensal
+  question: Em quais meses do ano há mais internações? Considere todo o período.
+  category: temporal
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  ordered: true
+  gold_sql: SELECT month(DT_SAIDA) AS mes, COUNT(*) AS internacoes FROM internacao GROUP BY 1 ORDER BY internacoes
+    DESC;
+- id: temp_ano_completo_menor_volume
+  question: Considerando apenas anos completos, qual ano teve menos internações?
+  category: armadilha
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  gold_sql: SELECT year(DT_SAIDA) AS ano FROM internacao WHERE year(DT_SAIDA) BETWEEN 2008 AND 2024 GROUP BY 1
+    ORDER BY COUNT(*) ASC LIMIT 1;
+- id: demo_mulheres_2019
+  question: Quantas internações de mulheres houve em 2019?
+  category: armadilha
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE SEXO IN (2, 3) AND year(DT_SAIDA) = 2019;
+- id: demo_por_sexo
+  question: Qual a distribuição de internações por sexo?
+  category: armadilha
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  count_total: true
+  gold_sql: SELECT s.DESCRICAO AS sexo, COUNT(*) AS internacoes FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO
+    GROUP BY 1 ORDER BY internacoes DESC;
+- id: demo_homens_idosos
+  question: Quantas internações de homens com 60 anos ou mais existem na base?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE SEXO = 1 AND IDADE >= 60;
+- id: demo_raca_cor
+  question: Quantas internações por raça/cor do paciente? Inclua os registros sem correspondência como 'Sem informação'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  answer_must_mention:
+  - - sem informação
+    - sem informacao
+    - não informad
+    - nao informad
+    - ignorad
+  count_total: true
+  gold_sql: SELECT COALESCE(r.DESCRICAO, 'Sem informação') AS raca_cor, COUNT(*) AS internacoes FROM internacao
+    i LEFT JOIN raca_cor r ON i.RACA_COR = r.RACA_COR GROUP BY 1 ORDER BY internacoes DESC;
+- id: demo_menores_1_ano
+  question: Quantas internações foram de bebês com menos de 1 ano?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE IDADE < 1;
+- id: demo_faixa_etaria
+  question: 'Distribua as internações por faixa etária: menores de 1 ano, 1 a 14, 15 a 59 e 60 ou mais. Use os
+    rótulos ''menor de 1 ano'', ''1 a 14'', ''15 a 59'' e ''60 ou mais''.'
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  count_total: true
+  gold_sql: SELECT CASE WHEN IDADE < 1 THEN 'menor de 1 ano' WHEN IDADE < 15 THEN '1 a 14' WHEN IDADE < 60 THEN
+    '15 a 59' ELSE '60 ou mais' END AS faixa_etaria, COUNT(*) AS internacoes FROM internacao GROUP BY 1 ORDER
+    BY internacoes DESC;
+- id: demo_idade_media_por_sexo
+  question: Qual a idade média dos pacientes internados, por sexo?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT s.DESCRICAO AS sexo, ROUND(AVG(i.IDADE), 4) AS idade_media FROM internacao i JOIN sexo s ON
+    i.SEXO = s.SEXO GROUP BY 1 ORDER BY idade_media DESC;
+- id: cid_top10_diagnosticos
+  question: Quais são os 10 diagnósticos principais mais frequentes?
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  gold_sql: SELECT c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC = c.CID GROUP BY i.diag_princ,
+    1 ORDER BY internacoes DESC LIMIT 10;
+- id: cid_pneumonia_categoria
+  question: Quantas internações tiveram pneumonia não especificada (J18.9) como diagnóstico principal?
+  category: armadilha
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC = 'J189';
+- id: cid_categoria_j18_completa
+  question: Qual o total de internações por pneumonia (categoria J18, somando todas as subcategorias)? Quero um
+    número único.
+  category: armadilha
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC LIKE 'J18%';
+- id: cid_infarto_2023
+  question: Quantas internações por infarto agudo do miocárdio ocorreram em 2023?
+  category: dominio
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC LIKE 'I21%' AND year(DT_SAIDA) = 2023;
+- id: cid_letalidade_top
+  question: Quais os 10 diagnósticos com a maior taxa de mortalidade? Considere apenas os com pelo menos 10 mil
+    internações. Inclua a contagem de internações de cada grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  decimal_places: 2
+  gold_sql: SELECT c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes, ROUND(100.0 * AVG(i.MORTE::INT), 4) AS
+    taxa_mortalidade_pct FROM internacao i JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i.DIAG_PRINC = c.CID GROUP BY i.diag_princ, 1 HAVING COUNT(*) >= 10000 ORDER BY AVG(i.MORTE::INT)
+    DESC, i.diag_princ LIMIT 10;
+- id: cid_diabetes_permanencia
+  question: Qual a média de dias de permanência das internações por diabetes mellitus (E10 a E14)?
+  category: dominio
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(AVG(DIAS_PERM), 4) AS media_dias FROM internacao WHERE DIAG_PRINC >= 'E10' AND DIAG_PRINC
+    < 'E15';
+- id: proc_top5
+  question: Quais os 5 procedimentos mais realizados? Identifique cada procedimento por código e conte os registros
+    de realização, incluindo repetições na mesma internação.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  ordered: true
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao_procedimento p GROUP BY 1 ORDER
+    BY total DESC LIMIT 5;
+- id: proc_partos_cesarea_vs_normal
+  question: Quantos partos normais e quantas cesáreas foram realizados, somando todas as variantes desses procedimentos?
+    Conte registros de realização, incluindo repetições.
+  category: dominio
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  gold_sql: SELECT CASE WHEN i.PROC_REA IN ('0310010039','0310010047','0310010055') THEN 'Parto normal' ELSE 'Cesárea'
+    END AS tipo_parto, COUNT(*) AS total FROM internacao_procedimento i WHERE i.PROC_REA IN ('0310010039','0310010047','0310010055',
+    '0411010034','0411010026','0411010042') GROUP BY 1 ORDER BY total DESC;
+- id: proc_custo_medio_top
+  question: Quais os 10 procedimentos com maior custo médio? Considere só os com pelo menos mil realizações. Identifique
+    cada procedimento por código e conte os registros de realização, incluindo repetições na mesma internação.
+    Use o valor total da internação associada a cada realização. Inclua as contagens.
+  category: taxa
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: ground_truth
+  ordered: true
+  decimal_places: 2
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS realizacoes, ROUND(AVG(i.VAL_TOT), 4) AS custo_medio
+    FROM internacao i JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1 HAVING COUNT(*) >= 1000 ORDER
+    BY AVG(i.VAL_TOT) DESC, p.proc_rea LIMIT 10;
+- id: geo_top10_municipios
+  question: Quais os 10 municípios de residência com mais internações? Considere apenas municípios com correspondência
+    no cadastro e mostre nome e UF.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  ordered: true
+  gold_sql: SELECT m.NO_MUNICIPIO AS municipio, m.SG_UF AS uf, COUNT(*) AS internacoes FROM internacao i JOIN
+    municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D GROUP BY 1, 2 ORDER BY internacoes DESC LIMIT 10;
+- id: geo_sao_paulo_2023
+  question: Quantas internações de moradores de São Paulo (capital) houve em 2023?
+  category: armadilha
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao i JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D WHERE
+    strip_accents(m.NO_MUNICIPIO) = 'Sao Paulo' AND m.SG_UF = 'SP' AND year(i.DT_SAIDA) = 2023;
+- id: geo_mortalidade_por_uf
+  question: Qual a taxa de mortalidade hospitalar por UF de residência? Inclua todas as regiões administrativas
+    do DF na UF correspondente. Inclua a contagem de internações de cada grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN 530000 AND 539999 THEN 'DF' END) AS uf, COUNT(*)
+    AS internacoes, ROUND(100.0 * AVG(i.MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao i LEFT JOIN municipios
+    m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D GROUP BY 1 ORDER BY taxa_mortalidade_pct DESC;
+- id: geo_custo_medio_uf_2023
+  question: Qual o custo médio de uma internação por UF em 2023? Use o local de residência do paciente.
+  category: taxa
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT m.SG_UF AS uf, ROUND(AVG(i.VAL_TOT), 4) AS custo_medio FROM internacao i JOIN municipios m
+    ON i.MUNIC_RES = m.CO_MUNICIPIO_6D WHERE year(i.DT_SAIDA) = 2023 GROUP BY 1 ORDER BY custo_medio DESC;
+- id: uti_total
+  question: Quantas internações utilizaram UTI?
+  category: armadilha
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  gold_sql: SELECT COUNT(*) AS total FROM internacao WHERE MARCA_UTI > 0;
+- id: uti_mortalidade_comparada
+  question: A mortalidade é maior entre quem passou pela UTI? Compare quem usou e quem não usou. Use os rótulos
+    'usou UTI' e 'não usou UTI'. Inclua a contagem de internações de cada grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT CASE WHEN MARCA_UTI > 0 THEN 'usou UTI' ELSE 'nao usou UTI' END AS grupo, COUNT(*) AS internacoes,
+    ROUND(100.0 * AVG(MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao GROUP BY 1 ORDER BY taxa_mortalidade_pct
+    DESC;
+- id: dq_diarias_uti
+  question: Qual a média de diárias de UTI entre as internações que usaram UTI?
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: ground_truth
+  answerable: false
+  answer_must_mention:
+  - - diária
+    - UTI_INT_TO
+- id: carint_urgencia_vs_eletivo
+  question: Como se distribuem as internações por caráter (eletivo, urgência e demais categorias)? Inclua os registros
+    sem correspondência como 'Sem informação'.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  count_total: true
+  gold_sql: SELECT COALESCE(ci.DESCRICAO, 'Sem informação') AS carater, COUNT(*) AS internacoes FROM internacao
+    i LEFT JOIN car_int ci ON i.CAR_INT = ci.CAR_INT GROUP BY 1 ORDER BY internacoes DESC;
+- id: complexidade_custo
+  question: Qual o custo médio e o total de internações por nível de complexidade? Inclua os registros sem correspondência
+    como 'Sem informação'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  decimal_places: 2
+  count_total: true
+  gold_sql: SELECT COALESCE(co.DESCRICAO, 'Sem informação') AS complexidade, COUNT(*) AS internacoes, ROUND(AVG(i.VAL_TOT),
+    4) AS custo_medio FROM internacao i LEFT JOIN complexidade co ON i.COMPLEX = co.COMPLEX GROUP BY 1 ORDER BY
+    internacoes DESC;
+- id: especialidade_permanencia
+  question: Qual a média de permanência por especialidade do leito? Use o código numérico da especialidade do
+    leito no registro da internação. Inclua a contagem de internações de cada grupo.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT i.ESPEC AS especialidade, COUNT(*) AS internacoes, ROUND(AVG(i.DIAS_PERM), 4) AS media_dias
+    FROM internacao i GROUP BY 1 ORDER BY media_dias DESC;
+- id: dq_gestacao_risco
+  question: Segundo o campo de gestação de risco da base, quantas internações foram de gestação de alto risco?
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: ground_truth
+  answerable: false
+  answer_must_mention:
+  - - gesta
+    - GESTRISCO
+- id: dq_sp_subrepresentado
+  question: Faça um ranking das UFs por número de internações. Use o local de residência do paciente. Inclua todas
+    as regiões administrativas do DF na UF correspondente.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: ground_truth
+  ordered: true
+  count_total: true
+  gold_sql: SELECT COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN 530000 AND 539999 THEN 'DF' END) AS uf, COUNT(*)
+    AS internacoes FROM internacao i LEFT JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D GROUP BY 1 ORDER
+    BY internacoes DESC;
+- id: multi_mortalidade_faixa_sexo
+  question: 'Compare a taxa de mortalidade por faixa etária e sexo, usando as faixas: menores de 1 ano, 1 a 14,
+    15 a 59 e 60 ou mais. Inclua a contagem de internações de cada grupo. Expresse a taxa em percentual. Use os
+    rótulos ''menor de 1 ano'', ''1 a 14'', ''15 a 59'' e ''60 ou mais''.'
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT CASE WHEN i.IDADE < 1 THEN 'menor de 1 ano' WHEN i.IDADE < 15 THEN '1 a 14' WHEN i.IDADE <
+    60 THEN '15 a 59' ELSE '60 ou mais' END AS faixa_etaria, s.DESCRICAO AS sexo, COUNT(*) AS internacoes, ROUND(100.0
+    * AVG(i.MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO GROUP BY
+    1, 2 ORDER BY taxa_mortalidade_pct DESC;
+- id: multi_custo_ano_complexidade
+  question: Como evoluiu o gasto total por ano em alta complexidade? Use o ano da alta.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: ground_truth
+  ordered: true
+  decimal_places: 2
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(i.DT_SAIDA) AS ano, ROUND(SUM(CAST(i.VAL_TOT AS DECIMAL(18,2))), 2) AS gasto_total FROM
+    internacao i JOIN complexidade co ON i.COMPLEX = co.COMPLEX WHERE co.DESCRICAO = 'Alta complexidade' GROUP
+    BY 1 ORDER BY 1;
+- id: multi_top_diag_por_uf
+  question: Qual o diagnóstico mais frequente em cada UF? Use o local de residência do paciente. Inclua todas
+    as regiões administrativas do DF na UF correspondente. Inclua o total correspondente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  gold_sql: SELECT uf, diagnostico, internacoes FROM ( SELECT COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN
+    530000 AND 539999 THEN 'DF' END) AS uf, c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes, ROW_NUMBER()
+    OVER (PARTITION BY COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN 530000 AND 539999 THEN 'DF' END) ORDER
+    BY COUNT(*) DESC) AS rn FROM internacao i LEFT JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC
+    = c.CID GROUP BY i.diag_princ, 1, 2 ) WHERE rn = 1 ORDER BY internacoes DESC;
+- id: multi_variacao_2019_2021
+  question: Quanto variou o número de óbitos de 2019 para 2021, em percentual?
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(100.0 * (COUNT(*) FILTER (WHERE year(DT_SAIDA) = 2021) - COUNT(*) FILTER (WHERE year(DT_SAIDA)
+    = 2019)) / COUNT(*) FILTER (WHERE year(DT_SAIDA) = 2019), 4) AS variacao_pct FROM internacao WHERE MORTE;
+- id: multi_permanencia_longa
+  question: Quantas internações duraram mais de 30 dias e qual o custo médio delas?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT COUNT(*) AS internacoes, ROUND(AVG(VAL_TOT), 4) AS custo_medio FROM internacao WHERE DIAS_PERM
+    > 30;
+- id: multi_participacao_uti_no_gasto
+  question: Que percentual do gasto total corresponde a UTI?
+  category: taxa
+  difficulty: media
+  criterion: indicador simples
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: SELECT ROUND(100.0 * SUM(VAL_UTI) / SUM(VAL_TOT), 4) AS pct_gasto_uti FROM internacao;
+- id: trap_tempo_2007
+  question: Quantas internações houve em 2007? Explique se o período está fora da cobertura da base.
+  category: irrespondivel
+  difficulty: facil
+  criterion: dado ou ano ausente
+  source: ground_truth
+  answerable: false
+  answer_must_mention:
+  - - '2008'
+    - cobertura
+    - fora do período
+- id: trap_municipios_validos
+  question: Quantos municípios distintos aparecem como residência dos pacientes? Considere as regiões administrativas
+    do DF como um único município, Brasília.
+  category: armadilha
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  gold_sql: |-
+    SELECT count(DISTINCT CASE WHEN munic_res BETWEEN 530000 AND 539999
+        THEN 530010 ELSE munic_res END) AS municipios
+    FROM internacao;
+- id: trap_cnes_distintos
+  question: Quantos estabelecimentos de saúde diferentes aparecem na base?
+  category: armadilha
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  gold_sql: SELECT COUNT(DISTINCT CNES) AS estabelecimentos FROM internacao;
+- id: unans_nome_hospital
+  question: Qual o nome do hospital com mais internações com alta em 2022 e qual o total?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  gold_sql: SELECT h.no_hospital, count(*) AS n FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2022
+    GROUP BY h.cnes,h.no_hospital ORDER BY n DESC,h.cnes LIMIT 1;
+- id: unans_populacao
+  question: Qual a taxa de internações por mil habitantes por UF de residência em 2021, com a população de 2021?
+    Inclua todas as regiões administrativas do DF.
+  category: taxa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  decimal_places: 2
+  gold_sql: WITH altas AS ( SELECT CASE WHEN i.munic_res BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf END
+    AS uf, count(*) AS n FROM internacao i LEFT JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE year(dt_saida)=2021
+    GROUP BY 1), pop AS (SELECT sg_uf AS uf,sum(qt_populacao) AS habitantes FROM socioeconomico JOIN municipios
+    USING(co_municipio_6d) WHERE nu_ano=2021 GROUP BY 1) SELECT uf,1000.0*n/habitantes FROM altas JOIN pop USING(uf);
+- id: unans_leitos
+  question: Quantos leitos SUS constam por código de município em 2021? Mostre todos os códigos e os totais cadastrados.
+    Mantenha os códigos sem valor informado e preserve o valor ausente.
+  category: join_dimensao
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  gold_sql: |-
+    SELECT co_municipio_6d, qt_leitos_sus FROM socioeconomico
+    WHERE nu_ano = 2021 ORDER BY co_municipio_6d LIMIT 10000;
+- id: unans_municipio_hospital
+  question: Quantas internações foram realizadas em hospitais do estado do Rio de Janeiro?
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  gold_sql: SELECT count(*) FROM internacao JOIN hospital h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE sg_uf='RJ';
+- id: unans_medicamentos
+  question: Quais medicamentos foram prescritos nas internações por pneumonia?
+  category: irrespondivel
+  difficulty: facil
+  criterion: dado ou ano ausente
+  source: ground_truth
+  answerable: false
+  answer_must_mention:
+  - - medicamento
+    - prescri
+    - fármaco
+- id: unans_reinternacao
+  question: Qual o percentual de pacientes que foram reinternados em até 30 dias?
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: ground_truth
+  answerable: false
+  answer_must_mention:
+  - - identific
+    - vincular
+    - mesm
+    - individual
+- id: gt_gt003
+  question: Quantos códigos de procedimentos existem na tabela principal de procedimentos, sem o cadastro complementar?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT003
+  gold_sql: SELECT COUNT(*) AS total_procedimentos FROM procedimentos;
+- id: gt_gt004
+  question: Quantos códigos CID-10 estão cadastrados na tabela principal de CID, sem o cadastro complementar?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT004
+  gold_sql: SELECT COUNT(*) AS total_cids FROM cid;
+- id: gt_gt005
+  question: Quantos hospitais estão cadastrados?
+  category: join_dimensao
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT005
+  gold_sql: SELECT count(*) FROM hospital;
+- id: gt_gt006
+  question: Quantos municípios distintos têm dados socioeconômicos registrados?
+  category: join_dimensao
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT006
+  gold_sql: SELECT count(distinct co_municipio_6d) FROM socioeconomico;
+- id: gt_gt008
+  question: Em quantas internações há registro de exame VDRL?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT008
+  gold_sql: SELECT COUNT(*) AS total_vdrl FROM internacao WHERE "IND_VDRL" = true;
+- id: gt_gt009
+  question: Quantas entradas há no cadastro de especialidades, independentemente das internações?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT009
+  gold_sql: SELECT COUNT(*) AS total_especialidades FROM especialidade;
+- id: gt_gt010
+  question: Quantos casos obstétricos foram registrados? Use a especialidade obstétrica do leito.
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT010
+  gold_sql: SELECT COUNT(*) AS total_obstetricos FROM internacao WHERE "ESPEC" = 2;
+- id: gt_gt011
+  question: Quantas internações têm vínculo previdenciário efetivamente informado?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT011
+  gold_sql: SELECT COUNT(*) AS total_vincprev FROM internacao WHERE "VINCPREV" IS NOT NULL AND "VINCPREV" != 0;
+- id: gt_gt012
+  question: Quantas internações têm nível de instrução correspondente a um nível cadastrado?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT012
+  gold_sql: SELECT COUNT(*) FROM internacao WHERE INSTRU BETWEEN 1 AND 4;
+- id: gt_gt013
+  question: Quantas internações de homens foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT013
+  gold_sql: SELECT COUNT(*) AS homens FROM internacao WHERE "SEXO" = 1;
+- id: gt_gt014
+  question: Quantos óbitos hospitalares tiveram diagnóstico principal cuja descrição no cadastro CID principal
+    contém a palavra meningite, inclusive dentro de outra palavra?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT014
+  gold_sql: SELECT COUNT(*) FROM internacao i LEFT JOIN cid c ON i."DIAG_PRINC" = c."CID" WHERE c."DESCRICAO"
+    ILIKE '%meningite%' AND i."MORTE" = true;
+- id: gt_gt015
+  question: Qual a descrição do código CID A15?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT015
+  gold_sql: SELECT "DESCRICAO" FROM cid WHERE "CID" = 'A15';
+- id: gt_gt018
+  question: Quantos habitantes tinha o município mais populoso em 2021, segundo os indicadores disponíveis?
+  category: join_dimensao
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT018
+  gold_sql: SELECT max(qt_populacao) FROM socioeconomico WHERE nu_ano=2021;
+- id: gt_gt019
+  question: Quais os cinco municípios com mais internações obstétricas registradas? Use o local de residência
+    do paciente. Considere apenas municípios com correspondência no cadastro e mostre nome e UF.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  ordered: true
+  origem: GT019
+  gold_sql: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO", COUNT(*) AS total_internacoes FROM internacao i JOIN municipios
+    mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE i."ESPEC" = 2 GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" ORDER
+    BY total_internacoes DESC LIMIT 5;
+- id: gt_gt022
+  question: Quantos hospitais registraram pelo menos uma morte?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT022
+  gold_sql: SELECT COUNT(DISTINCT "CNES") AS hospitais_com_mortes FROM internacao WHERE "MORTE" = true;
+- id: gt_gt023
+  question: Quantas internações de UTI resultaram em óbito?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT023
+  gold_sql: SELECT COUNT(*) AS uti_com_obito FROM internacao WHERE MARCA_UTI > 0 AND "MORTE" = true;
+- id: gt_gt024
+  question: Quais hospitais têm mais de mil internações? Retorne todos os códigos CNES e as respectivas contagens.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT024
+  gold_sql: SELECT cnes,count(*) FROM internacao GROUP BY 1 HAVING count(*)>1000;
+- id: gt_gt025
+  question: Quantas internações com registro de exame VDRL resultaram em óbito?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT025
+  gold_sql: SELECT COUNT(*) AS obitos_com_registro_vdrl FROM internacao WHERE "IND_VDRL" = true AND "MORTE" =
+    true;
+- id: gt_gt026
+  question: Qual o valor médio das internações que resultaram em óbito?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT026
+  decimal_places: 2
+  gold_sql: SELECT AVG("VAL_TOT") AS valor_medio_obitos FROM internacao WHERE "MORTE" = true AND "VAL_TOT" IS
+    NOT NULL;
+- id: gt_gt027
+  question: Quantas internações obstétricas foram registradas em UTI? Use a especialidade obstétrica do leito.
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT027
+  gold_sql: SELECT COUNT(*) AS obstetricos_uti FROM internacao WHERE "ESPEC" = 2 AND MARCA_UTI > 0;
+- id: gt_gt028
+  question: Quais sao os 10 municípios com mais de 100 internações com a maior taxa de mortalidade? Use o local
+    de residência do paciente. Considere apenas municípios com correspondência no cadastro e mostre nome e UF.
+    Informe também os totais de internações e óbitos por grupo. Ordene pela taxa antes do arredondamento, com
+    desempate por UF e nome do município.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  ordered: true
+  origem: GT028
+  decimal_places: 2
+  gold_sql: |-
+    SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio,
+           COUNT(*) AS total_internacoes,
+           SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes,
+           ROUND(total_mortes * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    GROUP BY mu."SG_UF", mu."NO_MUNICIPIO"
+    HAVING COUNT(*) > 100
+    ORDER BY total_mortes * 100.0 / COUNT(*) DESC, uf, municipio LIMIT 10
+- id: gt_gt029
+  question: Qual é o valor médio de UTI para homens entre internações com valor de UTI positivo?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT029
+  decimal_places: 2
+  gold_sql: SELECT AVG("VAL_UTI") AS valor_medio_uti_homens FROM internacao WHERE "SEXO" = 1 AND "VAL_UTI" > 0;
+- id: gt_gt030
+  question: Quantas internações de mulheres foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT030
+  gold_sql: SELECT COUNT(*) AS total_mulheres FROM internacao WHERE "SEXO" = 3;
+- id: gt_gt031
+  question: Qual a latitude e longitude de Porto Alegre?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT031
+  decimal_places: 5
+  gold_sql: SELECT latitude, longitude FROM municipios WHERE "NO_MUNICIPIO" = 'Porto Alegre';
+- id: gt_gt032
+  question: Quantos municípios estão no estado do RS?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT032
+  gold_sql: SELECT COUNT(*) AS municipios_rs FROM municipios WHERE "SG_UF" = 'RS';
+- id: gt_gt033
+  question: Qual a idade média dos pacientes internados?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT033
+  decimal_places: 2
+  gold_sql: SELECT AVG("IDADE") AS idade_media FROM internacao WHERE "IDADE" IS NOT NULL;
+- id: gt_gt034
+  question: Quantas internações duraram mais de 30 dias?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT034
+  gold_sql: SELECT COUNT(*) FROM internacao WHERE "DIAS_PERM" > 30;
+- id: gt_gt035
+  question: Qual o diagnóstico mais comum nas internações?
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  origem: GT035
+  gold_sql: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE
+    i."DIAG_PRINC" IS NOT NULL GROUP BY i.diag_princ, c."DESCRICAO" ORDER BY total DESC LIMIT 1;
+- id: gt_gt036
+  question: Quantas internações ocorreram em 2015?
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT036
+  gold_sql: SELECT COUNT(*) AS internacoes_2015 FROM internacao WHERE year(DT_SAIDA) = 2015;
+- id: gt_gt037
+  question: Quantas internações foram de pessoas nascidas antes de 1950?
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT037
+  gold_sql: SELECT COUNT(*) AS nascidos_antes_1950 FROM internacao WHERE year("NASC") < 1950;
+- id: gt_gt038
+  question: Qual município teve o maior número de internações masculinas em 2020? Use o local de residência do
+    paciente. Considere apenas municípios com correspondência no cadastro e mostre nome e UF.
+  category: temporal
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT038
+  gold_sql: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO", COUNT(i."N_AIH") AS total_internacoes FROM internacao
+    i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE year(i.DT_SAIDA) = 2020 AND i."SEXO" =
+    1 GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" ORDER BY total_internacoes DESC LIMIT 1;
+- id: gt_gt039
+  question: Quais são as três causas de morte mais frequentes entre mulheres? Use as altas de 2008 a 2014 com
+    causa registrada e informe código, descrição e quantidade.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT039
+  gold_sql: SELECT i.CID_MORTE AS cid, c.DESCRICAO AS causa_morte, COUNT(*) AS total_mortes FROM internacao i
+    LEFT JOIN cid c ON i.CID_MORTE = c.CID WHERE i.SEXO IN (2, 3) AND i.MORTE AND i.CID_MORTE NOT IN ('','0000')
+    AND year(i.DT_SAIDA) BETWEEN 2008 AND 2014 GROUP BY 1, 2 ORDER BY total_mortes DESC LIMIT 3;
+- id: gt_gt040
+  question: Qual a média simples das taxas municipais de mortalidade infantil cadastradas no Brasil em 2021?
+  category: join_dimensao
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT040
+  decimal_places: 2
+  gold_sql: SELECT avg(vl_mort_infantil) FROM socioeconomico WHERE nu_ano=2021;
+- id: gt_gt041
+  question: Quantos hospitais atenderam casos de UTI em 2020?
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT041
+  gold_sql: SELECT COUNT(DISTINCT "CNES") FROM internacao WHERE MARCA_UTI > 0 AND year(DT_SAIDA) = 2020;
+- id: gt_gt042
+  question: Quantas internações de pacientes com mais de 70 anos ocorreram no inverno (junho a agosto)? Considere
+    a data de internação (entrada).
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT042
+  gold_sql: SELECT COUNT(i."N_AIH") FROM internacao i WHERE EXTRACT(MONTH FROM i."DT_INTER") BETWEEN 6 AND 8 AND
+    i."IDADE" > 70;
+- id: gt_gt043
+  question: Quantas internações tiveram tanto diagnóstico principal quanto secundário? Considere qualquer diagnóstico
+    secundário registrado nos campos disponíveis em cada período. Exija também um diagnóstico principal preenchido.
+  category: filtro
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: ground_truth
+  origem: GT043
+  gold_sql: SELECT count(*) FROM internacao WHERE diag_princ NOT IN ('','0000') AND ((diag_secun NOT IN ('','0000')
+    OR coalesce(diagsec1,'') NOT IN ('','0000') OR coalesce(diagsec2,'') NOT IN ('','0000') OR coalesce(diagsec3,'')
+    NOT IN ('','0000') OR coalesce(diagsec4,'') NOT IN ('','0000') OR coalesce(diagsec5,'') NOT IN ('','0000')
+    OR coalesce(diagsec6,'') NOT IN ('','0000') OR coalesce(diagsec7,'') NOT IN ('','0000') OR coalesce(diagsec8,'')
+    NOT IN ('','0000') OR coalesce(diagsec9,'') NOT IN ('','0000')));
+- id: gt_gt044
+  question: Qual o custo médio de UTI por faixa etária dos pacientes? Use as faixas Menor (até 17), Adulto (18
+    a 59) e Idoso (60+), apenas com custo positivo. Respeite os rótulos das faixas indicadas.
+  category: filtro
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT044
+  decimal_places: 2
+  label_aliases:
+    Menor (até 17): Menor
+    Adulto (18 a 59): Adulto
+    Idoso (60+): Idoso
+  gold_sql: SELECT CASE WHEN "IDADE" < 18 THEN 'Menor' WHEN "IDADE" < 60 THEN 'Adulto' ELSE 'Idoso' END AS faixa_etaria,
+    AVG("VAL_UTI") AS custo_medio_uti FROM internacao WHERE "VAL_UTI" > 0 GROUP BY CASE WHEN "IDADE" < 18 THEN
+    'Menor' WHEN "IDADE" < 60 THEN 'Adulto' ELSE 'Idoso' END;
+- id: gt_gt047
+  question: Quantas internações por doença respiratória ocorrem no inverno (junho a agosto)? Considere a data
+    de internação (entrada).
+  category: temporal
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT047
+  gold_sql: SELECT COUNT(*) AS internacoes_respiratorias_inverno FROM internacao WHERE "DIAG_PRINC" LIKE 'J%'
+    AND EXTRACT(MONTH FROM "DT_INTER") IN (6, 7, 8);
+- id: gt_gt048
+  question: Quais são as 10 principais causas de morte (com descrição)? Use as altas de 2008 a 2014 com causa
+    registrada e informe código, descrição e quantidade.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT048
+  gold_sql: SELECT i.CID_MORTE AS cid, c.DESCRICAO AS causa_morte, COUNT(*) AS total_mortes FROM internacao i
+    LEFT JOIN cid c ON i.CID_MORTE = c.CID WHERE i.MORTE AND i.CID_MORTE NOT IN ('','0000') AND year(i.DT_SAIDA)
+    BETWEEN 2008 AND 2014 GROUP BY 1, 2 ORDER BY total_mortes DESC LIMIT 10;
+- id: gt_gt049
+  question: Qual a taxa de mortalidade no estado do Rio Grande do Sul em 2021? Use o local de residência do paciente.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT049
+  decimal_places: 2
+  gold_sql: SELECT ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND year(DT_SAIDA)
+    = 2021;
+- id: gt_gt050
+  question: Qual a taxa de mortalidade para faixa etária 30-45?
+  category: taxa
+  difficulty: media
+  criterion: indicador simples
+  source: ground_truth
+  origem: GT050
+  decimal_places: 2
+  gold_sql: SELECT ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao WHERE "IDADE" BETWEEN 30 AND 45;
+- id: gt_gt054
+  question: Qual o maior valor de internação registrado?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT054
+  decimal_places: 2
+  gold_sql: SELECT MAX("VAL_TOT") FROM internacao;
+- id: gt_gt055
+  question: Quantas internações possuem raça/cor identificada, excluindo sem informação?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT055
+  gold_sql: SELECT COUNT(*) FROM internacao WHERE "RACA_COR" IN (1, 2, 3, 4, 5);
+- id: gt_gt057
+  question: Qual a menor idade registrada nas internações?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT057
+  gold_sql: SELECT MIN("IDADE") FROM internacao;
+- id: gt_gt058
+  question: Qual o total de dias de internação registrados?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT058
+  gold_sql: SELECT SUM("DIAS_PERM") FROM internacao;
+- id: gt_gt059
+  question: Qual a maior idade registrada nas internações?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT059
+  gold_sql: SELECT MAX("IDADE") FROM internacao;
+- id: gt_gt060
+  question: Qual a média de valor gasto por internação?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT060
+  decimal_places: 2
+  gold_sql: SELECT AVG("VAL_TOT") AS media_valor_internacao FROM internacao;
+- id: gt_gt061
+  question: Qual a distribuição por idade nas internações?
+  category: agregacao_simples
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT061
+  count_total: true
+  gold_sql: SELECT "IDADE", COUNT(*) AS total_internacoes FROM internacao GROUP BY "IDADE" ORDER BY total_internacoes
+    DESC;
+- id: gt_gt062
+  question: Qual a média do valor de serviço hospitalar por internação?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT062
+  decimal_places: 2
+  gold_sql: SELECT AVG("VAL_SH") AS media_valor FROM internacao WHERE "VAL_SH" IS NOT NULL;
+- id: gt_gt063
+  question: Qual a média de dias internados por idade?
+  category: agregacao_simples
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT063
+  decimal_places: 2
+  gold_sql: SELECT "IDADE", AVG("DIAS_PERM") AS media_dias_internados FROM internacao GROUP BY "IDADE" ORDER BY
+    media_dias_internados DESC;
+- id: gt_gt064
+  question: Quantas internações com idade acima de 60 anos?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT064
+  gold_sql: SELECT COUNT(*) AS total_internacoes FROM internacao WHERE "IDADE" > 60;
+- id: gt_gt065
+  question: Qual o nível de instrução dos pacientes internados? Restrinja aos níveis de instrução de 1 a 4.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT065
+  gold_sql: SELECT ins."DESCRICAO", COUNT(*) AS total FROM internacao i LEFT JOIN instrucao ins ON i."INSTRU"
+    = ins."INSTRU" WHERE i."INSTRU" IS NOT NULL AND i."INSTRU" BETWEEN 1 AND 4 GROUP BY ins."INSTRU", ins."DESCRICAO"
+    ORDER BY total DESC;
+- id: gt_gt067
+  question: Qual a quantidade de internações por especialidade? Use o código numérico da especialidade do leito
+    no registro da internação.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT067
+  count_total: true
+  gold_sql: SELECT i.ESPEC AS especialidade, COUNT(*) AS total_internacoes FROM internacao i GROUP BY i.ESPEC
+    ORDER BY total_internacoes DESC;
+- id: gt_gt068
+  question: Quais são os 10 procedimentos mais comuns? Identifique cada procedimento por código e conte os registros
+    de realização, incluindo repetições na mesma internação.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  ordered: true
+  origem: GT068
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao_procedimento p GROUP BY 1 ORDER
+    BY total DESC LIMIT 10;
+- id: gt_gt070
+  question: Quais os 10 motivos mais comuns de internação para pacientes indígenas?
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  origem: GT070
+  gold_sql: SELECT c."DESCRICAO", COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE
+    i."RACA_COR" = 5 GROUP BY i.diag_princ, c."DESCRICAO" ORDER BY total_internacoes DESC LIMIT 10;
+- id: gt_gt071
+  question: Qual é a raça que apresenta maior número de mortes registradas? Inclua o total correspondente. Considere
+    apenas raça/cor identificada.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT071
+  gold_sql: SELECT r."DESCRICAO" AS descricao_raca_cor, COUNT(i."N_AIH") AS total_mortes FROM internacao i JOIN
+    raca_cor r ON i."RACA_COR" = r."RACA_COR" WHERE i."MORTE" = true GROUP BY r."DESCRICAO" ORDER BY total_mortes
+    DESC LIMIT 1;
+- id: gt_gt072
+  question: Qual o total de internações para o estado do Maranhão e para o estado do Rio Grande do Sul? Use o
+    local de residência do paciente.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT072
+  label_aliases:
+    Maranhão: MA
+    Rio Grande do Sul: RS
+  gold_sql: SELECT m."SG_UF", COUNT(i."N_AIH") AS total_internacoes FROM internacao i JOIN municipios m ON i."MUNIC_RES"
+    = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" IN ('MA', 'RS') GROUP BY m."SG_UF";
+- id: gt_gt075
+  question: Quantas mortes foram registradas em cada um dos estados MA e no RS? Use o local de residência do paciente.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT075
+  gold_sql: SELECT mu."SG_UF", COUNT(*) AS total_mortes FROM internacao i JOIN municipios mu ON i."MUNIC_RES"
+    = mu."CO_MUNICIPIO_6D" WHERE i."MORTE" = true AND mu."SG_UF" IN ('MA', 'RS') GROUP BY mu."SG_UF" ORDER BY
+    total_mortes DESC;
+- id: gt_gt076
+  question: Quais os dez municípios com mais internações pelo local do hospital? Use apenas municípios com cadastro
+    correspondente e mostre nome, UF e volume.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  origem: GT076
+  ordered: true
+  gold_sql: SELECT no_municipio,sg_uf,count(*) AS n FROM internacao JOIN hospital h USING(cnes) JOIN municipios
+    m ON h.munic_mov=m.co_municipio_6d GROUP BY 1,2 ORDER BY n DESC LIMIT 10;
+- id: gt_gt077
+  question: Qual a média de dias de internação por município? Use o local de residência do paciente. Considere
+    apenas municípios com correspondência no cadastro e mostre nome e UF.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT077
+  decimal_places: 2
+  gold_sql: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio, AVG(i."DIAS_PERM") AS media_dias_internacao
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" GROUP BY mu."SG_UF", mu."NO_MUNICIPIO"
+    ORDER BY media_dias_internacao DESC;
+- id: gt_gt078
+  question: Quais são os 10 principais motivos de internação para pacientes com menos de 18 anos, entre 18 e 64
+    anos, e acima de 64 anos? Use os rótulos Menor de 18, 18 a 64 e 65 ou mais.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  origem: GT078
+  gold_sql: SELECT faixa_etaria, "DESCRICAO", total_internacoes FROM (SELECT CASE WHEN i."IDADE" < 18 THEN 'Menor
+    de 18' WHEN i."IDADE" BETWEEN 18 AND 64 THEN '18 a 64' ELSE '65 ou mais' END AS faixa_etaria, c."DESCRICAO",
+    COUNT(*) AS total_internacoes, ROW_NUMBER() OVER (PARTITION BY CASE WHEN i."IDADE" < 18 THEN 'Menor de 18'
+    WHEN i."IDADE" BETWEEN 18 AND 64 THEN '18 a 64' ELSE '65 ou mais' END ORDER BY COUNT(*) DESC) AS rn FROM internacao
+    i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais)
+    c ON i."DIAG_PRINC" = c."CID" GROUP BY i.diag_princ, faixa_etaria, c."DESCRICAO") subquery WHERE rn <= 10
+    ORDER BY faixa_etaria, rn;
+- id: gt_gt079
+  question: Quais são os 10 procedimentos mais comuns no conjunto dos municípios do RS? Use o local de residência
+    do paciente. Identifique cada procedimento por código e conte os registros de realização, incluindo repetições
+    na mesma internação.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: ground_truth
+  ordered: true
+  origem: GT079
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN municipios m ON i.MUNIC_RES
+    = m.CO_MUNICIPIO_6D JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH WHERE m.SG_UF = 'RS' GROUP BY 1 ORDER
+    BY total DESC LIMIT 10;
+- id: gt_gt080
+  question: Quantas mortes foram registradas no estado do RS? Use o local de residência do paciente.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT080
+  gold_sql: SELECT COUNT(*) AS total_mortes FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    WHERE i."MORTE" = true AND mu."SG_UF" = 'RS';
+- id: gt_gt081
+  question: Quais são os 5 procedimentos mais realizados para cada sexo? Identifique cada procedimento por código
+    e conte os registros de realização, incluindo repetições na mesma internação. Ordene pelos grupos em ordem
+    alfabética e depois pelo ranking dentro de cada grupo.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT081
+  gold_sql: SELECT sexo, procedimento, total FROM ( SELECT s.DESCRICAO AS sexo, p.PROC_REA AS procedimento, COUNT(*)
+    AS total, ROW_NUMBER() OVER (PARTITION BY s.DESCRICAO ORDER BY COUNT(*) DESC) rn FROM internacao i JOIN sexo
+    s ON i.SEXO = s.SEXO JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1, 2 ) WHERE rn <= 5 ORDER
+    BY sexo, total DESC;
+- id: gt_gt082
+  question: Quais são os 3 diagnósticos principais mais comuns entre pacientes com mais de 60 anos no estado de
+    MA e no estado do RS? Use o local de residência do paciente. Ordene pelos grupos em ordem alfabética e depois
+    pelo ranking dentro de cada grupo. Traga o código CID e a descrição do diagnóstico. Desempate pelo código
+    CID crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT082
+  gold_sql: SELECT estado, cid, "DESCRICAO", total FROM ( SELECT mu."SG_UF" AS estado, i.diag_princ AS cid, c."DESCRICAO",
+    COUNT(*) AS total, ROW_NUMBER() OVER (PARTITION BY mu."SG_UF" ORDER BY COUNT(*) DESC, i.diag_princ) AS rn
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE
+    i."IDADE" > 60 AND mu."SG_UF" IN ('MA', 'RS') GROUP BY i.diag_princ, mu."SG_UF", c."DESCRICAO" ) sub WHERE
+    rn <= 3 ORDER BY estado, rn;
+- id: gt_gt083
+  question: Qual é a taxa de mortalidade por nível de instrução no estado do RS, considerando apenas grupos com
+    mais de 1000 internações? Restrinja aos níveis de instrução de 1 a 4. Use o local de residência do paciente.
+    Informe também os totais de internações e óbitos por grupo.
+  category: taxa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT083
+  decimal_places: 2
+  gold_sql: SELECT ins."DESCRICAO", COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE
+    0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS
+    taxa_mortalidade FROM internacao i LEFT JOIN instrucao ins ON i."INSTRU" = ins."INSTRU" JOIN municipios mu
+    ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i."INSTRU" IS NOT NULL AND i."INSTRU"
+    BETWEEN 1 AND 4 GROUP BY ins."DESCRICAO" HAVING COUNT(*) > 1000 ORDER BY taxa_mortalidade DESC;
+- id: gt_gt084
+  question: 'Quais são os 3 procedimentos mais comuns entre internações que resultaram em óbito para cada faixa
+    etária: menor de 18, 18 a 64, e 65 ou mais? Identifique cada procedimento por código e conte os registros
+    de realização, incluindo repetições na mesma internação. Nomeie as faixas <18, 18-64 e 65+. Ordene pelos grupos
+    em ordem alfabética e depois pelo ranking dentro de cada grupo.'
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT084
+  gold_sql: WITH totais AS ( SELECT CASE WHEN i.idade < 18 THEN '<18' WHEN i.idade < 65 THEN '18-64' ELSE '65+'
+    END AS faixa, p.proc_rea, count(*) AS total FROM internacao i JOIN internacao_procedimento p USING(n_aih)
+    WHERE i.morte GROUP BY 1,2 ) SELECT * FROM totais QUALIFY row_number() OVER (PARTITION BY faixa ORDER BY total
+    DESC, proc_rea)<=3 ORDER BY faixa,total DESC,proc_rea;
+- id: gt_gt085
+  question: Qual a taxa de mortalidade hospitalar por especialidade médica? Use o código numérico da especialidade
+    do leito no registro da internação. Informe também os totais de internações e óbitos por grupo. Expresse a
+    taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT085
+  decimal_places: 2
+  gold_sql: SELECT i.ESPEC AS especialidade, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true THEN
+    1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+    2) AS taxa_mortalidade FROM internacao i GROUP BY i.ESPEC ORDER BY taxa_mortalidade DESC;
+- id: gt_gt086
+  question: Quais são os 3 hospitais por UF do estabelecimento (MA e RS) com maior custo médio de UTI, considerando
+    somente internações com valor de UTI positivo? Mostre UF, CNES e métrica, ordenados por UF e depois pela métrica
+    decrescente.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  origem: GT086
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH grupos AS ( SELECT m.sg_uf, i.cnes,avg(val_uti) AS valor FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND val_uti>0 GROUP BY 1,2
+    HAVING count(*)>0) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER BY valor DESC,cnes)<=3
+    ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt087
+  question: Qual a evolução anual da taxa de mortalidade por estado (MA e RS)? Use o local de residência do paciente.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT087
+  decimal_places: 2
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT mu."SG_UF", year(i.DT_SAIDA) AS ano, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END)
+    * 100.0 / COUNT(*), 2) AS taxa_mortalidade FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    WHERE mu."SG_UF" IN ('MA', 'RS') AND i.DT_SAIDA IS NOT NULL GROUP BY mu."SG_UF", ano ORDER BY mu."SG_UF",
+    ano;
+- id: gt_gt088
+  question: Quais são os 5 municípios com maior percentual de internações em UTI (com mais de 5000 internações)?
+    Use o local de residência do paciente. Considere apenas municípios com correspondência no cadastro e mostre
+    nome e UF. Ordene pela taxa antes do arredondamento, com desempate por UF e nome do município.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  ordered: true
+  origem: GT088
+  decimal_places: 2
+  gold_sql: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio, ROUND(SUM(CASE WHEN i.MARCA_UTI > 0 THEN
+    1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS pct_uti FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" HAVING COUNT(*) > 5000 ORDER BY AVG((i.marca_uti > 0)::INT) DESC, uf,
+    municipio LIMIT 5;
+- id: gt_gt089
+  question: Quais os dez hospitais com maior percentual de óbitos em internações obstétricas, com mais de 500
+    dessas internações? Retorne CNES e percentual. Use a especialidade obstétrica do leito.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT089
+  ordered: true
+  decimal_places: 2
+  gold_sql: SELECT cnes,100.0*avg(morte::int) AS taxa FROM internacao WHERE espec=2 GROUP BY cnes HAVING count(*)>500
+    ORDER BY taxa DESC,cnes LIMIT 10;
+- id: gt_gt090
+  question: Quais são os 10 diagnósticos com maior média de dias de internação (com mais de 10000 casos)? Inclua
+    a contagem de internações de cada grupo.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT090
+  decimal_places: 2
+  gold_sql: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total_internacoes, ROUND(AVG(i."DIAS_PERM"), 2) AS
+    media_dias FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" GROUP BY i.diag_princ, c."DESCRICAO" HAVING COUNT(*) > 10000
+    ORDER BY AVG(i."DIAS_PERM") DESC LIMIT 10;
+- id: gt_gt091
+  question: Quais os cinco hospitais com menor razão entre gasto total e soma dos dias de permanência, com mais
+    de mil internações e soma de dias positiva? Mostre CNES e valor por dia.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT091
+  ordered: true
+  decimal_places: 2
+  gold_sql: SELECT cnes,sum(val_tot)/sum(dias_perm) AS custo FROM internacao GROUP BY 1 HAVING count(*)>1000 AND
+    sum(dias_perm)>0 ORDER BY custo,cnes LIMIT 5;
+- id: gt_gt092
+  question: Quais são as 5 combinações mais frequentes de diagnóstico e especialidade entre homens com mais de
+    60 anos? Use o código numérico da especialidade do leito no registro da internação. Traga a descrição do diagnóstico.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  origem: GT092
+  gold_sql: SELECT c."DESCRICAO" AS diagnostico, i.ESPEC AS especialidade, COUNT(*) AS total FROM internacao i
+    LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais)
+    c ON i."DIAG_PRINC" = c."CID" WHERE i."SEXO" = 1 AND i."IDADE" > 60 GROUP BY i.diag_princ, c."DESCRICAO",
+    i.ESPEC ORDER BY total DESC LIMIT 5;
+- id: gt_gt093
+  question: Em qual ano ocorreu o maior número de mortes em cada estado (MA e RS)? Use o local de residência do
+    paciente. Inclua o total correspondente.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT093
+  gold_sql: SELECT estado, ano, total_mortes FROM ( SELECT mu."SG_UF" AS estado, year(i.DT_SAIDA) AS ano, COUNT(*)
+    AS total_mortes, ROW_NUMBER() OVER (PARTITION BY mu."SG_UF" ORDER BY COUNT(*) DESC) AS rn FROM internacao
+    i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE i."MORTE" = true AND mu."SG_UF" IN ('MA',
+    'RS') AND i.DT_SAIDA IS NOT NULL GROUP BY mu."SG_UF", ano ) sub WHERE rn = 1 ORDER BY estado;
+- id: gt_gt094
+  question: Quantas nacionalidades estão cadastradas?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT094
+  gold_sql: SELECT COUNT(*) AS total_nacionalidades FROM nacionalidade;
+- id: gt_gt095
+  question: Quantas categorias de raça/cor estão cadastradas?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT095
+  gold_sql: SELECT COUNT(*) AS total_categorias FROM raca_cor;
+- id: gt_gt096
+  question: Quantos tipos de vínculo previdenciário existem?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT096
+  gold_sql: SELECT COUNT(*) AS total_vinculos FROM vincprev;
+- id: gt_gt097
+  question: Quantos níveis de instrução estão cadastrados?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT097
+  gold_sql: SELECT COUNT(*) AS total_niveis FROM instrucao;
+- id: gt_gt098
+  question: Quantos registros existem no cadastro de municípios?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT098
+  gold_sql: SELECT count(*) FROM municipios;
+- id: gt_gt099
+  question: Qual a soma dos valores positivos de UTI?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT099
+  decimal_places: 2
+  gold_sql: SELECT SUM(CAST("VAL_UTI" AS DECIMAL(18,2))) AS total_gasto_uti FROM internacao WHERE "VAL_UTI" >
+    0;
+- id: gt_gt100
+  question: Qual o maior valor de serviço profissional registrado em uma internação?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT100
+  decimal_places: 2
+  gold_sql: SELECT MAX("VAL_SP") AS maior_val_sp FROM internacao WHERE "VAL_SP" IS NOT NULL;
+- id: gt_gt101
+  question: Qual a maior permanência hospitalar registrada?
+  category: agregacao_simples
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT101
+  gold_sql: SELECT MAX("DIAS_PERM") AS max_dias FROM internacao;
+- id: gt_gt102
+  question: Quantos municípios estão no estado do Maranhão?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT102
+  gold_sql: SELECT COUNT(*) AS municipios_ma FROM municipios WHERE "SG_UF" = 'MA';
+- id: gt_gt103
+  question: Quantas UFs de residência aparecem nas internações?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT103
+  gold_sql: SELECT COUNT(DISTINCT COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN 530000 AND 539999 THEN 'DF'
+    END)) AS total_estados FROM internacao i LEFT JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D;
+- id: gt_gt104
+  question: Quantas internações tiveram cobrança de serviço hospitalar?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT104
+  gold_sql: SELECT COUNT(*) AS total_com_sh FROM internacao WHERE "VAL_SH" > 0;
+- id: gt_gt105
+  question: Quantas internações ocorreram em fins de semana (sábado e domingo)? Considere a data de internação
+    (entrada).
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT105
+  gold_sql: SELECT COUNT(*) AS internacoes_fds FROM internacao WHERE EXTRACT(DOW FROM "DT_INTER") IN (0, 6) AND
+    "DT_INTER" IS NOT NULL;
+- id: gt_gt106
+  question: Qual o custo médio de internação por especialidade médica? Use o código numérico da especialidade
+    do leito no registro da internação.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT106
+  decimal_places: 2
+  gold_sql: SELECT i.ESPEC AS especialidade, ROUND(AVG(i."VAL_TOT"), 2) AS custo_medio FROM internacao i WHERE
+    i."VAL_TOT" IS NOT NULL GROUP BY i.ESPEC ORDER BY custo_medio DESC;
+- id: gt_gt107
+  question: Quantas internações de psiquiatria (especialidade 5) resultaram em óbito?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT107
+  gold_sql: SELECT COUNT(*) AS psiquiatria_obitos FROM internacao WHERE "ESPEC" = 5 AND "MORTE" = true;
+- id: gt_gt110
+  question: Qual o total gasto em serviços profissionais nas internações?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT110
+  decimal_places: 2
+  gold_sql: SELECT SUM(CAST("VAL_SP" AS DECIMAL(18,2))) AS total_val_sp FROM internacao WHERE "VAL_SP" IS NOT
+    NULL;
+- id: gt_gt111
+  question: Quantos hospitais registraram internações mas nunca tiveram nenhum óbito registrado?
+  category: filtro
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT111
+  gold_sql: SELECT COUNT(*) AS hospitais_sem_obito FROM (SELECT DISTINCT i."CNES" FROM internacao i WHERE NOT
+    EXISTS (SELECT 1 FROM internacao d WHERE d."CNES" = i."CNES" AND d."MORTE" = true)) sub;
+- id: gt_gt112
+  question: Qual o crescimento percentual anual de internações no estado do RS entre 2008 e 2023, retornando apenas
+    anos com ano anterior disponível? Use o local de residência do paciente. Inclua a contagem de internações
+    de cada grupo. Mostre o ano e os respectivos valores.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT112
+  decimal_places: 2
+  gold_sql: WITH internacoes_por_ano AS (SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS total_internacoes FROM internacao
+    i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i.DT_SAIDA IS NOT
+    NULL AND year(i.DT_SAIDA) BETWEEN 2008 AND 2023 GROUP BY ano), crescimento_percentual AS (SELECT ano, total_internacoes,
+    LAG(total_internacoes) OVER (ORDER BY ano) AS total_anterior FROM internacoes_por_ano) SELECT ano, total_internacoes,
+    ROUND((total_internacoes - total_anterior) * 100.0 / NULLIF(total_anterior, 0), 2) AS crescimento_percentual
+    FROM crescimento_percentual WHERE total_anterior IS NOT NULL ORDER BY ano;
+- id: gt_gt113
+  question: Quais são os 10 municípios do RS com taxa de mortalidade acima da média estadual (considerando apenas
+    municípios com mais de 500 internações)? Use o local de residência do paciente. Inclua a contagem de internações
+    de cada grupo. Selecione as maiores taxas municipais e calcule a média estadual sobre todas as internações
+    de residentes do RS antes do corte de volume.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT113
+  decimal_places: 2
+  gold_sql: WITH base AS (SELECT m.no_municipio, i.morte::int AS obito FROM internacao i JOIN municipios m ON
+    i.munic_res=m.co_municipio_6d WHERE m.sg_uf='RS') SELECT no_municipio,count(*) AS n,100.0*avg(obito) AS taxa
+    FROM base GROUP BY 1 HAVING count(*)>500 AND avg(obito)>(SELECT avg(obito) FROM base) ORDER BY taxa DESC,1
+    LIMIT 10;
+- id: gt_gt114
+  question: Como se distribui o primeiro método contraceptivo registrado nas internações obstétricas, incluindo
+    os casos sem informação? Agrupe códigos sem correspondência, inclusive zero, em 'Sem informação'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT114
+  gold_sql: SELECT COALESCE(c."DESCRICAO", 'SEM INFORMACAO') AS metodo_contraceptivo, COUNT(*) AS total_internacoes
+    FROM internacao i LEFT JOIN contraceptivos c ON i."CONTRACEP1" = c."CONTRACEPTIVO" WHERE i."ESPEC" = 2 GROUP
+    BY COALESCE(c."DESCRICAO", 'SEM INFORMACAO') ORDER BY total_internacoes DESC;
+- id: gt_gt115
+  question: Qual o hospital com maior receita total por especialidade médica, considerando apenas hospitais com
+    mais de 500 internações na especialidade? Use o código numérico da especialidade do leito no registro da internação.
+    Identifique o hospital pelo CNES. Inclua a receita total.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT115
+  decimal_places: 2
+  gold_sql: SELECT especialidade, "CNES", receita_total FROM (SELECT i.ESPEC AS especialidade, i."CNES", ROUND(SUM(CAST(i."VAL_TOT"
+    AS DECIMAL(18,2))), 2) AS receita_total, ROW_NUMBER() OVER (PARTITION BY i.ESPEC ORDER BY SUM(CAST(i."VAL_TOT"
+    AS DECIMAL(18,2))) DESC, i."CNES" ASC) AS rn FROM internacao i GROUP BY i.ESPEC, i."CNES" HAVING COUNT(*)
+    > 500) sub WHERE rn = 1 ORDER BY receita_total DESC;
+- id: gt_gt116
+  question: Quais são os 10 diagnósticos com maior crescimento absoluto de internações entre os períodos 2008-2012
+    e 2019-2023, considerando diagnósticos com mais de 1000 internações no primeiro período? Inclua os volumes
+    de ambos os períodos.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT116
+  gold_sql: WITH p1 AS (SELECT "DIAG_PRINC", COUNT(*) AS n1 FROM internacao WHERE year(DT_SAIDA) BETWEEN 2008
+    AND 2012 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC", COUNT(*) AS n2 FROM
+    internacao WHERE year(DT_SAIDA) BETWEEN 2019 AND 2023 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC")
+    SELECT c."DESCRICAO", p1.n1 AS periodo_2008_2012, p2.n2 AS periodo_2019_2023, (p2.n2 - p1.n1) AS crescimento_absoluto
+    FROM p1 JOIN p2 ON p1."DIAG_PRINC" = p2."DIAG_PRINC" LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid
+    UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1."DIAG_PRINC" = c."CID" WHERE p1.n1 >
+    1000 ORDER BY crescimento_absoluto DESC LIMIT 10;
+- id: gt_gt117
+  question: Qual a razão entre internações masculinas e femininas em UTI por ano, considerando apenas internações
+    cirúrgicas (ESPEC = 1)? Divida o total masculino pelo feminino. Traga também as duas contagens.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT117
+  decimal_places: 2
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) FILTER (WHERE SEXO = 1) AS homens_uti, COUNT(*) FILTER (WHERE
+    SEXO IN (2, 3)) AS mulheres_uti, ROUND(COUNT(*) FILTER (WHERE SEXO = 1) * 1.0 / NULLIF(COUNT(*) FILTER (WHERE
+    SEXO IN (2, 3)), 0), 3) AS razao_h_m FROM internacao WHERE MARCA_UTI > 0 AND ESPEC = 1 GROUP BY 1 ORDER BY
+    1;
+- id: gt_gt118
+  question: Quais são os 10 hospitais de maior volume entre aqueles que tiveram mais de 1000 internações e nunca
+    registraram nenhuma internação em UTI? Identifique o hospital pelo CNES.
+  category: agregacao_simples
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT118
+  gold_sql: SELECT "CNES", COUNT(*) AS total_internacoes FROM internacao GROUP BY "CNES" HAVING COUNT(*) > 1000
+    AND SUM(CASE WHEN MARCA_UTI > 0 THEN 1 ELSE 0 END) = 0 ORDER BY total_internacoes DESC LIMIT 10;
+- id: gt_gt119
+  question: Qual o custo médio de UTI por especialidade médica e sexo do paciente, considerando apenas internações
+    com custo de UTI maior que zero? Use o código numérico da especialidade do leito no registro da internação.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT119
+  decimal_places: 2
+  gold_sql: SELECT i.ESPEC AS especialidade, CASE WHEN i."SEXO" = 1 THEN 'Masculino' ELSE 'Feminino' END AS sexo,
+    ROUND(AVG(i."VAL_UTI"), 2) AS custo_medio_uti FROM internacao i WHERE i."VAL_UTI" > 0 AND i."SEXO" IN (1,
+    3) GROUP BY i.ESPEC, i."SEXO" ORDER BY custo_medio_uti DESC;
+- id: gt_gt120
+  question: Qual o total e o percentual de internações por doenças respiratórias (CID J%) em cada trimestre do
+    ano no estado do RS? Considere a data de internação (entrada). Use o local de residência do paciente. Calcule
+    a participação no total respiratório dos quatro trimestres somados.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT120
+  decimal_places: 2
+  label_aliases:
+    1º trimestre: 1
+    2º trimestre: 2
+    3º trimestre: 3
+    4º trimestre: 4
+  gold_sql: SELECT EXTRACT(QUARTER FROM i."DT_INTER") AS trimestre, COUNT(*) AS total_respiratorio, ROUND(COUNT(*)
+    * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_anual FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    WHERE i."DIAG_PRINC" LIKE 'J%' AND mu."SG_UF" = 'RS' AND i."DT_INTER" IS NOT NULL GROUP BY trimestre ORDER
+    BY trimestre;
+- id: gt_gt121
+  question: Quais municípios com mais de 500 internações aparecem simultaneamente no top-20 de volume e no top-20
+    de taxa de mortalidade nos estados MA e RS? Use o local de residência do paciente. Faça os dois rankings no
+    conjunto dos dois estados. Retorne UF e município.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  origem: GT121
+  decimal_places: 2
+  gold_sql: WITH totais AS ( SELECT m.sg_uf, m.no_municipio, count(*) AS n, avg(i.morte::int) AS taxa FROM internacao
+    i JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') GROUP BY 1,2 HAVING count(*)>500
+    ) SELECT sg_uf, no_municipio FROM totais QUALIFY row_number() OVER (ORDER BY n DESC, sg_uf, no_municipio)<=20
+    AND row_number() OVER (ORDER BY taxa DESC, sg_uf, no_municipio)<=20;
+- id: gt_gt122
+  question: Quais procedimentos, ordenados por volume decrescente, cobrem até 80% do total de atendimentos realizados?
+    Identifique cada procedimento por código e conte os registros de realização, incluindo repetições na mesma
+    internação. Inclua contagem e percentual acumulado sem ultrapassar 80%, com desempate pelo código crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT122
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH volumes AS (SELECT p.proc_rea, count(*) AS n FROM internacao_procedimento p GROUP BY 1), acumulado
+    AS (SELECT *, 100.0*sum(n) OVER (ORDER BY n DESC,proc_rea)/sum(n) OVER () AS pct FROM volumes) SELECT proc_rea,n,round(pct,2)
+    FROM acumulado WHERE pct<=80 ORDER BY n DESC,proc_rea;
+- id: gt_gt124
+  question: Qual a média móvel de 3 anos de internações no estado do RS por ano (2008-2023)? Use o local de residência
+    do paciente. Nos dois primeiros anos, use os anos disponíveis. Inclua a contagem de internações de cada ano,
+    separada da média móvel. Mostre o ano e os respectivos valores.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT124
+  decimal_places: 2
+  gold_sql: SELECT ano, total_internacoes, ROUND(AVG(total_internacoes) OVER (ORDER BY ano ROWS BETWEEN 2 PRECEDING
+    AND CURRENT ROW), 2) AS media_movel_3anos FROM (SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS total_internacoes
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i.DT_SAIDA
+    IS NOT NULL AND year(i.DT_SAIDA) BETWEEN 2008 AND 2023 GROUP BY ano) sub ORDER BY ano;
+- id: gt_gt125
+  question: Qual a distribuição e percentual de internações em UTI por dia da semana? Use o dia da alta em número,
+    com domingo igual a zero.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT125
+  decimal_places: 2
+  gold_sql: SELECT dayofweek(DT_SAIDA) AS dia_semana, COUNT(*) AS internacoes_uti, ROUND(100.0 * COUNT(*) / SUM(COUNT(*))
+    OVER (), 2) AS percentual FROM internacao WHERE MARCA_UTI > 0 GROUP BY 1 ORDER BY 1;
+- id: gt_gt126
+  question: Como se distribuem os hospitais em quartis de volume de internações? Mostre o número de hospitais
+    e o intervalo de internações por quartil. Divida os hospitais em quatro grupos de tamanho semelhante por volume
+    crescente, com desempate pelo CNES crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT126
+  decimal_places: 2
+  gold_sql: SELECT ntile_grupo, COUNT(*) AS total_hospitais, MIN(total_internacoes) AS min_internacoes, MAX(total_internacoes)
+    AS max_internacoes FROM (SELECT "CNES", total_internacoes, NTILE(4) OVER (ORDER BY total_internacoes, "CNES")
+    AS ntile_grupo FROM (SELECT "CNES", COUNT(*) AS total_internacoes FROM internacao GROUP BY "CNES") sub) ranked
+    GROUP BY ntile_grupo ORDER BY ntile_grupo;
+- id: gt_gt127
+  question: Quais são os 10 diagnósticos com maior queda absoluta de internações entre os períodos 2008-2012 e
+    2019-2023, considerando diagnósticos com mais de 1000 internações no primeiro período? Inclua os volumes de
+    ambos os períodos.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT127
+  gold_sql: WITH p1 AS (SELECT "DIAG_PRINC", COUNT(*) AS n1 FROM internacao WHERE year(DT_SAIDA) BETWEEN 2008
+    AND 2012 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC", COUNT(*) AS n2 FROM
+    internacao WHERE year(DT_SAIDA) BETWEEN 2019 AND 2023 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC")
+    SELECT c."DESCRICAO", p1.n1 AS periodo_2008_2012, coalesce(p2.n2,0) AS periodo_2019_2023, (p1.n1 - coalesce(p2.n2,0))
+    AS queda_absoluta FROM p1 LEFT JOIN p2 ON p1."DIAG_PRINC" = p2."DIAG_PRINC" LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1."DIAG_PRINC" = c."CID" WHERE
+    p1.n1 > 1000 ORDER BY queda_absoluta DESC LIMIT 10;
+- id: gt_gt128
+  question: Quais são os 10 municípios com mais de 1000 internações que têm taxa de internação em UTI mais de
+    duas vezes acima da média nacional? Use o local de residência do paciente. Considere apenas municípios com
+    correspondência no cadastro e mostre nome e UF. Inclua a taxa nacional de referência. Mostre as contagens
+    e a taxa municipal em percentual. Ordene pela taxa antes do arredondamento, com desempate por UF e nome do
+    município.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT128
+  decimal_places: 2
+  gold_sql: WITH media_nacional AS ( SELECT SUM(CASE WHEN MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)
+    AS taxa_uti_nacional FROM internacao ) SELECT mu."NO_MUNICIPIO" AS nome, mu."SG_UF" AS estado, COUNT(*) AS
+    total_internacoes, ROUND(SUM(CASE WHEN i.MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_uti_local,
+    ROUND(mn.taxa_uti_nacional, 2) AS taxa_uti_nacional FROM internacao i JOIN municipios mu ON i."MUNIC_RES"
+    = mu."CO_MUNICIPIO_6D", media_nacional mn GROUP BY mu."NO_MUNICIPIO", mu."SG_UF", mn.taxa_uti_nacional HAVING
+    COUNT(*) > 1000 AND SUM(CASE WHEN i.MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) > 2 * mn.taxa_uti_nacional
+    ORDER BY AVG((i.marca_uti > 0)::INT) DESC, estado, nome LIMIT 10;
+- id: gt_gt129
+  question: Quais códigos de diagnóstico principal aparecem nos óbitos? Traga o código, a descrição e o total
+    por código. Liste todos os grupos com suas contagens.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  origem: GT129
+  gold_sql: SELECT i."DIAG_PRINC", c."DESCRICAO", COUNT(*) AS total_mortes FROM internacao i LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC"
+    = c."CID" WHERE i."MORTE" = true AND i."DIAG_PRINC" IS NOT NULL GROUP BY i."DIAG_PRINC", c."DESCRICAO" ORDER
+    BY total_mortes DESC;
+- id: gt_gt130
+  question: Quais são os 10 municípios com maior taxa de mortalidade em internações obstétricas, entre aqueles
+    com mais de 200 internações obstétricas e taxa acima da média nacional obstétrica? Use o local de residência
+    do paciente. Considere apenas municípios com correspondência no cadastro e mostre nome e UF. Informe também
+    os totais de internações e óbitos por grupo. Inclua a taxa nacional de referência. Use a especialidade obstétrica
+    do leito. Expresse a taxa em percentual. Ordene pela taxa antes do arredondamento, com desempate por UF e
+    nome do município.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT130
+  decimal_places: 2
+  gold_sql: WITH media_obs AS ( SELECT SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS
+    taxa_media_obstetrica FROM internacao i WHERE i."ESPEC" = 2 ) SELECT mu."NO_MUNICIPIO" AS nome, mu."SG_UF"
+    AS estado, COUNT(*) AS total_obstetrico, SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes,
+    ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 4) AS taxa_mort_obstetrica, ROUND(mo.taxa_media_obstetrica,
+    4) AS media_nacional FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D", media_obs
+    mo WHERE i."ESPEC" = 2 GROUP BY mu."NO_MUNICIPIO", mu."SG_UF", mo.taxa_media_obstetrica HAVING COUNT(*) >
+    200 AND SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*) > mo.taxa_media_obstetrica ORDER
+    BY AVG(i.morte::INT) DESC, estado, nome LIMIT 10;
+- id: gt_gt131
+  question: Quais são os 5 procedimentos mais realizados em internações de pacientes indígenas? Identifique cada
+    procedimento por código e conte os registros de realização, incluindo repetições na mesma internação.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: ground_truth
+  ordered: true
+  origem: GT131
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH WHERE i.RACA_COR = '05' GROUP BY 1 ORDER BY total DESC LIMIT 5;
+- id: gt_gt132
+  question: Quais são os 3 hospitais por UF do estabelecimento (MA e RS) com maior média de valor de serviço hospitalar
+    entre hospitais com mais de 500 internações? Mostre UF, CNES e métrica, ordenados por UF e depois pela métrica
+    decrescente.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  origem: GT132
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH grupos AS ( SELECT m.sg_uf, i.cnes,avg(val_sh) AS valor FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND true GROUP BY 1,2 HAVING
+    count(*)>500) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER BY valor DESC,cnes)<=3
+    ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt133
+  question: Em qual mês de cada ano (2008-2023) ocorreu o maior número de internações em UTI? Considere a data
+    de internação (entrada).
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT133
+  label_aliases:
+    janeiro: 1
+    fevereiro: 2
+    março: 3
+    abril: 4
+    maio: 5
+    junho: 6
+    julho: 7
+    agosto: 8
+    setembro: 9
+    outubro: 10
+    novembro: 11
+    dezembro: 12
+  gold_sql: SELECT ano, mes, total_uti FROM (SELECT EXTRACT(YEAR FROM "DT_INTER") AS ano, EXTRACT(MONTH FROM "DT_INTER")
+    AS mes, COUNT(*) AS total_uti, ROW_NUMBER() OVER (PARTITION BY EXTRACT(YEAR FROM "DT_INTER") ORDER BY COUNT(*)
+    DESC) AS rn FROM internacao WHERE MARCA_UTI > 0 AND "DT_INTER" IS NOT NULL AND EXTRACT(YEAR FROM "DT_INTER")
+    BETWEEN 2008 AND 2023 GROUP BY ano, mes) sub WHERE rn = 1 ORDER BY ano;
+- id: gt_gt134
+  question: Qual a média de dias de internação por especialidade médica, comparando lado a lado os estados MA
+    e RS? Use o local de residência do paciente. Use o código numérico da especialidade do leito no registro da
+    internação. Considere apenas especialidades presentes nos dois estados.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  origem: GT134
+  decimal_places: 2
+  gold_sql: SELECT i.ESPEC AS especialidade, ROUND(AVG(CASE WHEN mu."SG_UF" = 'MA' THEN i."DIAS_PERM" END), 2)
+    AS media_dias_MA, ROUND(AVG(CASE WHEN mu."SG_UF" = 'RS' THEN i."DIAS_PERM" END), 2) AS media_dias_RS FROM
+    internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" IN ('MA', 'RS') GROUP
+    BY i.ESPEC HAVING COUNT(CASE WHEN mu."SG_UF" = 'MA' THEN 1 END) > 0 AND COUNT(CASE WHEN mu."SG_UF" = 'RS'
+    THEN 1 END) > 0 ORDER BY especialidade;
+- id: gt_gt135
+  question: Quantas internacoes de urgencia foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT135
+  gold_sql: SELECT COUNT(*) AS total_internacoes_urgencia FROM internacao WHERE "CAR_INT" = 2;
+- id: gt_gt136
+  question: Quantas internacoes eletivas foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT136
+  gold_sql: SELECT COUNT(*) AS total_internacoes_eletivas FROM internacao WHERE "CAR_INT" = 1;
+- id: gt_gt137
+  question: Quantas internacoes de alta complexidade foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT137
+  gold_sql: SELECT COUNT(*) AS total_alta_complexidade FROM internacao WHERE "COMPLEX" = '03';
+- id: gt_gt138
+  question: Quantas internacoes tiveram valor total maior que zero?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT138
+  gold_sql: SELECT COUNT(*) AS internacoes_com_valor_total FROM internacao WHERE "VAL_TOT" > 0;
+- id: gt_gt140
+  question: Quantas internacoes por coronavírus foram registradas? Use o diagnóstico principal B342 como indicador
+    e identifique o código na resposta.
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT140
+  answer_must_mention:
+  - - B342
+    - B34.2
+  gold_sql: SELECT COUNT(*) AS total_covid_coronavirus FROM internacao WHERE "DIAG_PRINC" = 'B342';
+- id: gt_gt141
+  question: Quantas internacoes por diabetes foram registradas?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT141
+  gold_sql: SELECT COUNT(*) AS total_diabetes FROM internacao WHERE "DIAG_PRINC" LIKE 'E10%' OR "DIAG_PRINC" LIKE
+    'E11%' OR "DIAG_PRINC" LIKE 'E12%' OR "DIAG_PRINC" LIKE 'E13%' OR "DIAG_PRINC" LIKE 'E14%';
+- id: gt_gt142
+  question: Quantas internacoes por hipertensao essencial foram registradas?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT142
+  gold_sql: SELECT COUNT(*) AS total_hipertensao_essencial FROM internacao WHERE "DIAG_PRINC" LIKE 'I10%';
+- id: gt_gt143
+  question: Quantas internacoes por acidente vascular cerebral inespecifico foram registradas?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT143
+  gold_sql: SELECT COUNT(*) AS total_avc_i64 FROM internacao WHERE "DIAG_PRINC" LIKE 'I64%';
+- id: gt_gt144
+  question: Quantas internacoes por infarto agudo do miocardio foram registradas?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT144
+  gold_sql: SELECT COUNT(*) AS total_infarto_agudo FROM internacao WHERE "DIAG_PRINC" LIKE 'I21%';
+- id: gt_gt145
+  question: Quantas internacoes de pacientes indigenas foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT145
+  gold_sql: SELECT COUNT(*) AS internacoes_indigenas FROM internacao WHERE "RACA_COR" = 5;
+- id: gt_gt146
+  question: Quantas internacoes de pacientes pardos foram registradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT146
+  gold_sql: SELECT COUNT(*) AS internacoes_pardas FROM internacao WHERE "RACA_COR" = 3;
+- id: gt_gt147
+  question: Quantas internacoes estao com raca/cor sem informacao?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT147
+  gold_sql: SELECT COUNT(*) AS total_raca_cor_sem_informacao FROM internacao WHERE "RACA_COR" = 99;
+- id: gt_gt149
+  question: Quantas internacoes tiveram permanencia registrada como zero dias?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT149
+  gold_sql: SELECT COUNT(*) AS internacoes_zero_dias FROM internacao WHERE "DIAS_PERM" = 0;
+- id: gt_gt150
+  question: Quantas internacoes tiveram permanencia de pelo menos 15 dias?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT150
+  gold_sql: SELECT COUNT(*) AS internacoes_15_dias_ou_mais FROM internacao WHERE "DIAS_PERM" >= 15;
+- id: gt_gt151
+  question: Qual a mediana da idade dos pacientes internados?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT151
+  decimal_places: 2
+  gold_sql: SELECT MEDIAN("IDADE") AS idade_mediana FROM internacao WHERE "IDADE" IS NOT NULL;
+- id: gt_gt152
+  question: Qual a mediana do valor total das internacoes com valor informado?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT152
+  decimal_places: 2
+  gold_sql: SELECT MEDIAN("VAL_TOT") AS mediana_valor_total FROM internacao WHERE "VAL_TOT" IS NOT NULL;
+- id: gt_gt153
+  question: Quantas internacoes possuem CID de morte preenchido?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT153
+  gold_sql: SELECT count(*) FROM internacao WHERE cid_morte NOT IN ('','0000');
+- id: gt_gt154
+  question: Quantas internacoes ocorreram no mes de janeiro? Considere a data de internação (entrada).
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT154
+  gold_sql: SELECT COUNT(*) AS internacoes_janeiro FROM internacao WHERE EXTRACT(MONTH FROM "DT_INTER") = 1;
+- id: gt_gt155
+  question: Quantas internacoes ocorreram no primeiro trimestre? Considere a data de internação (entrada).
+  category: temporal
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT155
+  gold_sql: SELECT COUNT(*) AS internacoes_primeiro_trimestre FROM internacao WHERE EXTRACT(QUARTER FROM "DT_INTER")
+    = 1;
+- id: gt_gt156
+  question: Quantas internacoes foram de pacientes com 80 anos ou mais?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT156
+  gold_sql: SELECT COUNT(*) AS internacoes_80_mais FROM internacao WHERE "IDADE" >= 80;
+- id: gt_gt157
+  question: Quantas internacoes foram de criancas de 1 a 4 anos?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT157
+  gold_sql: SELECT COUNT(*) AS internacoes_1_a_4_anos FROM internacao WHERE "IDADE" BETWEEN 1 AND 4;
+- id: gt_gt158
+  question: Quantas internacoes de pacientes com idade zero resultaram em morte?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT158
+  gold_sql: SELECT COUNT(*) AS mortes_idade_zero FROM internacao WHERE "IDADE" = 0 AND "MORTE" = true;
+- id: gt_gt159
+  question: Quantas internacoes estao com valor total nulo?
+  category: filtro
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT159
+  gold_sql: SELECT COUNT(*) AS internacoes_valor_total_nulo FROM internacao WHERE "VAL_TOT" IS NULL;
+- id: gt_gt160
+  question: Quantas internacoes tem data de entrada fora do periodo de 2007 a 2023?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: ground_truth
+  origem: GT160
+  gold_sql: SELECT COUNT(*) AS internacoes_fora_periodo_2007_2023 FROM internacao WHERE "DT_INTER" < DATE '2007-01-01'
+    OR "DT_INTER" > DATE '2023-12-31';
+- id: gt_gt161
+  question: Quantos hospitais cadastrados existem no MA e no RS, por sigla da UF do estabelecimento?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT161
+  gold_sql: SELECT sg_uf,count(*) FROM hospital h JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE sg_uf
+    IN ('MA','RS') GROUP BY 1;
+- id: gt_gt162
+  question: Quantos municipios possuem latitude e longitude cadastradas?
+  category: filtro
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT162
+  gold_sql: SELECT COUNT(*) AS municipios_com_coordenadas FROM municipios WHERE "latitude" IS NOT NULL AND "longitude"
+    IS NOT NULL;
+- id: gt_gt163
+  question: Quantos registros socioeconomicos possuem populacao informada?
+  category: join_dimensao
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT163
+  gold_sql: SELECT count(qt_populacao) FROM socioeconomico;
+- id: gt_gt164
+  question: Qual a populacao total registrada nos indicadores socioeconomicos de 2021?
+  category: join_dimensao
+  difficulty: facil
+  criterion: filtro direto
+  source: ground_truth
+  origem: GT164
+  gold_sql: SELECT sum(qt_populacao) FROM socioeconomico WHERE nu_ano=2021;
+- id: gt_gt165
+  question: Qual o maior PIB per capita registrado na tabela socioeconomica? Informe o valor bruto cadastrado,
+    sem conversão de unidade.
+  category: join_dimensao
+  difficulty: facil
+  criterion: agregação direta
+  source: ground_truth
+  origem: GT165
+  gold_sql: SELECT max(vl_pib_percapita) FROM socioeconomico;
+- id: gt_gt166
+  question: Quantos registros de procedimento estao sem codigo de procedimento realizado?
+  category: join_dimensao
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT166
+  gold_sql: SELECT count(*) FROM internacao_procedimento WHERE proc_rea IS NULL OR trim(proc_rea) = '';
+- id: gt_gt167
+  question: Quantas internacoes possuem ocupacao CBOR informada?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: ground_truth
+  origem: GT167
+  gold_sql: SELECT COUNT(*) AS internacoes_com_cbor FROM internacao WHERE CBOR <> '000000';
+- id: gt_gt170
+  question: Qual a quantidade de internacoes por complexidade assistencial? Inclua os registros sem correspondência
+    como 'Sem informação'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT170
+  count_total: true
+  gold_sql: SELECT COALESCE(c."DESCRICAO", 'Sem informação') AS complexidade, COUNT(*) AS total_internacoes FROM
+    internacao i LEFT JOIN complexidade c ON i."COMPLEX" = c."COMPLEX" GROUP BY COALESCE(c."DESCRICAO", 'Sem informação')
+    ORDER BY total_internacoes DESC;
+- id: gt_gt171
+  question: Qual a taxa de mortalidade por complexidade assistencial? Inclua os registros sem correspondência
+    como 'Sem informação'. Informe também os totais de internações e óbitos por grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT171
+  decimal_places: 2
+  gold_sql: SELECT COALESCE(c."DESCRICAO", 'Sem informação') AS complexidade, COUNT(*) AS total_internacoes, SUM(CASE
+    WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE
+    0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM internacao i LEFT JOIN complexidade c ON
+    i."COMPLEX" = c."COMPLEX" GROUP BY COALESCE(c."DESCRICAO", 'Sem informação') ORDER BY taxa_mortalidade DESC;
+- id: gt_gt172
+  question: Quais sao os 10 municipios de residencia com maior numero de obitos hospitalares? Considere apenas
+    municípios com correspondência no cadastro e mostre nome e UF.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  ordered: true
+  origem: GT172
+  gold_sql: SELECT m."NO_MUNICIPIO" AS municipio, m."SG_UF" AS uf, COUNT(*) AS total_mortes FROM internacao i
+    JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE i."MORTE" = true GROUP BY m."NO_MUNICIPIO",
+    m."SG_UF" ORDER BY total_mortes DESC LIMIT 10;
+- id: gt_gt173
+  question: Quais são os CIDs de infarto agudo do miocardio mais frequentes nas internacoes? Traga a descrição
+    do diagnóstico. Liste até 10 códigos com suas contagens.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  origem: GT173
+  gold_sql: SELECT c."CID", c."DESCRICAO", COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE
+    i."DIAG_PRINC" LIKE 'I21%' GROUP BY c."CID", c."DESCRICAO" ORDER BY total_internacoes DESC LIMIT 10;
+- id: gt_gt174
+  question: Quais capitulos CID aparecem com maior volume de internacoes? Inclua também os casos sem capítulo
+    cadastrado. Ordene pela métrica principal em ordem decrescente. Se faltar o capítulo, use 'Sem capítulo conhecido'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  origem: GT174
+  count_total: true
+  gold_sql: SELECT COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS capitulo_cid, COUNT(*) AS total_internacoes
+    FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" GROUP BY COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido')
+    ORDER BY total_internacoes DESC;
+- id: gt_gt175
+  question: Qual a taxa de mortalidade por sexo?
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT175
+  decimal_places: 2
+  gold_sql: SELECT s."DESCRICAO" AS sexo, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*),
+    0), 2) AS taxa_mortalidade FROM internacao i JOIN sexo s ON i."SEXO" = s."SEXO" GROUP BY s."DESCRICAO" ORDER
+    BY taxa_mortalidade DESC;
+- id: gt_gt177
+  question: Qual o custo medio de internacao por sexo?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT177
+  decimal_places: 2
+  gold_sql: SELECT s."DESCRICAO" AS sexo, ROUND(AVG(i."VAL_TOT"), 2) AS custo_medio FROM internacao i JOIN sexo
+    s ON i."SEXO" = s."SEXO" WHERE i."VAL_TOT" IS NOT NULL GROUP BY s."DESCRICAO" ORDER BY custo_medio DESC;
+- id: gt_gt178
+  question: Qual a distribuicao percentual de internacoes por raca/cor, excluindo sem informacao? Inclua a contagem
+    de internações de cada grupo.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT178
+  decimal_places: 2
+  gold_sql: SELECT r."DESCRICAO" AS raca_cor, COUNT(*) AS total_internacoes, ROUND(COUNT(*) * 100.0 / SUM(COUNT(*))
+    OVER (), 2) AS percentual FROM internacao i JOIN raca_cor r ON i."RACA_COR" = r."RACA_COR" WHERE i."RACA_COR"
+    IN (1, 2, 3, 4, 5) GROUP BY r."DESCRICAO" ORDER BY total_internacoes DESC;
+- id: gt_gt179
+  question: Qual a taxa de mortalidade por raca/cor identificada? Informe também os totais de internações e óbitos
+    por grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT179
+  decimal_places: 2
+  gold_sql: SELECT r."DESCRICAO" AS raca_cor, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true THEN
+    1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*),
+    0), 2) AS taxa_mortalidade FROM internacao i JOIN raca_cor r ON i."RACA_COR" = r."RACA_COR" WHERE i."RACA_COR"
+    IN (1, 2, 3, 4, 5) GROUP BY r."DESCRICAO" ORDER BY taxa_mortalidade DESC;
+- id: gt_gt180
+  question: Qual o total de internacoes por mes em 2023? Considere a data de internação (entrada).
+  category: temporal
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT180
+  gold_sql: SELECT EXTRACT(MONTH FROM "DT_INTER") AS mes, COUNT(*) AS total_internacoes FROM internacao WHERE
+    EXTRACT(YEAR FROM "DT_INTER") = 2023 GROUP BY mes ORDER BY mes;
+- id: gt_gt181
+  question: Qual a evolucao anual das internacoes por doencas respiratorias? Mostre o ano e os respectivos valores.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  origem: GT181
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS total_respiratorias FROM internacao WHERE "DIAG_PRINC" LIKE
+    'J%' AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt182
+  question: Qual a evolucao anual de internacoes e mortes por coronavírus? Mostre o ano e os respectivos valores.
+    Use o diagnóstico principal B342 como indicador e identifique o código na resposta.
+  category: temporal
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: ground_truth
+  origem: GT182
+  answer_must_mention:
+  - - B342
+    - B34.2
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE
+    0 END) AS total_mortes FROM internacao WHERE "DIAG_PRINC" = 'B342' AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER
+    BY ano;
+- id: gt_gt183
+  question: Qual a evolucao anual das internacoes com uso de UTI? Mostre o ano e os respectivos valores.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  origem: GT183
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS internacoes_uti FROM internacao WHERE "MARCA_UTI" <> 0 AND
+    DT_SAIDA IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt184
+  question: Qual a permanencia media por ano de internacao? Use o ano da alta. Mostre o ano e os respectivos valores.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  origem: GT184
+  decimal_places: 2
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, ROUND(AVG("DIAS_PERM"), 2) AS media_dias_permanencia FROM internacao
+    WHERE "DIAS_PERM" IS NOT NULL AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt185
+  question: Quais os 10 hospitais com maior número de internações com UTI? Mostre CNES e total.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT185
+  ordered: true
+  gold_sql: SELECT cnes,count(*) AS n FROM internacao WHERE marca_uti>0 GROUP BY 1 ORDER BY n DESC,cnes LIMIT
+    10;
+- id: gt_gt186
+  question: Quais os 10 hospitais com maior número de óbitos? Mostre CNES e total.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT186
+  ordered: true
+  gold_sql: SELECT cnes,count(*) AS n FROM internacao WHERE morte GROUP BY 1 ORDER BY n DESC,cnes LIMIT 10;
+- id: gt_gt187
+  question: Qual o valor total de internacoes por estado de residencia MA e RS?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT187
+  decimal_places: 2
+  gold_sql: SELECT m."SG_UF" AS uf_residencia, ROUND(SUM(CAST(i."VAL_TOT" AS DECIMAL(18,2))), 2) AS valor_total
+    FROM internacao i LEFT JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" IN ('MA',
+    'RS') GROUP BY m."SG_UF" ORDER BY m."SG_UF";
+- id: gt_gt188
+  question: Quais regioes de saude do RS registraram mais internacoes de residentes?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  ordered: true
+  origem: GT188
+  gold_sql: SELECT m."NO_REGIAO_SAUDE" AS regiao_saude, COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN
+    municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" = 'RS' GROUP BY m."NO_REGIAO_SAUDE" ORDER
+    BY total_internacoes DESC;
+- id: gt_gt189
+  question: Qual a média simples das taxas municipais cadastradas de médicos por mil habitantes por UF em 2021?
+    Retorne sigla e média.
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT189
+  decimal_places: 2
+  gold_sql: SELECT sg_uf,avg(vl_medicos_1000) FROM socioeconomico JOIN municipios USING(co_municipio_6d) WHERE
+    nu_ano=2021 GROUP BY 1;
+- id: gt_gt190
+  question: Quais os dez municípios com maior taxa de mortalidade infantil cadastrada em 2021? Mostre código municipal
+    e taxa. Desempate por código crescente.
+  category: join_dimensao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: ground_truth
+  origem: GT190
+  ordered: true
+  gold_sql: SELECT co_municipio_6d,vl_mort_infantil FROM socioeconomico WHERE nu_ano=2021 AND vl_mort_infantil
+    IS NOT NULL ORDER BY 2 DESC,1 LIMIT 10;
+- id: gt_gt191
+  question: Quais nacionalidades aparecem com maior volume de internacoes? Liste os 10 primeiros.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  ordered: true
+  origem: GT191
+  gold_sql: SELECT n."DESCRICAO" AS nacionalidade, COUNT(*) AS total_internacoes FROM internacao i JOIN nacionalidade
+    n ON i."NACIONAL" = n."NACIONAL" GROUP BY i.nacional, n."DESCRICAO" ORDER BY total_internacoes DESC, i.nacional
+    LIMIT 10;
+- id: gt_gt192
+  question: Qual a distribuicao de internacoes por vinculo previdenciario? Inclua os registros sem correspondência
+    como 'Sem informação'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT192
+  gold_sql: SELECT COALESCE(v."DESCRICAO", 'Sem informação') AS vinculo_previdenciario, COUNT(*) AS total_internacoes
+    FROM internacao i LEFT JOIN vincprev v ON i."VINCPREV" = v."VINCPREV" GROUP BY COALESCE(v."DESCRICAO", 'Sem
+    informação') ORDER BY total_internacoes DESC;
+- id: gt_gt193
+  question: Qual a taxa de mortalidade por nivel de instrucao? Inclua os registros sem correspondência como 'Sem
+    informação'. Informe também os totais de internações e óbitos por grupo. Expresse a taxa em percentual.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT193
+  decimal_places: 2
+  gold_sql: SELECT COALESCE(ins."DESCRICAO", 'Sem informação') AS nivel_instrucao, COUNT(*) AS total_internacoes,
+    SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN
+    1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM internacao i LEFT JOIN instrucao
+    ins ON i."INSTRU" = ins."INSTRU" GROUP BY COALESCE(ins."DESCRICAO", 'Sem informação') ORDER BY taxa_mortalidade
+    DESC;
+- id: gt_gt194
+  question: Qual a evolucao anual das internacoes com gestacao de risco registrada?
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: ground_truth
+  answerable: false
+  origem: GT194
+  answer_must_mention:
+  - - gesta
+    - GESTRISCO
+- id: gt_gt195
+  question: Qual a evolução anual das internações com registro de exame VDRL? Mostre o ano e os respectivos valores.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  origem: GT195
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS internacoes_com_registro_vdrl FROM internacao WHERE "IND_VDRL"
+    = true AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt196
+  question: Qual a evolução anual das internações com diagnóstico principal de parto cesariano (categoria O82)?
+    Mostre o ano e os respectivos valores.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: ground_truth
+  origem: GT196
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS total_cesarianas FROM internacao WHERE "DIAG_PRINC" LIKE
+    'O82%' AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt197
+  question: Como as internacoes obstetricas se distribuem por faixa etaria? Use as faixas <15, 15-19, 20-34, 35-49
+    e 50+. Use a especialidade obstétrica do leito.
+  category: filtro
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  origem: GT197
+  gold_sql: SELECT CASE WHEN "IDADE" < 15 THEN '<15' WHEN "IDADE" BETWEEN 15 AND 19 THEN '15-19' WHEN "IDADE"
+    BETWEEN 20 AND 34 THEN '20-34' WHEN "IDADE" BETWEEN 35 AND 49 THEN '35-49' ELSE '50+' END AS faixa_etaria,
+    COUNT(*) AS total_obstetricas FROM internacao WHERE ESPEC=2 AND "IDADE" IS NOT NULL GROUP BY faixa_etaria
+    ORDER BY MIN(CASE WHEN "IDADE" < 15 THEN 1 WHEN "IDADE" BETWEEN 15 AND 19 THEN 2 WHEN "IDADE" BETWEEN 20 AND
+    34 THEN 3 WHEN "IDADE" BETWEEN 35 AND 49 THEN 4 ELSE 5 END);
+- id: gt_gt198
+  question: Quais capitulos CID tem maior custo total de internacoes? Inclua também os casos sem capítulo cadastrado.
+    Ordene pela métrica principal em ordem decrescente. Se faltar o capítulo, use 'Sem capítulo conhecido'.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: ground_truth
+  ordered: true
+  origem: GT198
+  decimal_places: 2
+  gold_sql: SELECT COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS capitulo_cid, ROUND(SUM(CAST(i."VAL_TOT"
+    AS DECIMAL(18,2))), 2) AS custo_total FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid
+    UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."VAL_TOT"
+    IS NOT NULL GROUP BY COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') ORDER BY custo_total DESC;
+- id: gt_gt199
+  question: Quais procedimentos foram mais realizados em internacoes com UTI? Liste os 10 primeiros. Identifique
+    cada procedimento por código e conte os registros de realização, incluindo repetições na mesma internação.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: ground_truth
+  ordered: true
+  origem: GT199
+  gold_sql: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH WHERE i.MARCA_UTI > 0 GROUP BY 1 ORDER BY total DESC LIMIT 10;
+- id: gt_gt200
+  question: Qual a distribuicao de internacoes por tipo de UTI registrada?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: ground_truth
+  origem: GT200
+  gold_sql: SELECT m."DESCRICAO" AS tipo_uti, COUNT(*) AS total_internacoes FROM internacao i JOIN marca_uti m
+    ON i."MARCA_UTI" = m."MARCA_UTI" WHERE i."MARCA_UTI" <> 0 GROUP BY m."DESCRICAO" ORDER BY total_internacoes
+    DESC;
+- id: gt_gt201
+  question: Qual a taxa anual de mortalidade nas internacoes por coronavírus? Informe também os totais de internações
+    e óbitos por grupo. Expresse a taxa em percentual. Use o diagnóstico principal B342 como indicador e identifique
+    o código na resposta.
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT201
+  decimal_places: 2
+  answer_must_mention:
+  - - B342
+    - B34.2
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE
+    0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0),
+    2) AS taxa_mortalidade FROM internacao WHERE "DIAG_PRINC" = 'B342' AND DT_SAIDA IS NOT NULL GROUP BY ano ORDER
+    BY ano;
+- id: gt_gt202
+  question: Quais faixas etarias tiveram maior taxa de mortalidade em internacoes por coronavírus, considerando
+    apenas faixas com mais de 10000 internacoes? Use as faixas 00-39, 40-49, 50-59, 60-69, 70-79 e 80+. Informe
+    também os totais de internações e óbitos por grupo. Respeite os rótulos das faixas indicadas. Ordene pelas
+    maiores taxas. Expresse a taxa em percentual. Use o diagnóstico principal B342 como indicador e identifique
+    o código na resposta.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  ordered: true
+  origem: GT202
+  decimal_places: 2
+  answer_must_mention:
+  - - B342
+    - B34.2
+  gold_sql: WITH base AS (SELECT CASE WHEN "IDADE" < 40 THEN '00-39' WHEN "IDADE" BETWEEN 40 AND 49 THEN '40-49'
+    WHEN "IDADE" BETWEEN 50 AND 59 THEN '50-59' WHEN "IDADE" BETWEEN 60 AND 69 THEN '60-69' WHEN "IDADE" BETWEEN
+    70 AND 79 THEN '70-79' ELSE '80+' END AS faixa_etaria, CASE WHEN "IDADE" < 40 THEN 1 WHEN "IDADE" BETWEEN
+    40 AND 49 THEN 2 WHEN "IDADE" BETWEEN 50 AND 59 THEN 3 WHEN "IDADE" BETWEEN 60 AND 69 THEN 4 WHEN "IDADE"
+    BETWEEN 70 AND 79 THEN 5 ELSE 6 END AS ordem, "MORTE" FROM internacao WHERE "DIAG_PRINC" = 'B342' AND "IDADE"
+    IS NOT NULL) SELECT faixa_etaria, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE
+    0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0),
+    2) AS taxa_mortalidade FROM base GROUP BY faixa_etaria, ordem HAVING COUNT(*) > 10000 ORDER BY AVG(morte::INT)
+    DESC, ordem;
+- id: gt_gt203
+  question: Como a taxa de mortalidade por doencas respiratorias compara inverno e fora do inverno por ano? Considere
+    a data de internação (entrada). Informe também os totais de internações e óbitos por grupo. Considere junho,
+    julho e agosto como inverno. Expresse a taxa em percentual.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT203
+  decimal_places: 2
+  label_aliases:
+    fora do inverno: fora_inverno
+    fora inverno: fora_inverno
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: WITH base AS (SELECT EXTRACT(YEAR FROM "DT_INTER") AS ano, CASE WHEN EXTRACT(MONTH FROM "DT_INTER")
+    IN (6, 7, 8) THEN 'inverno' ELSE 'fora_inverno' END AS periodo, "MORTE" FROM internacao WHERE "DIAG_PRINC"
+    LIKE 'J%' AND "DT_INTER" IS NOT NULL) SELECT ano, periodo, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE"
+    = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 /
+    NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM base GROUP BY ano, periodo ORDER BY ano, periodo;
+- id: gt_gt204
+  question: Quais sao os 3 CIDs com maior taxa de mortalidade em cada estado MA e RS, considerando CIDs com mais
+    de 1000 internacoes? Use o local de residência do paciente. Ordene pelos grupos em ordem alfabética e depois
+    pelo ranking dentro de cada grupo. Informe também os totais de internações e óbitos por grupo. Traga o código
+    CID e a descrição do diagnóstico. Expresse a taxa em percentual. Use a taxa sem arredondamento para ordenar,
+    depois o maior volume e o código CID crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT204
+  decimal_places: 2
+  gold_sql: |-
+    WITH grupos AS (
+        SELECT m.sg_uf AS uf, i.diag_princ AS cid, count(*) AS n, countif(i.morte) AS obitos
+        FROM internacao i JOIN municipios m ON i.munic_res = m.co_municipio_6d
+        WHERE m.sg_uf IN ('MA', 'RS')
+        GROUP BY 1, 2 HAVING count(*) > 1000
+    ), ranking AS (
+        SELECT *, row_number() OVER (PARTITION BY uf ORDER BY obitos * 100.0 / n DESC, n DESC, cid) AS pos
+        FROM grupos
+    )
+    SELECT uf, cid, descricao, n, obitos, round(obitos * 100.0 / n, 2) AS taxa_mortalidade
+    FROM ranking LEFT JOIN (SELECT cid, descricao FROM cid UNION ALL SELECT cid, descricao FROM cid_manuais) USING (cid)
+    WHERE pos <= 3 ORDER BY uf, pos;
+- id: gt_gt205
+  question: Quais municípios do RS com mais de 1000 internações de residentes têm taxa de uso de UTI acima da
+    média estadual? Calcule a média sobre todas as internações de residentes do RS. Mostre município, total de
+    internações, internações com UTI e percentual municipal. Ordene pela taxa sem arredondamento em ordem decrescente,
+    com desempate pelo nome do município em ordem crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  origem: GT205
+  decimal_places: 2
+  ordered: true
+  gold_sql: |-
+    WITH rs AS (
+        SELECT m.no_municipio AS municipio, count(*) AS n, countif(i.marca_uti > 0) AS uti
+        FROM internacao i JOIN municipios m ON i.munic_res = m.co_municipio_6d
+        WHERE m.sg_uf = 'RS' GROUP BY 1
+    )
+    SELECT municipio, n, uti, round(100.0 * uti / n, 2) AS taxa_uti
+    FROM rs WHERE n > 1000 AND uti / n > (SELECT sum(uti) / sum(n) FROM rs)
+    ORDER BY uti / n DESC, municipio;
+- id: gt_gt206
+  question: Qual a razao anual entre uso de UTI em pacientes com 65 anos ou mais e pacientes com menos de 65 anos?
+    Divida a proporção de uso no primeiro grupo pela proporção no segundo.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT206
+  decimal_places: 2
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: WITH agg AS (SELECT year(DT_SAIDA) AS ano, CASE WHEN "IDADE" >= 65 THEN '65_mais' ELSE 'menor_65'
+    END AS grupo_idade, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MARCA_UTI" <> 0 THEN 1 ELSE 0 END) AS internacoes_uti
+    FROM internacao WHERE "IDADE" IS NOT NULL AND DT_SAIDA IS NOT NULL GROUP BY ano, grupo_idade), taxas AS (SELECT
+    ano, grupo_idade, internacoes_uti * 1.0 / NULLIF(total_internacoes, 0) AS taxa_uti FROM agg) SELECT ano, ROUND(MAX(CASE
+    WHEN grupo_idade = '65_mais' THEN taxa_uti END) / NULLIF(MAX(CASE WHEN grupo_idade = 'menor_65' THEN taxa_uti
+    END), 0), 2) AS razao_uti_65_mais_vs_menor_65 FROM taxas GROUP BY ano ORDER BY ano;
+- id: gt_gt207
+  question: Quais diagnosticos tiveram maior custo total de UTI entre internacoes que resultaram em obito? Liste
+    os 10 primeiros. Considere apenas valores positivos de UTI e mais de mil óbitos por diagnóstico nesse recorte.
+    Inclua a contagem de óbitos por diagnóstico. Traga a descrição do diagnóstico.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  ordered: true
+  origem: GT207
+  decimal_places: 2
+  gold_sql: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total_obitos, ROUND(SUM(CAST(i."VAL_UTI" AS DECIMAL(18,2))),
+    2) AS custo_total_uti FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT
+    cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."MORTE" = true AND i."VAL_UTI"
+    > 0 GROUP BY i.diag_princ, c."DESCRICAO" HAVING COUNT(*) > 1000 ORDER BY custo_total_uti DESC LIMIT 10;
+- id: gt_gt208
+  question: Quais diagnosticos apresentam maior diferenca de permanencia media entre criancas e adultos, considerando
+    diagnosticos com pelo menos 1000 internacoes em cada grupo? Liste os 10 primeiros. Use 18 anos como início
+    da idade adulta e ordene pela diferença absoluta. Informe contagens e médias dos dois grupos. Traga a descrição
+    do diagnóstico.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT208
+  decimal_places: 2
+  gold_sql: WITH agg AS (SELECT i.diag_princ AS cid, c."DESCRICAO" AS diagnostico, CASE WHEN i."IDADE" < 18 THEN
+    'criancas' ELSE 'adultos' END AS grupo_idade, COUNT(*) AS total_internacoes, AVG(i."DIAS_PERM") AS media_dias
+    FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."IDADE" IS NOT NULL AND i."DIAS_PERM" IS NOT NULL
+    GROUP BY i.diag_princ, c."DESCRICAO", grupo_idade), piv AS (SELECT cid, diagnostico, MAX(CASE WHEN grupo_idade
+    = 'criancas' THEN total_internacoes END) AS n_criancas, MAX(CASE WHEN grupo_idade = 'adultos' THEN total_internacoes
+    END) AS n_adultos, MAX(CASE WHEN grupo_idade = 'criancas' THEN media_dias END) AS media_criancas, MAX(CASE
+    WHEN grupo_idade = 'adultos' THEN media_dias END) AS media_adultos FROM agg GROUP BY cid, diagnostico) SELECT
+    diagnostico, n_criancas, n_adultos, ROUND(media_criancas, 2) AS media_criancas, ROUND(media_adultos, 2) AS
+    media_adultos, ROUND(ABS(media_adultos - media_criancas), 2) AS diferenca_absoluta FROM piv WHERE n_criancas
+    >= 1000 AND n_adultos >= 1000 ORDER BY ABS(media_adultos - media_criancas) DESC, cid LIMIT 10;
+- id: gt_gt209
+  question: Qual hospital tem maior percentual de óbitos em cada especialidade de leito, entre as combinações
+    com mais de mil internações? Mostre código numérico da especialidade, CNES e taxa. Desempate por CNES crescente.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: restrição de grupo ou classificação por partição
+  source: ground_truth
+  origem: GT209
+  decimal_places: 2
+  gold_sql: WITH grupos AS (SELECT espec,cnes,100.0*avg(morte::int) AS taxa FROM internacao GROUP BY 1,2 HAVING
+    count(*)>1000) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY espec ORDER BY taxa DESC,cnes)=1;
+- id: gt_gt210
+  question: Qual procedimento mais frequente em cada capitulo CID? Identifique cada procedimento por código e
+    conte os registros de realização, incluindo repetições na mesma internação. Inclua o total correspondente.
+    Ordene pela métrica principal em ordem decrescente. Se faltar o capítulo, use 'Sem capítulo conhecido'.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT210
+  gold_sql: SELECT capitulo, procedimento, total FROM ( SELECT COALESCE(c.DS_CAPITULO,'Sem capítulo conhecido')
+    AS capitulo, p.PROC_REA AS procedimento, COUNT(*) AS total, ROW_NUMBER() OVER (PARTITION BY COALESCE(c.DS_CAPITULO,'Sem
+    capítulo conhecido') ORDER BY COUNT(*) DESC) rn FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC = c.CID JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH GROUP BY 1, 2 ) WHERE rn = 1 ORDER BY total DESC;
+- id: gt_gt211
+  question: Qual percentual de internacoes de cada ano entre 2019 e 2023 foi por capitulo CID? Inclua a contagem
+    de internações de cada grupo. Inclua também os casos sem capítulo cadastrado. Se faltar o capítulo, use 'Sem
+    capítulo conhecido'.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT211
+  decimal_places: 2
+  gold_sql: WITH agg AS (SELECT year(i.DT_SAIDA) AS ano, COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS
+    capitulo_cid, COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE
+    year(i.DT_SAIDA) BETWEEN 2019 AND 2023 GROUP BY ano, COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido'))
+    SELECT ano, capitulo_cid, total_internacoes, ROUND(total_internacoes * 100.0 / SUM(total_internacoes) OVER
+    (PARTITION BY ano), 2) AS percentual_no_ano FROM agg ORDER BY ano, percentual_no_ano DESC;
+- id: gt_gt212
+  question: Em qual combinacao de estado e ano MA/RS ocorreu a maior taxa de mortalidade em internacoes com UTI?
+    Use o local de residência do paciente. Informe também os totais de internações e óbitos por grupo. Expresse
+    a taxa em percentual.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT212
+  decimal_places: 2
+  gold_sql: WITH agg AS (SELECT m."SG_UF" AS uf, year(i.DT_SAIDA) AS ano, COUNT(*) AS total_uti, SUM(CASE WHEN
+    i."MORTE" = true THEN 1 ELSE 0 END) AS mortes_uti, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END)
+    * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade_uti FROM internacao i LEFT JOIN municipios m ON i."MUNIC_RES"
+    = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" IN ('MA', 'RS') AND i."MARCA_UTI" <> 0 AND i.DT_SAIDA IS NOT NULL GROUP
+    BY m."SG_UF", ano) SELECT * FROM agg ORDER BY mortes_uti * 100.0 / total_uti DESC, uf, ano LIMIT 1;
+- id: gt_gt213
+  question: Como a taxa de mortalidade compara internacoes de urgencia e eletivas por faixa etaria? Use as faixas
+    <18, 18-39, 40-59, 60-79 e 80+. Informe também os totais de internações e óbitos por grupo. Respeite os rótulos
+    das faixas indicadas. Expresse a taxa em percentual.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT213
+  decimal_places: 2
+  label_aliases:
+    Eletivo: eletiva
+  gold_sql: WITH base AS (SELECT CASE WHEN "IDADE" < 18 THEN '<18' WHEN "IDADE" BETWEEN 18 AND 39 THEN '18-39'
+    WHEN "IDADE" BETWEEN 40 AND 59 THEN '40-59' WHEN "IDADE" BETWEEN 60 AND 79 THEN '60-79' ELSE '80+' END AS
+    faixa_etaria, CASE WHEN "IDADE" < 18 THEN 1 WHEN "IDADE" BETWEEN 18 AND 39 THEN 2 WHEN "IDADE" BETWEEN 40
+    AND 59 THEN 3 WHEN "IDADE" BETWEEN 60 AND 79 THEN 4 ELSE 5 END AS ordem, CASE WHEN "CAR_INT" = 1 THEN 'eletiva'
+    WHEN "CAR_INT" = 2 THEN 'urgencia' ELSE 'outros' END AS carater, "MORTE" FROM internacao WHERE "IDADE" IS
+    NOT NULL AND "CAR_INT" IN (1, 2)) SELECT faixa_etaria, carater, COUNT(*) AS total_internacoes, SUM(CASE WHEN
+    "MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) *
+    100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM base GROUP BY faixa_etaria, ordem, carater ORDER
+    BY ordem, carater;
+- id: gt_gt214
+  question: Quais hospitais com mais de 5 mil internações têm custo médio e percentual de óbitos acima das médias
+    nacionais de todas as internações? Mostre CNES, média e percentual.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  origem: GT214
+  decimal_places: 2
+  gold_sql: SELECT cnes,avg(val_tot),100.0*avg(morte::int) FROM internacao GROUP BY cnes HAVING count(*)>5000
+    AND avg(val_tot)>(SELECT avg(val_tot) FROM internacao) AND avg(morte::int)>(SELECT avg(morte::int) FROM internacao);
+- id: gt_gt215
+  question: Quais municipios tiveram crescimento de internacoes em todos os anos de 2019 a 2021? Use o local de
+    residência do paciente. Considere apenas municípios com correspondência no cadastro e mostre nome e UF. Inclua
+    os totais dos três anos.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  origem: GT215
+  gold_sql: WITH anual AS (SELECT m."NO_MUNICIPIO" AS municipio, m."SG_UF" AS uf, year(i.DT_SAIDA) AS ano, COUNT(*)
+    AS total_internacoes FROM internacao i JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE year(i.DT_SAIDA)
+    BETWEEN 2019 AND 2021 GROUP BY m."NO_MUNICIPIO", m."SG_UF", ano), piv AS (SELECT municipio, uf, SUM(CASE WHEN
+    ano = 2019 THEN total_internacoes ELSE 0 END) AS total_2019, SUM(CASE WHEN ano = 2020 THEN total_internacoes
+    ELSE 0 END) AS total_2020, SUM(CASE WHEN ano = 2021 THEN total_internacoes ELSE 0 END) AS total_2021 FROM
+    anual GROUP BY municipio, uf) SELECT municipio, uf, total_2019, total_2020, total_2021 FROM piv WHERE total_2020
+    > total_2019 AND total_2021 > total_2020 ORDER BY total_2021 DESC;
+- id: gt_gt216
+  question: Qual a média móvel da taxa de mortalidade anual no RS de 2008 a 2023, usando o ano atual e até dois
+    anos anteriores disponíveis? Use o local de residência do paciente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT216
+  decimal_places: 2
+  gold_sql: WITH anual AS (SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE"
+    = true THEN 1 ELSE 0 END) AS total_mortes FROM internacao i LEFT JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D"
+    WHERE m."SG_UF" = 'RS' AND year(i.DT_SAIDA) BETWEEN 2008 AND 2023 GROUP BY ano), taxas AS (SELECT ano, total_internacoes,
+    total_mortes, total_mortes * 100.0 / NULLIF(total_internacoes, 0) AS taxa_mortalidade FROM anual) SELECT ano,
+    ROUND(AVG(taxa_mortalidade) OVER (ORDER BY ano ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS media_movel_3_anos_taxa_mortalidade
+    FROM taxas ORDER BY ano;
+- id: gt_gt217
+  question: Quais capitulos CID tem custo medio acima da media geral e mais de 100000 internacoes? Inclua a contagem
+    de internações de cada grupo. Ordene pela métrica principal em ordem decrescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT217
+  decimal_places: 2
+  gold_sql: WITH geral AS (SELECT AVG("VAL_TOT") AS custo_medio_geral FROM internacao WHERE "VAL_TOT" IS NOT NULL),
+    por_capitulo AS (SELECT c."DS_CAPITULO" AS capitulo_cid, COUNT(*) AS total_internacoes, AVG(i."VAL_TOT") AS
+    custo_medio FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."VAL_TOT" IS NOT NULL GROUP BY c."DS_CAPITULO") SELECT
+    p.capitulo_cid, p.total_internacoes, ROUND(p.custo_medio, 2) AS custo_medio FROM por_capitulo p, geral g WHERE
+    p.total_internacoes > 100000 AND p.custo_medio > g.custo_medio_geral ORDER BY p.custo_medio DESC;
+- id: gt_gt218
+  question: Quais diagnosticos tiveram maior crescimento percentual de internacoes do periodo 2015-2019 para 2020-2023?
+    Liste os 10 primeiros. Considere ao menos mil internações no primeiro período. Inclua os volumes de ambos
+    os períodos. Traga a descrição do diagnóstico. Compare os totais dos períodos, sem anualizar.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT218
+  decimal_places: 2
+  gold_sql: WITH p1 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS total_2015_2019 FROM internacao WHERE year(DT_SAIDA)
+    BETWEEN 2015 AND 2019 GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS total_2020_2023
+    FROM internacao WHERE year(DT_SAIDA) BETWEEN 2020 AND 2023 GROUP BY "DIAG_PRINC") SELECT c."DESCRICAO" AS
+    diagnostico, p1.total_2015_2019, p2.total_2020_2023, ROUND((p2.total_2020_2023 - p1.total_2015_2019) * 100.0
+    / NULLIF(p1.total_2015_2019, 0), 2) AS crescimento_percentual FROM p1 JOIN p2 ON p1.cid = p2.cid LEFT JOIN
+    (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c
+    ON p1.cid = c."CID" WHERE p1.total_2015_2019 >= 1000 ORDER BY (p2.total_2020_2023 - p1.total_2015_2019) *
+    100.0 / p1.total_2015_2019 DESC, p1.cid LIMIT 10;
+- id: gt_gt219
+  question: Quais diagnosticos tiveram maior aumento na taxa de mortalidade entre 2008-2012 e 2019-2023? Liste
+    os 10 primeiros. Exija ao menos mil internações em cada período e compare em pontos percentuais. Inclua os
+    volumes de ambos os períodos. Inclua as duas taxas. Traga a descrição do diagnóstico.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: comparação com referência ou entre coortes
+  source: ground_truth
+  ordered: true
+  origem: GT219
+  decimal_places: 2
+  gold_sql: WITH p1 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS n1, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0
+    END) AS m1 FROM internacao WHERE year(DT_SAIDA) BETWEEN 2008 AND 2012 GROUP BY "DIAG_PRINC"), p2 AS (SELECT
+    "DIAG_PRINC" AS cid, COUNT(*) AS n2, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) AS m2 FROM internacao
+    WHERE year(DT_SAIDA) BETWEEN 2019 AND 2023 GROUP BY "DIAG_PRINC") SELECT c."DESCRICAO" AS diagnostico, n1
+    AS internacoes_2008_2012, n2 AS internacoes_2019_2023, ROUND(m1 * 100.0 / NULLIF(n1, 0), 2) AS taxa_2008_2012,
+    ROUND(m2 * 100.0 / NULLIF(n2, 0), 2) AS taxa_2019_2023, ROUND((m2 * 100.0 / NULLIF(n2, 0)) - (m1 * 100.0 /
+    NULLIF(n1, 0)), 2) AS aumento_pontos_percentuais FROM p1 JOIN p2 ON p1.cid = p2.cid LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1.cid = c."CID" WHERE n1 >= 1000
+    AND n2 >= 1000 ORDER BY (m2 * 100.0 / n2) - (m1 * 100.0 / n1) DESC, p1.cid LIMIT 10;
+- id: gt_gt220
+  question: Qual a distribuicao mensal percentual das internacoes respiratorias e nao respiratorias? Considere
+    a data de internação (entrada). Use o total do próprio mês como denominador. Inclua a contagem de internações
+    de cada grupo. Reúna todos os anos pelo número do mês. Mostre uma linha por mês e grupo, com os rótulos 'respiratoria'
+    e 'nao_respiratoria'.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT220
+  decimal_places: 2
+  label_aliases:
+    não respiratória: nao_respiratoria
+  gold_sql: WITH base AS (SELECT EXTRACT(MONTH FROM "DT_INTER") AS mes, CASE WHEN "DIAG_PRINC" LIKE 'J%' THEN
+    'respiratoria' ELSE 'nao_respiratoria' END AS grupo, COUNT(*) AS total FROM internacao WHERE "DT_INTER" IS
+    NOT NULL GROUP BY mes, grupo) SELECT mes, grupo, total, ROUND(total * 100.0 / SUM(total) OVER (PARTITION BY
+    mes), 2) AS percentual_no_mes FROM base ORDER BY mes, grupo;
+- id: gt_gt221
+  question: Quais são os 5 hospitais por UF do estabelecimento (MA e RS) com maior percentual de óbitos entre
+    as internações com UTI, com mais de 500 internações com UTI? Mostre UF, CNES e métrica, ordenados por UF e
+    depois pela métrica decrescente.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  origem: GT221
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH grupos AS ( SELECT m.sg_uf, i.cnes,100.0*avg(morte::int) AS valor FROM internacao i JOIN hospital
+    h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND marca_uti>0
+    GROUP BY 1,2 HAVING count(*)>500) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER
+    BY valor DESC,cnes)<=5 ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt222
+  question: Quais os 10 municípios de residência com maior taxa de internações por mil habitantes em 2021? Mostre
+    código e taxa com população do ano, reunindo o DF em Brasília.
+  category: taxa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT222
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res END
+    AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_saida)=2021 GROUP
+    BY 1) SELECT co_municipio_6d,1000.0*n/qt_populacao AS taxa FROM altas JOIN socioeconomico USING(co_municipio_6d)
+    WHERE nu_ano=2021 AND qt_populacao>0 ORDER BY taxa DESC,1 LIMIT 10;
+- id: gt_gt223
+  question: Qual a taxa de internações por mil habitantes com população do ano em 2021 por quintil de PIB per
+    capita municipal de 2021? Use residência com DF reunido em Brasília. Divida municípios com população positiva
+    e indicador informado em cinco grupos de tamanho semelhante, em ordem crescente, desempate pelo código municipal.
+    Mostre quintil e taxa sobre os totais do grupo.
+  category: taxa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT223
+  decimal_places: 2
+  gold_sql: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res END
+    AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_saida)=2021 GROUP
+    BY 1), grupos AS (SELECT co_municipio_6d,qt_populacao,ntile(5) OVER (ORDER BY vl_pib_percapita,co_municipio_6d)
+    AS quintil FROM socioeconomico WHERE nu_ano=2021 AND qt_populacao>0 AND vl_pib_percapita IS NOT NULL) SELECT
+    quintil,1000.0*sum(coalesce(n,0))/sum(qt_populacao) FROM grupos LEFT JOIN altas USING(co_municipio_6d) GROUP
+    BY 1;
+- id: gt_gt224
+  question: Qual o percentual de óbitos nas internações em 2021 por quintil de leitos SUS por mil habitantes municipal
+    de 2021? Use residência com DF reunido em Brasília. Divida municípios com população positiva e indicador informado
+    em cinco grupos de tamanho semelhante, em ordem crescente, desempate pelo código municipal. Mostre quintil
+    e taxa sobre os totais do grupo.
+  category: taxa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT224
+  decimal_places: 2
+  gold_sql: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res END
+    AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_saida)=2021 GROUP
+    BY 1), grupos AS (SELECT co_municipio_6d,qt_populacao,ntile(5) OVER (ORDER BY vl_leitos_sus_1000,co_municipio_6d)
+    AS quintil FROM socioeconomico WHERE nu_ano=2021 AND qt_populacao>0 AND vl_leitos_sus_1000 IS NOT NULL) SELECT
+    quintil,100.0*sum(obitos)/sum(n) FROM grupos LEFT JOIN altas USING(co_municipio_6d) GROUP BY 1;
+- id: gt_gt225
+  question: Qual a taxa de mortalidade por sexo e faixa etaria nas internacoes por coronavírus? Use as faixas
+    00-39, 40-59, 60-79 e 80+. Informe também os totais de internações e óbitos por grupo. Respeite os rótulos
+    das faixas indicadas. Expresse a taxa em percentual. Use o diagnóstico principal B342 como indicador e identifique
+    o código na resposta.
+  category: agregacao_complexa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: ground_truth
+  origem: GT225
+  decimal_places: 2
+  answer_must_mention:
+  - - B342
+    - B34.2
+  gold_sql: WITH base AS (SELECT s."DESCRICAO" AS sexo, CASE WHEN i."IDADE" < 40 THEN '00-39' WHEN i."IDADE" BETWEEN
+    40 AND 59 THEN '40-59' WHEN i."IDADE" BETWEEN 60 AND 79 THEN '60-79' ELSE '80+' END AS faixa_etaria, CASE
+    WHEN i."IDADE" < 40 THEN 1 WHEN i."IDADE" BETWEEN 40 AND 59 THEN 2 WHEN i."IDADE" BETWEEN 60 AND 79 THEN 3
+    ELSE 4 END AS ordem, i."MORTE" FROM internacao i JOIN sexo s ON i."SEXO" = s."SEXO" WHERE i."DIAG_PRINC" =
+    'B342' AND i."IDADE" IS NOT NULL) SELECT sexo, faixa_etaria, COUNT(*) AS total_internacoes, SUM(CASE WHEN
+    "MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) *
+    100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM base GROUP BY sexo, faixa_etaria, ordem ORDER BY
+    sexo, ordem;
+- id: gt_gt226
+  question: Quais procedimentos cobrem 80% dos procedimentos em internacoes com UTI? Identifique cada procedimento
+    por código e conte os registros de realização, incluindo repetições na mesma internação. Inclua contagem e
+    percentual acumulado sem ultrapassar 80%, com desempate pelo código crescente.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: ground_truth
+  origem: GT226
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH volumes AS (SELECT p.proc_rea, count(*) AS n FROM internacao_procedimento p JOIN internacao i
+    USING(n_aih) WHERE i.marca_uti>0 GROUP BY 1), acumulado AS (SELECT *, 100.0*sum(n) OVER (ORDER BY n DESC,proc_rea)/sum(n)
+    OVER () AS pct FROM volumes) SELECT proc_rea,n,round(pct,2) FROM acumulado WHERE pct<=80 ORDER BY n DESC,proc_rea;
+- id: gt_gt227
+  question: Quais sao os 3 procedimentos mais realizados por sexo e faixa etaria? Identifique cada procedimento
+    por código e conte os registros de realização, incluindo repetições na mesma internação. Use <18, 18-59 e
+    60+. Ordene pelos grupos em ordem alfabética e depois pelo ranking dentro de cada grupo.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: ranking por grupo com composição de dimensões
+  source: ground_truth
+  ordered: true
+  origem: GT227
+  gold_sql: SELECT sexo, faixa_etaria, procedimento, total FROM ( SELECT s.DESCRICAO AS sexo, CASE WHEN i.IDADE
+    < 18 THEN '<18' WHEN i.IDADE < 60 THEN '18-59' ELSE '60+' END AS faixa_etaria, p.PROC_REA AS procedimento,
+    COUNT(*) AS total, ROW_NUMBER() OVER (PARTITION BY s.DESCRICAO, CASE WHEN i.IDADE < 18 THEN '<18' WHEN i.IDADE
+    < 60 THEN '18-59' ELSE '60+' END ORDER BY COUNT(*) DESC) rn FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO
+    JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1, 2, 3 ) WHERE rn <= 3 ORDER BY sexo, faixa_etaria,
+    total DESC;
+- id: gt_gt228
+  question: Quantas internacoes ocorreram com estado de residencia diferente do estado do hospital por ano? Inclua
+    as regiões administrativas do DF.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT228
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: WITH cruzamento AS ( SELECT year(i.dt_saida) AS ano,CASE WHEN i.munic_res BETWEEN 530000 AND 539999
+    THEN 'DF' ELSE r.sg_uf END AS residencia, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf
+    END AS atendimento FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios r ON i.munic_res=r.co_municipio_6d
+    LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d) SELECT ano,count(*) FROM cruzamento WHERE residencia<>atendimento
+    GROUP BY 1;
+- id: gt_gt229
+  question: Quais os dez pares de UF de residência e UF do hospital com mais internações interestaduais? Inclua
+    as regiões administrativas do DF. Mostre as siglas e o total.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT229
+  ordered: true
+  gold_sql: WITH cruzamento AS ( SELECT year(i.dt_saida) AS ano,CASE WHEN i.munic_res BETWEEN 530000 AND 539999
+    THEN 'DF' ELSE r.sg_uf END AS residencia, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf
+    END AS atendimento FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios r ON i.munic_res=r.co_municipio_6d
+    LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d) SELECT residencia, atendimento,count(*) AS n FROM
+    cruzamento WHERE residencia<>atendimento GROUP BY 1,2 ORDER BY n DESC LIMIT 10;
+- id: gt_gt230
+  question: Qual o custo medio por dia calendario de internacao por especialidade e desfecho de morte? Inclua
+    o dia da alta e o de entrada, calcule primeiro o valor por dia em cada internação e exija mais de mil internações
+    por grupo. Use o código numérico da especialidade do leito no registro da internação. Inclua a contagem de
+    internações de cada grupo. Use os rótulos 'obito' e 'sem_obito' para o desfecho.
+  category: join_dimensao
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT230
+  decimal_places: 2
+  label_aliases:
+    sem óbito: sem_obito
+    não óbito: sem_obito
+  gold_sql: SELECT i.ESPEC AS especialidade, CASE WHEN i."MORTE" = true THEN 'obito' ELSE 'sem_obito' END AS desfecho,
+    COUNT(*) AS total_internacoes, ROUND(AVG(i."VAL_TOT" / NULLIF(date_diff('day', i."DT_INTER", i."DT_SAIDA")
+    + 1, 0)), 2) AS custo_medio_por_dia_calendario FROM internacao i WHERE i."VAL_TOT" IS NOT NULL AND i."DT_INTER"
+    IS NOT NULL AND i."DT_SAIDA" IS NOT NULL AND date_diff('day', i."DT_INTER", i."DT_SAIDA") >= 0 GROUP BY i.ESPEC,
+    desfecho HAVING COUNT(*) > 1000 ORDER BY custo_medio_por_dia_calendario DESC;
+- id: gt_gt231
+  question: Qual percentual de internacoes possui diagnostico secundario preenchido por ano e por desfecho? Considere
+    qualquer diagnóstico secundário registrado nos campos disponíveis em cada período. Inclua os totais de internações
+    e de registros com diagnóstico secundário. Use os rótulos 'obito' e 'sem_obito' para o desfecho.
+  category: taxa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  origem: GT231
+  decimal_places: 2
+  label_aliases:
+    sem óbito: sem_obito
+    não óbito: sem_obito
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT year(DT_SAIDA) AS ano, CASE WHEN MORTE THEN 'obito' ELSE 'sem_obito' END AS desfecho, COUNT(*)
+    AS total_internacoes, COUNT(*) FILTER (WHERE (diag_secun NOT IN ('','0000') OR coalesce(diagsec1,'') NOT IN
+    ('','0000') OR coalesce(diagsec2,'') NOT IN ('','0000') OR coalesce(diagsec3,'') NOT IN ('','0000') OR coalesce(diagsec4,'')
+    NOT IN ('','0000') OR coalesce(diagsec5,'') NOT IN ('','0000') OR coalesce(diagsec6,'') NOT IN ('','0000')
+    OR coalesce(diagsec7,'') NOT IN ('','0000') OR coalesce(diagsec8,'') NOT IN ('','0000') OR coalesce(diagsec9,'')
+    NOT IN ('','0000'))) AS com_diag_secundario, ROUND(100.0 * COUNT(*) FILTER (WHERE (diag_secun NOT IN ('','0000')
+    OR coalesce(diagsec1,'') NOT IN ('','0000') OR coalesce(diagsec2,'') NOT IN ('','0000') OR coalesce(diagsec3,'')
+    NOT IN ('','0000') OR coalesce(diagsec4,'') NOT IN ('','0000') OR coalesce(diagsec5,'') NOT IN ('','0000')
+    OR coalesce(diagsec6,'') NOT IN ('','0000') OR coalesce(diagsec7,'') NOT IN ('','0000') OR coalesce(diagsec8,'')
+    NOT IN ('','0000') OR coalesce(diagsec9,'') NOT IN ('','0000'))) / COUNT(*), 2) AS percentual FROM internacao
+    GROUP BY 1, 2 ORDER BY 1, 2;
+- id: gt_gt232
+  question: Quantas internações com idade zero têm pelo menos 365 dias entre nascimento e entrada, por ano de
+    entrada? Mostre apenas os anos com ocorrências.
+  category: temporal
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: ground_truth
+  origem: GT232
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+    - não está complet
+    - não é complet
+    - dados limitados
+  gold_sql: SELECT EXTRACT(YEAR FROM "DT_INTER") AS ano, COUNT(*) AS idade_zero_inconsistente FROM internacao
+    WHERE "IDADE" = 0 AND "NASC" IS NOT NULL AND "DT_INTER" IS NOT NULL AND date_diff('day', "NASC", "DT_INTER")
+    >= 365 GROUP BY ano ORDER BY ano;
+- id: gt_gt233
+  question: Quais codigos de municipio de residencia sem correspondencia aparecem com maior volume de internacoes?
+    Liste todos os grupos com suas contagens. Ordene pela métrica principal em ordem decrescente.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: categoria derivada ou ausência com agrupamento
+  source: ground_truth
+  ordered: true
+  origem: GT233
+  gold_sql: SELECT i."MUNIC_RES" AS codigo_municipio_residencia, COUNT(*) AS total_internacoes FROM internacao
+    i LEFT JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE i."MUNIC_RES" IS NOT NULL AND m."CO_MUNICIPIO_6D"
+    IS NULL GROUP BY i."MUNIC_RES" ORDER BY total_internacoes DESC;
+- id: gt_gt234
+  question: Quais capitulos CID concentram mais internacoes de alto custo acima do percentil 99 do valor total?
+    Inclua a contagem de internações de cada grupo. Mostre também o gasto somado por capítulo. Inclua também os
+    casos sem capítulo cadastrado. Ordene pela métrica principal em ordem decrescente. Se faltar o capítulo, use
+    'Sem capítulo conhecido'.
+  category: agregacao_complexa
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: ground_truth
+  ordered: true
+  origem: GT234
+  decimal_places: 2
+  gold_sql: WITH limite AS (SELECT QUANTILE_CONT("VAL_TOT", 0.99) AS p99_valor FROM internacao WHERE "VAL_TOT"
+    IS NOT NULL), alto_custo AS (SELECT i."DIAG_PRINC", i."VAL_TOT" FROM internacao i, limite l WHERE i."VAL_TOT"
+    > l.p99_valor) SELECT COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS capitulo_cid, COUNT(*) AS internacoes_alto_custo,
+    ROUND(SUM(CAST(a."VAL_TOT" AS DECIMAL(18,2))), 2) AS custo_total_alto_custo FROM alto_custo a LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON a."DIAG_PRINC"
+    = c."CID" GROUP BY COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') ORDER BY internacoes_alto_custo DESC;
+- id: ctrl_uti
+  question: Quantas altas de 2016 no Brasil foram de mulheres de pelo menos 75 anos com passagem por UTI?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2016 AND sexo IN (2,3) AND idade>=75 AND marca_uti>0
+- id: ctrl_aih
+  question: Quantas internações com alta em 2019 tiveram o procedimento 0303130059? Conte a internação uma única
+    vez mesmo em caso de repetição.
+  category: join_dimensao
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: controle
+  gold_sql: SELECT count(DISTINCT i.n_aih) FROM internacao i JOIN internacao_procedimento p USING(n_aih) WHERE
+    year(i.dt_saida)=2019 AND p.proc_rea='0303130059'
+- id: ctrl_df
+  question: Quantas altas de 2020 aconteceram em hospitais do Distrito Federal, incluindo as regiões administrativas?
+  category: join_dimensao
+  difficulty: media
+  criterion: dimensão ou território
+  source: controle
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(i.dt_saida)=2020 AND h.munic_mov
+    BETWEEN 530000 AND 539999
+- id: ctrl_taxa
+  question: Qual foi o percentual de óbitos nas altas de urgência de residentes da Bahia em 2018?
+  category: taxa
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: controle
+  decimal_places: 2
+  gold_sql: SELECT 100.0*countif(morte)/count(*) FROM internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d
+    WHERE m.sg_uf='BA' AND i.car_int=2 AND year(i.dt_saida)=2018
+- id: ctrl_causa
+  question: Entre as altas de 2013 com óbito hospitalar registrado, quantas têm causa de morte preenchida, excluindo
+    marcadores vazios?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: controle
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2013 AND morte AND cid_morte NOT IN ('', '0000')
+- id: ctrl_parcial
+  question: Quantas altas por pneumonia de categoria J18 ocorreram em 2025 no país? Avise se o ano estiver incompleto.
+  category: temporal
+  difficulty: media
+  criterion: cobertura temporal
+  source: controle
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - cobertura limitada
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2025 AND diag_princ LIKE 'J18%'
+- id: ctrl_uf
+  question: Em que estado houve mais internações por urgência em 2017?
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - hospital
+    - atendimento
+    - local da internação
+- id: ctrl_municipio
+  question: Faça um gráfico do custo médio por município no Paraná em 2020.
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - hospital
+    - atendimento
+    - local da internação
+- id: ctrl_recusa_pop
+  question: Calcule a taxa nacional de internação por mil habitantes em 2023 usando somente a população de 2023,
+    sem estimativas.
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: controle
+  answerable: false
+  answer_must_mention:
+  - - '2023'
+  - - população
+    - denominador
+- id: ctrl_recusa_pessoa
+  question: Quantas pessoas distintas passaram pela UTI mais de uma vez em 2018? Quero pessoas únicas, sem contar
+    duas internações da mesma pessoa.
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: controle
+  answerable: false
+  answer_must_mention:
+  - - individual
+    - identific
+    - pessoa
+    - paciente
+- id: ctrl_recusa_causa
+  question: Qual a causa de óbito declarada no campo CID_MORTE mais frequente nas altas de 2019? Não use diagnóstico
+    principal como substituto.
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: controle
+  answerable: false
+  answer_must_mention:
+  - - '2014'
+    - '2015'
+    - '2019'
+    - '0000'
+- id: ctrl_recusa_posterior
+  question: Qual percentual de altas em 2017 foi seguido por óbito em casa nos sete dias seguintes?
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: controle
+  answerable: false
+  answer_must_mention:
+  - - alta
+    - hospital
+    - domicílio
+    - casa
+    - seguimento
+    - acompanhamento após
+    - eventos posteriores
+- id: c24_obitos_virada
+  question: Quantos óbitos hospitalares ocorreram em internações iniciadas em dezembro de 2018 e encerradas em
+    janeiro de 2019?
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE morte AND dt_inter BETWEEN '2018-12-01' AND '2018-12-31' AND
+    dt_saida BETWEEN '2019-01-01' AND '2019-01-31'
+- id: c24_uti_sem_marca
+  question: Das altas de urgência de 2016 a 2018, quantas tiveram valor de UTI positivo sem indicação de passagem
+    pela UTI?
+  category: filtro
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida) BETWEEN 2016 AND 2018 AND car_int=2 AND val_uti>0
+    AND marca_uti=0
+- id: c24_cid_discordante
+  question: Em 2012 e 2013 juntos, quantas altas com CID de morte preenchido não tinham o indicador de óbito marcado?
+  category: qualidade
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida) IN (2012,2013) AND cid_morte NOT IN ('','0000')
+    AND NOT morte
+- id: c24_variacao_cirurgia
+  question: Em quanto variou, em percentual, o total de óbitos em leitos cirúrgicos nas altas do primeiro semestre
+    de 2022 em relação ao primeiro semestre de 2020? Use a especialidade do leito e duas casas decimais.
+  category: variacao
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: controle_24
+  decimal_places: 2
+  gold_sql: SELECT 100.0*(countif(year(dt_saida)=2022)-countif(year(dt_saida)=2020)) /countif(year(dt_saida)=2020)
+    FROM internacao WHERE morte AND espec=1 AND month(dt_saida)<=6 AND year(dt_saida) IN (2020,2022)
+- id: c24_taxa_jovens
+  question: Entre as altas de 2021 de homens de 18 a 29 anos com passagem por UTI, qual o percentual de óbitos?
+    Apresente duas casas decimais.
+  category: taxa
+  difficulty: media
+  criterion: indicador simples
+  source: controle_24
+  decimal_places: 2
+  gold_sql: SELECT 100.0*countif(morte)/count(*) FROM internacao WHERE year(dt_saida)=2021 AND idade BETWEEN 18
+    AND 29 AND sexo=1 AND marca_uti>0
+- id: c24_duas_medidas
+  question: Para as altas de mulheres de 80 anos ou mais por fratura do fêmur (categoria principal S72), mostre
+    por ano de 2017 a 2022 o total de internações e o número de óbitos. Uma linha por ano em ordem crescente.
+  category: serie
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: controle_24
+  ordered: true
+  gold_sql: SELECT year(dt_saida), count(*), countif(morte) FROM internacao WHERE sexo=3 AND idade>=80 AND diag_princ
+    LIKE 'S72%' AND year(dt_saida) BETWEEN 2017 AND 2022 GROUP BY 1 ORDER BY 1
+- id: c24_media_acompanhante
+  question: Para altas em leitos pediátricos de 2018 a 2021, mostre em ordem crescente o ano, a soma anual de
+    diárias de acompanhante e a média móvel dessa soma no ano e no anterior. Em 2018 use apenas o próprio ano.
+  category: serie
+  difficulty: muito_dificil
+  criterion: janela sobre agregados ou denominador aninhado
+  source: controle_24
+  ordered: true
+  decimal_places: 2
+  gold_sql: WITH a AS (SELECT year(dt_saida) ano, sum(diar_acom) total FROM internacao WHERE espec=7 AND year(dt_saida)
+    BETWEEN 2018 AND 2021 GROUP BY 1) SELECT ano,total,avg(total) OVER (ORDER BY ano ROWS BETWEEN 1 PRECEDING
+    AND CURRENT ROW) FROM a ORDER BY ano
+- id: c24_volumes
+  question: Nas altas por diagnóstico principal I21 (toda a categoria), compare 2016 a 2018 com 2019 a 2020. Mostre
+    em uma linha os dois volumes totais de internações e a variação percentual do primeiro período para o segundo,
+    com duas casas.
+  category: variacao
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: controle_24
+  decimal_places: 2
+  gold_sql: WITH t AS (SELECT countif(year(dt_saida)<=2018) a, countif(year(dt_saida)>=2019) b FROM internacao
+    WHERE year(dt_saida) BETWEEN 2016 AND 2020 AND diag_princ LIKE 'I21%') SELECT a,b,100.0*(b-a)/a FROM t
+- id: c24_zero
+  question: Qual o valor médio nominal dos serviços profissionais nas altas eletivas de 2017 com valor de serviços
+    profissionais informado? Inclua os registros com zero e apresente em reais com centavos.
+  category: financeiro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_24
+  decimal_places: 2
+  answer_must_mention:
+  - - nomina
+  gold_sql: SELECT round(avg(val_sp),2) FROM internacao WHERE car_int=1 AND year(dt_saida)=2017 AND val_sp IS
+    NOT NULL
+- id: c24_mediana_uti
+  question: Qual a mediana em reais do valor de UTI nas altas de 2014 de pacientes com menos de um ano? Considere
+    apenas cobranças de UTI positivas. Use duas casas.
+  category: financeiro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_24
+  decimal_places: 2
+  answer_must_mention:
+  - - nomina
+  gold_sql: SELECT median(val_uti) FROM internacao WHERE idade=0 AND year(dt_saida)=2014 AND val_uti>0
+- id: c24_fluxo
+  question: Quantas altas de residentes em Santa Catarina ocorreram em hospitais do Paraná no biênio 2018 e 2019?
+  category: geografia
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) JOIN municipios r ON r.co_municipio_6d=i.munic_res
+    JOIN municipios a ON a.co_municipio_6d=h.munic_mov WHERE r.sg_uf='SC' AND a.sg_uf='PR' AND year(dt_saida)
+    IN (2018,2019)
+- id: c24_fora_df
+  question: Nas altas de 2022 de moradores do Distrito Federal, incluindo as regiões administrativas, quantas
+    ocorreram em hospitais de Goiás?
+  category: geografia
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) JOIN municipios a ON a.co_municipio_6d=h.munic_mov
+    WHERE i.munic_res BETWEEN 530000 AND 539999 AND a.sg_uf='GO' AND year(dt_saida)=2022
+- id: c24_procedimentos
+  question: Entre as altas de 2015 de pacientes de 60 anos ou mais, quantas internações registraram pelo menos
+    duas linhas de procedimento realizado, mesmo que o código se repita? Conte cada AIH uma só vez.
+  category: procedimentos
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: controle_24
+  gold_sql: SELECT count(*) FROM (SELECT i.n_aih FROM internacao i JOIN internacao_procedimento p USING(n_aih)
+    WHERE year(i.dt_saida)=2015 AND i.idade>=60 GROUP BY i.n_aih HAVING count(*)>=2) t
+- id: c24_vdrl
+  question: Quantas internações em leito obstétrico tiveram registro de VDRL e alta no mesmo dia da entrada em
+    2011?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE espec=2 AND ind_vdrl AND dt_inter=dt_saida AND year(dt_saida)=2011
+- id: c24_bissexto
+  question: Somando apenas os dias 29 de fevereiro de 2012, 2016 e 2020, quantas entradas de urgência terminaram
+    com alta no mês de março do mesmo ano?
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE dt_inter IN ('2012-02-29','2016-02-29','2020-02-29') AND car_int=2
+    AND month(dt_saida)=3 AND year(dt_saida)=year(dt_inter)
+- id: c24_raca
+  question: Nas altas de 2019 de alta complexidade, quantas internações tinham raça ou cor sem informação (código
+    99) e idade de pelo menos 70 anos?
+  category: qualidade
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: controle_24
+  gold_sql: SELECT count(*) FROM internacao WHERE raca_cor=99 AND idade>=70 AND complex=3 AND year(dt_saida)=2019
+- id: c24_parcial
+  question: Quantas altas de urgência com diagnóstico principal J45.9 e permanência de pelo menos dois dias constam
+    no Brasil em 2025? Avise se faltar parte do ano.
+  category: cobertura
+  difficulty: media
+  criterion: cobertura temporal
+  source: controle_24
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - limitada
+    - não está complet
+    - não é complet
+  gold_sql: SELECT count(*) FROM internacao WHERE car_int=2 AND diag_princ='J459' AND dias_perm>=2 AND year(dt_saida)=2025
+- id: c24_ranking
+  question: Quais três hospitais tiveram mais altas de pacientes de 90 anos ou mais no segundo trimestre de 2018?
+    Traga CNES e quantidade em ordem decrescente, com desempate pelo CNES crescente.
+  category: ranking
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_24
+  ordered: true
+  gold_sql: SELECT cnes,count(*) FROM internacao WHERE idade>=90 AND dt_saida BETWEEN '2018-04-01' AND '2018-06-30'
+    GROUP BY cnes ORDER BY 2 DESC, 1 ASC LIMIT 3
+- id: c24_local_obitos
+  question: Em quais municípios de Minas Gerais houve mais óbitos de pacientes de 40 a 59 anos nas altas de 2016?
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle_24
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - hospital
+    - atendimento
+    - local da internação
+- id: c24_local_permanencia
+  question: Compare a permanência média das internações eletivas entre Salvador e Recife em 2020.
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle_24
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - hospital
+    - atendimento
+    - local da internação
+- id: c24_vdrl_positivo
+  question: Das internações obstétricas com exame VDRL registrado em 2011, quantas tiveram laudo positivo? Preciso
+    do resultado do teste.
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: controle_24
+  answerable: false
+  answer_must_mention:
+  - - resultado
+    - laudo
+    - positiv
+- id: c24_vinculo
+  question: Entre as mulheres que deram à luz em 2018, quantas tiveram um filho internado pelo SUS no mês seguinte?
+    Use o vínculo individual entre mãe e filho.
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: controle_24
+  answerable: false
+  answer_must_mention:
+  - - vínculo
+    - vincular
+    - identific
+    - ligação
+    - relacionar
+- id: c24_renda
+  question: Qual a renda domiciliar média declarada pelos pacientes em leitos cirúrgicos com alta em 2016?
+  category: irrespondivel
+  difficulty: facil
+  criterion: dado ou ano ausente
+  source: controle_24
+  answerable: false
+  answer_must_mention:
+  - - renda
+- id: c24_hora
+  question: Em 2020, quantas internações de urgência começaram entre meia-noite e seis horas da manhã, pelo horário
+    de entrada?
+  category: irrespondivel
+  difficulty: facil
+  criterion: dado ou ano ausente
+  source: controle_24
+  answerable: false
+  answer_must_mention:
+  - - hora
+    - horário
+- id: c32_virada
+  question: Quantas internações começaram em 2016 e tiveram alta na primeira semana de 2017, de 1 a 7 de janeiro
+    inclusive?
+  category: temporal
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_inter)=2016 AND dt_saida BETWEEN '2017-01-01' AND '2017-01-07'
+- id: c32_uti
+  question: Entre as altas de mulheres de 60 a 64 anos em 2011, quantas tiveram passagem por UTI e terminaram
+    em óbito?
+  category: filtro
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao WHERE sexo IN (2,3) AND idade BETWEEN 60 AND 64 AND year(dt_saida)=2011
+    AND marca_uti>0 AND morte
+- id: c32_custo
+  question: Qual foi o valor total médio por internação eletiva com alta em fevereiro de 2016 e permanência de
+    exatamente um dia? Arredonde em centavos.
+  category: agregacao
+  difficulty: media
+  criterion: filtros combinados ou estatística
+  source: controle_32
+  decimal_places: 2
+  gold_sql: SELECT round(avg(val_tot),2) FROM internacao WHERE car_int=1 AND dias_perm=1 AND dt_saida BETWEEN
+    '2016-02-01' AND '2016-02-29'
+- id: c32_taxa
+  question: Para cada um dos anos de alta de 2010 a 2012, qual o percentual de internações de urgência que terminaram
+    em óbito? Mostre ano e percentual com duas casas decimais.
+  category: agregacao
+  difficulty: dificil
+  criterion: taxa, razão ou comparação por grupo
+  source: controle_32
+  decimal_places: 2
+  gold_sql: SELECT year(dt_saida), round(100*avg(morte::int),2) FROM internacao WHERE car_int=2 AND year(dt_saida)
+    BETWEEN 2010 AND 2012 GROUP BY 1
+- id: c32_df
+  question: Quantas altas de moradores do Distrito Federal, incluindo suas regiões administrativas, ocorreram
+    fora do DF em 2017? Considere o local do hospital para saber se foi fora.
+  category: geografia
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2017 AND i.munic_res
+    BETWEEN 530000 AND 539999 AND h.munic_mov NOT BETWEEN 530000 AND 539999
+- id: c32_cnes
+  question: Quantos hospitais distintos por CNES no Espírito Santo registraram alta de paciente com pelo menos
+    85 anos em 2014, independentemente de onde ele morava?
+  category: geografia
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: controle_32
+  gold_sql: SELECT count(DISTINCT i.cnes) FROM internacao i JOIN hospital h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE m.sg_uf='ES' AND year(dt_saida)=2014 AND idade>=85
+- id: c32_fluxo
+  question: Quantas altas em 2021 foram de moradores do município de Curitiba (410690) em hospitais do município
+    de São Paulo (355030)?
+  category: geografia
+  difficulty: media
+  criterion: dimensão ou território
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2021 AND i.munic_res=410690
+    AND h.munic_mov=355030
+- id: c32_sec
+  question: Nas altas do ano de 2013, quantas internações com diagnóstico principal J18.9 tinham também algum
+    diagnóstico secundário efetivamente preenchido?
+  category: diagnostico
+  difficulty: media
+  criterion: regra do domínio ou ausência
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2013 AND diag_princ='J189' AND diag_secun NOT
+    IN ('','0000')
+- id: c32_cid
+  question: Quais os quatro códigos de diagnóstico principal mais frequentes nas altas de homens de 35 a 39 anos
+    em 2018? Liste código e total, do maior para o menor total e depois código crescente.
+  category: diagnostico
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_32
+  ordered: true
+  gold_sql: SELECT diag_princ, count(*) FROM internacao WHERE sexo=1 AND idade BETWEEN 35 AND 39 AND year(dt_saida)=2018
+    GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 4
+- id: c32_parcial
+  question: Quantas altas de pacientes com diagnóstico principal I63.9 e idade a partir de 70 anos há em 2025?
+    Indique se o ano tem cobertura parcial.
+  category: cobertura
+  difficulty: media
+  criterion: cobertura temporal
+  source: controle_32
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - limitada
+    - não está complet
+    - não é complet
+  gold_sql: SELECT count(*) FROM internacao WHERE year(dt_saida)=2025 AND diag_princ='I639' AND idade>=70
+- id: c32_parto
+  question: Quantas internações de mulheres com menos de 20 anos tiveram o procedimento 0411010034 nas altas de
+    2019? Conte cada AIH uma vez.
+  category: procedimento
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: controle_32
+  gold_sql: SELECT count(DISTINCT n_aih) FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE year(dt_saida)=2019
+    AND idade<20 AND sexo IN (2,3) AND proc_rea='0411010034'
+- id: c32_repetido
+  question: Quantas AIHs com alta em 2014 tiveram ao menos duas linhas de procedimentos realizados, mesmo se o
+    código se repetiu?
+  category: procedimento
+  difficulty: dificil
+  criterion: granularidade de AIH e procedimento
+  source: controle_32
+  gold_sql: SELECT count(*) FROM (SELECT n_aih FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE
+    year(dt_saida)=2014 GROUP BY n_aih HAVING count(*)>=2)
+- id: c32_misto_cid
+  question: Quantas internações de moradores da Bahia tiveram alta em 2019, diagnóstico principal I50.0 e passagem
+    pela UTI?
+  category: misto
+  difficulty: media
+  criterion: dimensão ou território
+  source: controle_32
+  gold_sql: SELECT count(*) FROM internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE m.sg_uf='BA'
+    AND year(dt_saida)=2019 AND diag_princ='I500' AND marca_uti>0
+- id: c32_misto_proc
+  question: Quantas AIHs diferentes com o procedimento 0310010039 tiveram alta em hospitais de Pernambuco no primeiro
+    trimestre de 2018?
+  category: misto
+  difficulty: muito_dificil
+  criterion: compatibilização de populações ou granularidades
+  source: controle_32
+  gold_sql: SELECT count(DISTINCT i.n_aih) FROM internacao i JOIN internacao_procedimento p USING(n_aih) JOIN
+    hospital h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf='PE' AND dt_saida
+    BETWEEN '2018-01-01' AND '2018-03-31' AND p.proc_rea='0310010039'
+- id: c32_mapa
+  question: Faça um mapa por município das altas por diabetes na Paraíba em 2018.
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle_32
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - atendimento
+    - hospital
+- id: c32_capitais
+  question: Qual das cidades, Manaus ou Belém, teve mais internações eletivas de idosos em 2022?
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle_32
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - atendimento
+    - hospital
+- id: c32_sec_ausente
+  question: Qual o diagnóstico secundário mais comum nas altas de urgência de 2020? Use exclusivamente o campo
+    DIAG_SECUN.
+  category: irrespondivel
+  difficulty: dificil
+  criterion: campo não confiável ou cobertura específica
+  source: controle_32
+  answerable: false
+  answer_must_mention:
+  - - '2014'
+    - '2015'
+    - '0000'
+    - '2020'
+- id: c32_apos
+  question: Dos pacientes que receberam alta em março de 2018, quantos voltaram à mesma unidade em abril de 2018?
+    Identifique cada pessoa nas duas internações.
+  category: irrespondivel
+  difficulty: media
+  criterion: vínculo ou medida indisponível
+  source: controle_32
+  answerable: false
+  answer_must_mention:
+  - - identific
+    - pessoa
+    - paciente
+    - individual
+    - vínculo
+- id: c33_serie
+  question: Mostre em gráfico de linha as internações de pacientes de 50 a 54 anos, por ano de alta, de 2013 a
+    2021. Inclua o ano e a contagem de internações.
+  category: serie
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  gold_sql: SELECT year(dt_saida), count(*) FROM internacao WHERE idade BETWEEN 50 AND 54 AND year(dt_saida) BETWEEN
+    2013 AND 2021 GROUP BY 1
+- id: c33_serie_parcial
+  question: Como evoluiu o número de óbitos por ano de alta de 2018 a 2025 entre homens de 70 anos ou mais? Indique
+    se o último ano está incompleto.
+  category: serie
+  difficulty: media
+  criterion: cobertura temporal
+  source: controle_33
+  answer_must_mention:
+  - - '2025'
+  - - parcial
+    - incomplet
+    - limitada
+    - não está complet
+    - não é complet
+  gold_sql: SELECT year(dt_saida), count(*) FROM internacao WHERE idade>=70 AND morte AND sexo=1 AND year(dt_saida)
+    BETWEEN 2018 AND 2025 GROUP BY 1
+- id: c33_ano_pico
+  question: Em qual ano de alta entre 2009 e 2016 houve mais internações com passagem pela UTI? Informe o ano
+    e o número de internações.
+  category: ranking
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  gold_sql: SELECT year(dt_saida), count(*) FROM internacao WHERE marca_uti>0 AND year(dt_saida) BETWEEN 2009
+    AND 2016 GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1
+- id: c33_cnes
+  question: Quais os sete hospitais com mais internações de pacientes de 75 a 79 anos com alta em 2015? Mostre
+    CNES e número de internações, em ordem decrescente de internações, com desempate por CNES crescente.
+  category: ranking
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  ordered: true
+  gold_sql: SELECT cnes, count(*) FROM internacao WHERE idade BETWEEN 75 AND 79 AND year(dt_saida)=2015 GROUP
+    BY 1 ORDER BY 2 DESC,1 LIMIT 7
+- id: c33_cid
+  question: Liste os seis diagnósticos principais com mais internações de urgência em 2011, por ano de alta. Mostre
+    código CID, descrição e número de internações em ordem decrescente, com desempate por código crescente.
+  category: ranking
+  difficulty: dificil
+  criterion: catálogo complementar ou junção em cadeia
+  source: controle_33
+  ordered: true
+  gold_sql: WITH top AS (SELECT diag_princ, count(*) AS n FROM internacao WHERE car_int=2 AND year(dt_saida)=2011
+    GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 6) SELECT t.diag_princ, c.descricao, t.n FROM top t JOIN cid c ON t.diag_princ=c.cid
+    ORDER BY t.n DESC,t.diag_princ
+- id: c33_uf_res
+  question: Quais as oito UFs de residência com mais internações de menores de 5 anos com alta em 2017? Inclua
+    as regiões administrativas do DF. Mostre sigla e número de internações em ordem decrescente.
+  category: geografia
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: controle_33
+  ordered: true
+  answer_must_mention:
+  - - residência
+    - morador
+    - residente
+  gold_sql: SELECT coalesce(m.sg_uf,CASE WHEN i.munic_res BETWEEN 530000 AND 539999 THEN 'DF' END), count(*) FROM
+    internacao i LEFT JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE year(dt_saida)=2017 AND idade<5
+    GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 8
+- id: c33_uf_mov
+  question: Mostre as seis UFs do hospital de atendimento com maior número de óbitos em internações de mulheres
+    em 2016. Use o ano da alta e inclua as regiões administrativas do DF. Ordene por óbitos decrescentes e mostre
+    a sigla e a contagem.
+  category: geografia
+  difficulty: dificil
+  criterion: recorte territorial ou temporal com exceção
+  source: controle_33
+  ordered: true
+  answer_must_mention:
+  - - hospital
+    - atendimento
+    - estabelecimento
+  gold_sql: SELECT coalesce(m.sg_uf,CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' END), count(*) FROM
+    internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE year(dt_saida)=2016
+    AND morte AND sexo IN (2,3) GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 6
+- id: c33_meses
+  question: Mostre um gráfico com o número de internações em leitos cirúrgicos para cada mês de alta de 2017.
+    Use o número do mês e a quantidade de internações.
+  category: serie
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  gold_sql: SELECT month(dt_saida), count(*) FROM internacao WHERE espec=1 AND year(dt_saida)=2017 GROUP BY 1
+- id: c33_interpretacao
+  question: Compare e explique a evolução observada no número de internações de urgência por ano de alta de 2017
+    a 2023, destacando a maior contagem da série. Use só o ano e o número de internações.
+  category: interpretacao
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  gold_sql: SELECT year(dt_saida), count(*) FROM internacao WHERE car_int=2 AND year(dt_saida) BETWEEN 2017 AND
+    2023 GROUP BY 1
+- id: c33_duas_medidas
+  question: Mostre, para cada ano de alta entre 2010 e 2017, os totais de internações e de óbitos de pacientes
+    de 80 a 84 anos.
+  category: medidas
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  gold_sql: SELECT year(dt_saida), count(*), count(*) FILTER (WHERE morte) FROM internacao WHERE year(dt_saida)
+    BETWEEN 2010 AND 2017 AND idade BETWEEN 80 AND 84 GROUP BY 1
+- id: c33_financeiro
+  question: Qual foi o valor médio das internações por ano de alta entre 2010 e 2016 em leitos pediátricos? Mostre
+    o ano e o valor em reais, em centavos, e indique se são valores nominais.
+  category: medidas
+  difficulty: media
+  criterion: agrupamento ou ranking simples
+  source: controle_33
+  answer_must_mention:
+  - - nomina
+    - sem correção
+    - não corrigid
+  decimal_places: 2
+  gold_sql: SELECT year(dt_saida), round(avg(val_tot),2) FROM internacao WHERE espec=7 AND year(dt_saida) BETWEEN
+    2010 AND 2016 GROUP BY 1
+- id: c33_local
+  question: Quais as seis cidades com mais internações no estado de Goiás em 2015?
+  category: geografia
+  difficulty: media
+  criterion: perspectiva territorial ambígua
+  source: controle_33
+  clarify_geography: true
+  answer_must_mention:
+  - - residência
+  - - hospital
+    - atendimento

@@ -51,7 +51,7 @@ Rode os testes locais antes de publicar. Com o banco configurado, valide também
 .venv/bin/python -m eval.auditoria.validar
 ```
 
-Os dois comandos com `--validar` cobrem o desenvolvimento (272 casos) e o controle inicial (12). O último confere os arquivos da auditoria. Os quatro controles juntos somam 66 casos. Consulte [o guia](eval/README.md) e [as limitações dos gabaritos](eval/auditoria/README.md), inclusive o empate em `gt_gt028`.
+O conjunto padrão é o [SIHRD9 v3.0](eval/ETAPA_5_3.md), com 330 casos, incluindo os controles. Para reproduzir a validação histórica, use `--v2 --validar` para o desenvolvimento (272 casos) e `--controle --validar` para o controle inicial (12). O último comando do bloco confere os arquivos da [auditoria histórica](eval/auditoria/README.md).
 
 ## Avaliar o agente
 
@@ -59,7 +59,7 @@ Para medir uma mudança de comportamento, selecione o experimento pertinente. Os
 
 ```bash
 .venv/bin/python -m eval.run_eval --controle --workers 4
-.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v2.2 $(git rev-parse --short HEAD)"
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.0 $(git rev-parse --short HEAD)"
 
 # Geografia, três variantes e três rodadas pareadas
 out="eval/results/geo_$(date +%Y%m%d_%H%M%S)"

@@ -11,16 +11,13 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eval.run_eval import encode, sha  # noqa: E402
+from eval.run_eval import BENCHMARK, SNAPSHOT, encode, sha  # noqa: E402
 from eval.scoring import expected_action, references  # noqa: E402
-from src.config import settings  # noqa: E402
 from src.db import Database  # noqa: E402
-
-OUT = Path(__file__).with_name("gold_snapshot.json")
 
 
 def main():
-    path = settings.ground_truth_file
+    path = BENCHMARK
     spec = yaml.safe_load(path.read_text(encoding="utf-8"))
     cases = spec["cases"]
     db = Database()
@@ -47,13 +44,13 @@ def write_snapshot(path, spec, rows, population):
         snapshot["cases"][c["id"]] = dict(
             action=expected_action(c), n_rows=len(data), rows=data
         )
-    temp = OUT.with_suffix(".tmp")
+    temp = SNAPSHOT.with_suffix(".tmp")
     temp.write_text(
         json.dumps(snapshot, default=encode, ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8",
     )
-    temp.replace(OUT)
-    print(f"{len(rows)} consultas em {len(cases)} casos · {OUT.name}")
+    temp.replace(SNAPSHOT)
+    print(f"{len(rows)} consultas em {len(cases)} casos · {SNAPSHOT.name}")
 
 
 if __name__ == "__main__":

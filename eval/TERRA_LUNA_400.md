@@ -6,14 +6,18 @@
 
 ## Resultado da nova coleta
 
+Cada modelo recebeu as mesmas *n* = 400 perguntas únicas em *K* = 3 rodadas. A tabela V do [artigo](../paper/main.pdf) usa os percentuais de cada rodada. Em [rodadas.csv](results/terra_luna_400/rodadas.csv), filtre por `group=total` e `round` de 1 a 3. Separe os modelos por `side` e divida `correct` ou `result_ok` por 400. O desvio-padrão amostral (DP) dessas três taxas usa divisor *K* − 1 na variância. O agregado `round=0` inclui as mesmas execuções e fica fora do cálculo. O DP descreve a variação entre rodadas. O intervalo pareado acima mede a incerteza da diferença entre modelos.
+
 | Métrica | GPT-6 Luna (A) | GPT-6.1 Terra (B) |
 |---|---:|---:|
 | Acerto completo | 1.173/1.200 (97,75%) | 1.175/1.200 (97,92%) |
+| Acerto completo, média ± DP (%) | 97,75 ± 0,66 | 97,92 ± 0,29 |
 | Rodadas 1, 2 e 3, de 400 | 389, 390, 394 | 391, 391, 393 |
 | Perguntas aprovadas nas três rodadas | 382/400 | 385/400 |
 | Ação correta | 1.200 | 1.200 |
 | SQL executado | 1.200 | 1.198 |
 | Resultado SQL aceito | 1.177 (98,08%) | 1.181 (98,42%) |
+| Resultado SQL aceito, média ± DP (%) | 98,08 ± 0,80 | 98,42 ± 0,29 |
 | Modo exato / com colunas adicionais | 887 / 290 | 849 / 332 |
 | Divergência de resultado / falha de execução | 23 / 0 | 17 / 2 |
 | Resultado aceito sem ressalva obrigatória | 4 | 6 |

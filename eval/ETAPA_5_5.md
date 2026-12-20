@@ -24,6 +24,8 @@ A ação foi SQL em todos os turnos, sem recusas, esclarecimentos indevidos ou e
 | 2 | 99 | 99 | 98 | 94 | 390 | 391 | 7,56 | 6,64 | 15,53 | 0,214599 |
 | 3 | 99 | 97 | 96 | 91 | 383 | 385 | 7,14 | 6,35 | 14,26 | 0,218892 |
 
+**Média e dispersão.** Na tabela IV do [artigo](../paper/main.pdf), calculamos a média e o desvio-padrão amostral dos três percentuais de cada nível (100 perguntas por rodada) e do conjunto inteiro (*n* = 400, *K* = 3). No conjunto inteiro, a média foi de 96,67% para acerto completo (DP de 0,88 ponto percentual) e de 97,00% para resultado SQL aceito (DP de 0,75 ponto percentual). Usamos os totais por rodada da tabela acima, sem agregar desvios dos níveis.
+
 **Reanálise das rodadas.** Nos [turnos registrados](results/etapa_55/turnos.csv), agrupamos a nota completa (`correct`) por `id` na ordem de `round`. Sete perguntas alternaram entre acerto e falha nas duas primeiras rodadas. Outras seis passaram nas duas e falharam na terceira. Assim, 13 das 400 perguntas tiveram notas diferentes ao longo das três rodadas. A contagem depende da ordem observada. Ela não estabelece que três rodadas bastem para detectar falhas raras.
 
 **Estabilidade.** Das 400 perguntas, 379 acertaram três vezes, dez acertaram duas vezes, três acertaram uma vez e oito erraram as três. As oito últimas concentram 24 dos 40 erros. As 301 perguntas herdadas tiveram 890/903 acertos (98,56%). As 99 novas tiveram 270/297 (90,91%). A composição difere, com 54 muito difíceis entre as novas. Dentro desse nível, as herdadas tiveram 136/138 e as novas 141/162. A [etapa 6.2](ETAPA_6_2.md) reutiliza o conjunto para desenvolvimento e comparação de agentes. O controle cego terá perguntas distintas.

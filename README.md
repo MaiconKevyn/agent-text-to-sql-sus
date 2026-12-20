@@ -759,6 +759,8 @@ descartáveis.
 
 ## Artigo CBMS 2027
 
+### Estudo do SIH/SUS
+
 **[Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions](paper/main.pdf)** · [LaTeX](paper/main.tex) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
 
 Primeira versão de trabalho em inglês, no formato IEEE. A autoria, as afiliações e a revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
@@ -771,7 +773,13 @@ Para conferir a figura e os totais no SIHRD9, rode o comando a seguir. Ele consu
 COLUMNS=180 .venv/bin/python -m src.cli --sql "$(cat paper/geography.sql)"
 ```
 
-Para recompilar, use `tectonic --outdir paper paper/main.tex`. As [instruções do projeto](AGENTS.md) descrevem a sincronização com o Solaris e a publicação no Git.
+Para recompilar o estudo geográfico, use `tectonic --untrusted --outdir paper paper/main.tex`.
+
+### Manutenção dos artigos
+
+A cada mudança, revise também o manuscrito [Towards Database-Agnostic Text-to-SQL Agents for Healthcare: Evaluating Dynamic Value Linking, Structured Planning and Reliable Abstention](https://github.com/MaiconKevyn/general-health-agent/blob/main/paper/main.tex) no Solaris. Ele avalia a transferência entre esquemas SQLite com Spider, BIRD e EHRSQL. Atualize as seções afetadas com as evidências desse estudo. Os resultados do SIHRD9 permanecem no artigo geográfico.
+
+O [AGENTS.md](AGENTS.md) reúne os caminhos, exemplos de uso, testes, protocolo de avaliação e instruções para sincronizar cada artigo com seu repositório. Ao concluir uma mudança, revise a documentação, faça commit e push para `main` e confira o hash remoto.
 
 ## Avaliação
 

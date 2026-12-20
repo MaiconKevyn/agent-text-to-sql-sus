@@ -1,0 +1,27 @@
+{
+  "base": "bf6e5306747184837a93a98b21a405285cbf17f5",
+  "inicio_utc": "2026-12-20T16:32:30.982412+00:00",
+  "seed": 681,
+  "models": [
+    "gpt-6-luna",
+    "jev-1.16.0"
+  ],
+  "endpoints": {
+    "openai": "https://api.openai.com/v1/decisions",
+    "typesafe": "https://api.typesafe.ai/v1/systemone"
+  },
+  "timeout_s": 2.0,
+  "httpx": "0.28.1",
+  "workers": 1,
+  "retries": 0,
+  "jev_usd_m": 0.042,
+  "hashes": {
+    "eval/pares_641.yaml": "b59f7bd1c723ba73b85fb25440f34c29e08f7e19937e4c5ddc4b87f65c8cc18c",
+    "eval/rubrica_641.txt": "e1a15f0592e2440c3d4564434593124dede32460d3397225785c1706bcc0b8d0",
+    "eval/auditoria/colunas.csv": "19f97c4f13f764f6e58300f2485a28e8aacff11572218ec636fcd7169318c5f2",
+    "eval/decisions_luna.py": "9ba944717a0c9ed661bac3c4474d08a01a80fdfcb9cbca09cd86fd5fed1b0573",
+    "eval/piloto_641.py": "b46c24bee3dd662279c486a8cd6ebaa23e3781a6b47cecf76e55f05a985c33e1",
+    "eval/piloto_681.py": "0d5e90ff200202bb7e49dc9be6d77bb8683135608e9359485083ae7c55828eac",
+    "src/telemetry.py": "86c6d3b42198cc102c002e4e9954bdcacffce0178fe7ce0e1b60d1540781babc"
+  }
+}

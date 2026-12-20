@@ -773,6 +773,8 @@ No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 v
 
 Na [etapa 6.7](eval/ETAPA_6_7.md), preparamos o [manual](eval/revisao_67/MANUAL.pdf) e duas planilhas independentes. Cada pessoa começa com 16 exercícios externos e depois avalia 744 consultas em dois blocos. A coleta humana ainda não começou. Distribua apenas o manual e a planilha individual por canal privado.
 
+No [piloto técnico 6.8.1](eval/ETAPA_6_8_1.md), Jev acertou 91/96 apresentações de pares e OpenAI Decisions 63/96. Os dois detectaram todos os SQLs alterados. Nas 96 referências, Jev gerou zero alertas indevidos e Decisions gerou 24. São três rodadas sobre os mesmos 32 pares sintéticos. O piloto é independente do chat e só requer `TYPESAFE_API_KEY` ao executar novas inferências com Jev.
+
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.

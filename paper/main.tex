@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 10
+% CBMS 2027 | Study protocol and historical evidence | Draft 11
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-When does a decision model improve a public health query agent? We studied three decisions in a Portuguese system for Brazilian hospital data. In 180 dashboard routing trials, a model with fallback preserved all correct routes and reduced median time from 1.314 to 0.269 seconds. For geographic clarification, model confirmation reduced premature interruptions from 15 to six on 993 turns. After revising the local filter, neither early policy interrupted any of these turns. We then continued 331 observed clarifications separately for patient residence and hospital location. All 661 generated queries used the chosen field. One reply led to refusal. Overall, 538 of 662 responses passed the automated check. In a separate replay of 1,200 SQL queries, consulting the model only when no rule applied added 54 false alarms and detected none of nine failures it saw. Measuring the final result revealed errors that a correct intermediate choice could conceal.
+When does a decision model improve a public health query agent? We studied three decisions in a Portuguese system for Brazilian hospital data. In 180 dashboard routing trials, a model with fallback preserved all correct routes and reduced median time from 1.314 to 0.269 seconds. For geographic clarification, model confirmation reduced premature interruptions from 15 to six on 993 turns. After revising the local filter, neither early policy interrupted any of these turns. We then continued 331 observed clarifications separately for patient residence and hospital location. All 661 generated queries used the chosen field. One reply led to refusal. Overall, 538 of 662 responses passed the automated check. In a separate replay of 1,200 SQL queries, consulting the model only when no rule applied added 54 false alarms and detected none of nine failures it saw. On 32 synthetic pairs over three rounds, Decisions and Jev flagged every alteration but also flagged 24 and zero of 96 valid queries, respectively. Effects on final answers remain untested.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -269,12 +269,12 @@ B7 & Agent & B4 consults the selected model only when no rule applies.\\
 \end{tabular*}
 \end{table}
 
-Each verifier will see the same request, permitted history, candidate SQL and authorized metadata. It may accept, identify one error class or return uncertainty. A missing rule yields uncertainty. Otherwise B4 reports the first violation in Table~\ref{tab:defects} or accepts. Remote checks get two seconds without retry. Timeouts and invalid choices count as uncertainty.
+Each verifier receives the same request, history, SQL and metadata. B4 reports the first violation in Table~\ref{tab:defects}, accepts if applicable rules pass and abstains without coverage. Invalid remote choices and two-second timeouts count as abstentions. We do not retry.
 
-After human review of the v3.1 pairs we will select the specialist with higher mean pair accuracy across three rounds, breaking ties by fewer false alerts, lower documented cost and finally B5. We will use explicit choices without tuning confidence thresholds. Rules, models and prompts will be locked before access to the unseen cases.
+After human review, mean pair accuracy over three rounds on v3.1 will select B5 or B6. Ties favor fewer false alerts, lower documented cost, then B5. We use explicit choices without confidence tuning and lock policies before opening the unseen set.
 
 \subsection{Construction and execution audit}
-We screened all 400 questions and retained 372 pairs, each linking a reference query to one intended semantic change (Table~\ref{tab:defects}). All references reproduced the frozen results. We excluded 14 direct lookups or extremes without a suitable contrast, eight changes with indistinguishable results, five municipal indicators blocked by the original death-field requirement and one ambiguous cost measure. All 400 questions remain in the agent comparison.
+All 400 references reproduced frozen results. We paired 372 with one intended change each (Table~\ref{tab:defects}). We excluded 14 unsuitable lookups or extremes, eight indistinguishable changes, five municipal indicators blocked by a death-field requirement and one ambiguous cost measure. All 400 remain in agent tests.
 
 \begin{table}[t]
 \caption{Provisional error labels for development pairs. Each ID contributes one altered SQL query.}
@@ -298,19 +298,21 @@ Total & 372 & 744 executable candidates.\\
 \end{tabular*}
 \end{table}
 
-Both candidates passed the existing safeguards and returned nonempty results of equal width in DuckDB. Row counts differed in 44 pairs. In the other 328, values differed under the benchmark's precision and ordering rules. For example, the request for unspecified pneumonia (J18.9) yielded 4,719,124 admissions. The broader J18 category yielded 7,583,145. Each query is the other's counterexample. We grouped them for resampling.
+Both queries passed safeguards with nonempty DuckDB results of equal width. Row counts differed in 44 pairs and values in 328. Unspecified pneumonia (J18.9) yielded 4,719,124 admissions versus 7,583,145 for category J18. We grouped these inverse pairs for resampling.
 
-\subsection{Automated review of the development pairs}
-After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently assessed each SQL with its question and glossary, blind to results, labels and the other candidate. We then revised the glossary and class boundaries together, including missing codes and the distinction between eligibility and the denominator of a mean. We repeated the same batch design (medium effort, 2,048 output tokens, one technical retry). Review ran offline.
+\subsection{Review of development pairs and verifier pilot}
+After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently reviewed each SQL, question and glossary offline, blind to results, labels and partner SQL. We revised missing-code definitions and class boundaries together and repeated batch review (medium effort, 2,048 output tokens, one technical retry).
 
-Verdicts (correct, single error, multiple errors or uncertain) matched on 658/734 and 699/731 comparable queries ($\kappa=0.816$ and 0.913). On the same 722 queries, matches rose from 647 to 691. Both reviewers had to accept the reference and confirm the proposed error class and plausibility. Joint confirmations rose from 217 to 283 of 372 pairs (94 gains, 28 losses, $+17.7$ percentage points, 95\% interval 12.1--23.4 from 10,000 paired resamples of 362 approximate SQL families). Missing judgments counted against confirmation. Estimated batch costs including 80 retests per reviewer rose from USD 7.05 to 8.32.
+Agreement on verdicts (correct, single error, multiple errors, uncertain) rose from 658/734 to 699/731 ($\kappa=0.816$ to 0.913), from 647 to 691 on 722 common items. Both models accepted the reference and confirmed error class and plausibility on 217 then 283 of 372 pairs (94 gains, 28 losses, $+17.7$ points, 95\% interval 12.1--23.4 across 10,000 paired resamples of 362 approximate SQL families). Missing judgments failed confirmation. Costs including 80 retests per model rose from USD 7.05 to 8.32.
 
-Both initially accepted three changes that counted missing codes as observations. For occupation, testing only for non-null values counted all admissions instead of 22,168. Both later detected all three, yet labeled the occupation error as a numerator error. The provisional label was eligibility.
+Both initially missed three errors involving missing codes. For occupation, a non-null test counted every admission instead of 22,168. Both later detected all three but classified the occupation error as numerator. The provisional label was eligibility.
 
-We prepared 16 separate calibration exercises and two review forms. After calibration, two reviewers will independently assess all 744 queries, including those both models accepted. Each reviewer will see one candidate per question in each block, in opposite order across reviewers, without labels, results or model judgments. Before third-party adjudication, we will report agreement and Cohen's $\kappa$ for verdicts and, when both identify a single error, for its class. Human review has yet to begin.
+Human review is pending. After 16 separate calibration exercises, two reviewers will independently assess all 744 queries in counterbalanced blocks, blind to labels, results and model judgments. Before arbitration we will report agreement and Cohen's $\kappa$ for verdicts and for class when both see a single error.
+
+\textit{Verifier pilot.} We reused the second pilot's 32 synthetic pairs (four per class) in three rounds. Decisions (\model{}) and TypeSafe Jev (\texttt{jev-1.16.0}) saw identical evidence and choices, one SQL per call, in counterbalanced order. Both flagged all 96 alterations. Decisions flagged 24/96 references and Jev none. Exact pair scores were 63/96 and 91/96 ($+29.2$ points, 95\% interval 13.5--44.8 from 10,000 resamples of 32 questions). Mean latencies were 291 and 193 ms. Estimated costs per 1,000 decisions including cache use were USD 0.104 and 0.074.
 
 \subsection{Independent test and primary hypothesis}
-A pair scores one only when the verifier accepts the valid SQL and identifies the exact defect in the other candidate. Uncertainty on either side scores zero. We will also report false alerts, sensitivity, coverage, time and cost. An even mix of valid and altered SQL cannot establish precision in ordinary traffic.
+Success requires accepting the reference and identifying the exact defect. Abstentions fail. We also report false alerts, sensitivity, coverage, time and cost. Balanced pairs cannot establish operational precision.
 
 A custodian will screen 180 unseen intent families against all prior material. Two reviewers, one with SIH/SUS or epidemiology expertise, will assess each pair independently. A third will arbitrate. New references require an alternative calculation.
 
@@ -332,15 +334,15 @@ We will run three paired rounds with eight workers, shuffled IDs and balanced va
 \section{Discussion and Limitations}
 We developed the rules after seeing the failures. Replay measures agreement with automated checks on familiar questions. We revised instructions after inspecting the same pairs. The comparison cannot isolate glossary effects or establish reviewer accuracy. Generation and replay used the same model family, which may favor shared errors. Matching results on one extract cannot establish semantic equivalence.
 
-Reproduction rose from 364 to 365 of 365 historical references on recheck. One ranking had tied values. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). Jev remains unevaluated.
+Reproduction rose from 364 to 365 of 365 historical references on recheck. One ranking had tied values. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). The Jev pilot used synthetic errors with provisional labels. Its alert rate may differ on generated SQL.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), routing, clarification (\path{eval/GEO_CORRIGIDA.md}), replay (\path{eval/REGRAS_LUNA.md}) and review materials (\path{eval/ETAPA_6_7.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), routing, clarification (\path{eval/GEO_CORRIGIDA.md}), replay (\path{eval/REGRAS_LUNA.md}) and the verifier pilot (\path{eval/ETAPA_6_8_1.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Fallback preserved routing accuracy. The revised local rules made no premature interruptions in this sample. Confirmation added time with no clear improvement in completion. Field checks missed errors in population selection. In SQL review, checking one property could prevent review of unrelated errors. Each intervention needs a comparison against revised rules and an assessment of the answer delivered.
+Fallback preserved routing accuracy. The revised local rules made no premature interruptions in this sample. Confirmation added time with no clear improvement in completion. Field checks missed errors in population selection. In SQL review, checking one property could prevent review of unrelated errors. The models differed in false alarms on synthetic pairs. We still need to measure how often acting on an alert improves or harms a final answer.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

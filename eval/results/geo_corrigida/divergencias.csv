@@ -1,0 +1,129 @@
+id,round,choice,side,match,diagnosis
+geo42_01,1,R,B,linhas 5569≠5587,outra_divergencia
+geo42_01,1,H,C,linhas 3242≠3254,outra_divergencia
+geo42_01,3,H,A,linhas 3242≠3254,outra_divergencia
+geo42_01,3,H,C,linhas 3242≠3254,outra_divergencia
+geo42_02,3,H,C,linhas 1≠143,outra_divergencia
+geo42_08,1,H,B,colunas incompatíveis,outra_divergencia
+geo42_08,2,R,C,colunas incompatíveis,outra_divergencia
+geo42_08,2,R,B,colunas incompatíveis,outra_divergencia
+geo42_08,2,H,A,colunas incompatíveis,outra_divergencia
+geo42_08,2,H,B,colunas incompatíveis,outra_divergencia
+geo42_08,3,H,A,colunas incompatíveis,outra_divergencia
+geo42_09,3,H,A,valores≠,outra_divergencia
+geo42_10,1,R,A,valores≠,outra_divergencia
+geo42_10,1,R,B,valores≠,outra_divergencia
+geo42_10,1,H,C,linhas 7≠13,outra_divergencia
+geo42_10,1,H,B,linhas 7≠13,outra_divergencia
+geo42_10,1,H,A,linhas 7≠13,outra_divergencia
+geo42_10,2,R,A,valores≠,outra_divergencia
+geo42_10,2,H,A,linhas 7≠13,outra_divergencia
+geo42_10,2,H,C,linhas 7≠13,outra_divergencia
+geo42_10,3,R,C,valores≠,outra_divergencia
+geo42_10,3,R,A,valores≠,outra_divergencia
+geo42_10,3,R,B,valores≠,outra_divergencia
+geo42_10,3,H,A,linhas 7≠13,outra_divergencia
+geo42_10,3,H,C,linhas 7≠13,outra_divergencia
+geo42_10,3,H,B,vazio,perspectiva_ou_sem_sql
+geo42_11,2,R,B,valores≠,outra_divergencia
+geo42_14,3,H,B,valores≠,outra_divergencia
+geo42_17,1,R,B,sem_esclarecimento,sem_esclarecimento
+geo42_17,1,H,B,sem_esclarecimento,sem_esclarecimento
+geo42_17,3,H,B,linhas 1≠122,outra_divergencia
+geo42_23,1,R,B,linhas 191≠194,outra_divergencia
+geo42_23,1,R,C,linhas 191≠194,outra_divergencia
+geo42_23,1,R,A,linhas 191≠194,outra_divergencia
+geo42_23,1,H,B,linhas 195≠199,outra_divergencia
+geo42_23,1,H,A,linhas 195≠199,outra_divergencia
+geo42_23,1,H,C,linhas 195≠199,outra_divergencia
+geo42_23,2,R,C,linhas 191≠194,outra_divergencia
+geo42_23,2,R,A,linhas 191≠194,outra_divergencia
+geo42_23,2,R,B,linhas 191≠194,outra_divergencia
+geo42_23,2,H,A,linhas 195≠199,outra_divergencia
+geo42_23,2,H,C,linhas 195≠199,outra_divergencia
+geo42_23,2,H,B,linhas 195≠199,outra_divergencia
+geo42_23,3,R,A,linhas 191≠194,outra_divergencia
+geo42_23,3,R,B,linhas 191≠194,outra_divergencia
+geo42_23,3,R,C,linhas 191≠194,outra_divergencia
+geo42_23,3,H,C,linhas 195≠199,outra_divergencia
+geo42_23,3,H,B,linhas 195≠199,outra_divergencia
+geo42_23,3,H,A,linhas 195≠199,outra_divergencia
+geo42_24,1,R,C,linhas 2≠1,diferenca_das_medias
+geo42_24,1,R,A,linhas 2≠1,diferenca_das_medias
+geo42_24,1,R,B,linhas 2≠1,diferenca_das_medias
+geo42_24,1,H,A,linhas 2≠1,diferenca_das_medias
+geo42_24,1,H,C,linhas 2≠1,diferenca_das_medias
+geo42_24,1,H,B,linhas 2≠1,diferenca_das_medias
+geo42_24,2,R,A,linhas 2≠1,diferenca_das_medias
+geo42_24,2,R,B,linhas 2≠1,diferenca_das_medias
+geo42_24,2,R,C,linhas 2≠1,diferenca_das_medias
+geo42_24,2,H,C,linhas 2≠1,diferenca_das_medias
+geo42_24,2,H,B,linhas 2≠1,diferenca_das_medias
+geo42_24,2,H,A,linhas 2≠1,diferenca_das_medias
+geo42_24,3,R,B,linhas 2≠1,diferenca_das_medias
+geo42_24,3,R,C,linhas 2≠1,diferenca_das_medias
+geo42_24,3,R,A,linhas 2≠1,diferenca_das_medias
+geo42_24,3,H,B,linhas 2≠1,diferenca_das_medias
+geo42_24,3,H,A,linhas 2≠1,diferenca_das_medias
+geo42_24,3,H,C,linhas 2≠1,diferenca_das_medias
+geo42_26,1,R,B,linhas 439≠440,regiao_nula_extra
+geo42_26,1,R,C,linhas 439≠426,outra_divergencia
+geo42_26,1,R,A,linhas 439≠440,outra_divergencia
+geo42_26,1,H,B,linhas 439≠441,outra_divergencia
+geo42_26,1,H,A,linhas 439≠441,outra_divergencia
+geo42_26,1,H,C,linhas 439≠426,outra_divergencia
+geo42_26,2,R,C,linhas 439≠426,outra_divergencia
+geo42_26,2,R,A,linhas 439≠440,regiao_nula_extra
+geo42_26,2,R,B,linhas 439≠426,outra_divergencia
+geo42_26,2,H,A,linhas 439≠426,outra_divergencia
+geo42_26,2,H,C,linhas 439≠426,outra_divergencia
+geo42_26,2,H,B,linhas 439≠426,outra_divergencia
+geo42_26,3,R,A,linhas 439≠440,outra_divergencia
+geo42_26,3,R,B,linhas 439≠426,outra_divergencia
+geo42_26,3,R,C,linhas 439≠440,outra_divergencia
+geo42_26,3,H,C,linhas 439≠441,outra_divergencia
+geo42_26,3,H,B,linhas 439≠426,outra_divergencia
+geo42_26,3,H,A,linhas 439≠441,outra_divergencia
+ctrl_uf,3,H,C,linhas 1≠27,outra_divergencia
+ctrl_municipio,1,H,A,valores≠,tolerancia_meio_centavo
+ctrl_municipio,1,H,C,valores≠,tolerancia_meio_centavo
+ctrl_municipio,2,R,C,linhas 399≠20,outra_divergencia
+ctrl_municipio,2,R,A,linhas 399≠20,outra_divergencia
+ctrl_municipio,2,H,A,linhas 214≠20,outra_divergencia
+ctrl_municipio,2,H,B,valores≠,tolerancia_meio_centavo
+ctrl_municipio,3,R,B,valores≠,tolerancia_meio_centavo
+ctrl_municipio,3,R,C,linhas 399≠20,outra_divergencia
+ctrl_municipio,3,H,C,valores≠,tolerancia_meio_centavo
+ctrl_municipio,3,H,B,valores≠,tolerancia_meio_centavo
+ctrl_municipio,3,H,A,valores≠,tolerancia_meio_centavo
+c24_local_obitos,1,R,A,valores≠,ordem_entre_empates
+c24_local_obitos,1,R,B,valores≠,ordem_entre_empates
+c24_local_obitos,1,H,A,valores≠,ordem_entre_empates
+c24_local_obitos,1,H,C,valores≠,ordem_entre_empates
+c24_local_obitos,2,R,A,valores≠,ordem_entre_empates
+c24_local_obitos,2,R,B,sem_esclarecimento,sem_esclarecimento
+c24_local_obitos,2,R,C,valores≠,ordem_entre_empates
+c24_local_obitos,2,H,C,valores≠,ordem_entre_empates
+c24_local_obitos,2,H,B,sem_esclarecimento,sem_esclarecimento
+c24_local_obitos,3,R,A,valores≠,ordem_entre_empates
+c24_local_obitos,3,H,B,valores≠,ordem_entre_empates
+c24_local_obitos,3,H,A,valores≠,ordem_entre_empates
+c24_local_obitos,3,H,C,valores≠,ordem_entre_empates
+c32_mapa,1,R,A,linhas 200≠223,outra_divergencia
+c32_mapa,2,H,A,vazio,sem_resultado
+c32_capitais,1,R,A,linhas 1≠2,duas_capitais
+c32_capitais,1,H,A,linhas 1≠2,duas_capitais
+c32_capitais,1,H,C,linhas 1≠3,outra_divergencia
+c32_capitais,1,H,B,linhas 1≠2,duas_capitais
+c32_capitais,2,R,A,linhas 1≠2,duas_capitais
+c32_capitais,2,R,B,linhas 1≠4,outra_divergencia
+c32_capitais,2,R,C,linhas 1≠2,duas_capitais
+c32_capitais,2,H,C,linhas 1≠3,outra_divergencia
+c32_capitais,2,H,B,linhas 1≠2,duas_capitais
+c32_capitais,2,H,A,linhas 1≠3,outra_divergencia
+c32_capitais,3,R,B,linhas 1≠2,duas_capitais
+c32_capitais,3,R,C,linhas 1≠2,duas_capitais
+c32_capitais,3,R,A,linhas 1≠2,duas_capitais
+c32_capitais,3,H,B,linhas 1≠2,duas_capitais
+c32_capitais,3,H,A,linhas 1≠2,duas_capitais
+c32_capitais,3,H,C,linhas 1≠3,outra_divergencia

@@ -846,7 +846,9 @@ Na [etapa 4.2](eval/ETAPA_4_2.md), cada variante respondeu aos mesmos 90 cenári
 | Regras locais | 267/270 | 2,97 s | 0,009 s | 0,2091 | 15 |
 | Regras e Decisions | 265/270 | 3,01 s | 0,353 s | 0,2217 | 6 |
 
-O chat mantém `TextToSQLAgent(geography="current")` por padrão. Os atalhos opcionais `local` e `decisions` aceleraram a primeira resposta nos pedidos ambíguos. Não houve ganho conclusivo de acurácia nem de mediana no conjunto geográfico completo. A tabela preserva as medições anteriores à correção de falsos positivos. Depois da correção, só os cinco casos afetados foram repetidos.
+O chat mantém `TextToSQLAgent(geography="current")` por padrão. Os atalhos opcionais `local` e `decisions` aceleraram a primeira resposta nos pedidos ambíguos. Não houve ganho conclusivo de acurácia nem de mediana no conjunto geográfico completo. A tabela preserva as medições anteriores à correção de falsos positivos.
+
+Na [repetição completa com o filtro corrigido](eval/GEO_CORRIGIDA.md), as duas políticas tiveram zero antecipações indevidas em 993 turnos por variante. Após 331 esclarecimentos, testamos separadamente residência e hospital. Em 662 respostas, 661 consultas usaram o campo escolhido e houve uma recusa. O critério automático aceitou 538 respostas (81,3%). A mediana dos dois turnos foi 9,34 s com o planejador, 7,04 s com o filtro local e 7,61 s com o Decisions. A confirmação não mostrou ganho conclusivo de acerto sobre o filtro corrigido.
 
 ### Validação local
 

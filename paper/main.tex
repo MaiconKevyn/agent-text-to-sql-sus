@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 9
+% CBMS 2027 | Study protocol and historical evidence | Draft 10
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-When does a decision model improve a public health query agent? We examined three decisions in a Portuguese system for Brazilian hospital data. Across three rounds of 60 dashboard requests, a model with fallback preserved all correct routes and reduced median routing time from 1.314 to 0.269 seconds. For ambiguous locations, local rules asked for clarification in 0.009 seconds at the median. Model confirmation took 0.353 seconds but reduced premature interruptions from 15 to six on 993 turns requiring SQL or refusal. For SQL verification, we replayed 1,200 saved queries. Rules flagged one of 27 failed turns and three of 1,173 passes. Consulting the model only when no rule applied added 54 false alarms and caught none of the nine remaining failures it saw. Partial checks had already excluded 17 failures from model review. These separate experiments support measuring where requests leave the decision process and testing final answers before enabling automatic repair.
+When does a decision model improve a public health query agent? We studied three decisions in a Portuguese system for Brazilian hospital data. In 180 dashboard routing trials, a model with fallback preserved all correct routes and reduced median time from 1.314 to 0.269 seconds. For geographic clarification, model confirmation reduced premature interruptions from 15 to six on 993 turns. After revising the local filter, neither early policy interrupted any of these turns. We then continued 331 observed clarifications separately for patient residence and hospital location. All 661 generated queries used the chosen field. One reply led to refusal. Overall, 538 of 662 responses passed the automated check. In a separate replay of 1,200 SQL queries, consulting the model only when no rule applied added 54 false alarms and detected none of nine failures it saw. Measuring the final result revealed errors that a correct intermediate choice could conceal.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -37,7 +37,7 @@ A public health analyst asks for annual hospital mortality by state. A query gro
 
 A second risk arises before SQL generation. In Brazil's Hospital Information System (SIH/SUS), a city can refer to a patient's residence or the hospital providing care. DATASUS offers both tabulations~\cite{datasus}. The difference matters for studies of referral networks~\cite{oliveira}. When a user leaves the population unspecified, either interpretation can yield an entirely plausible answer. When the user has already specified it, an unnecessary question delays the analysis.
 
-A decision model chooses from a finite set. We ask where consulting one improves the agent over its existing planner or local rules. We measure routing time at fixed action accuracy, unnecessary interruptions when clarifying location, and additional failures caught before repair. The planned agent comparison tests whether acting on alerts preserves correct answers and reduces silent errors or cost per success.
+A decision model chooses from a finite set. We ask where consulting one improves the agent over its existing planner or local rules. We measure routing time at fixed action accuracy, success after clarifying location, and additional failures caught before repair. The planned agent comparison tests whether acting on alerts preserves correct answers and reduces silent errors or cost per success.
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
@@ -105,64 +105,59 @@ A separate experiment compared a structured generator with OpenAI Decisions~\cit
 \subsection{Geographic clarification}
 The Portuguese agent links mentions to database values and provides a structured planner with a curated dictionary of 22 tables and recent history. It can propose SQL, ask a question or decline a request. Its safeguards include read-only execution, statement and indicator checks, and a database plan check. Validation or execution errors allow up to two repairs. Eligible simple results are rendered locally. Other answers can use a generative summary.
 
-All three historical variants used \model{} with full context and low reasoning effort for initial SQL generation. \textbf{A} allowed the planner to ask about residence or care. \textbf{B} applied local rules after value linking and before planning. These required an admission-related measure and a territorial cue, with exclusions for explicit perspectives and selected unsupported requests. \textbf{C} sent only B's candidates to OpenAI Decisions~\cite{decisions}. It asked early if the model chose clarification with confidence at least 0.65. Otherwise it invoked A. The call allowed two seconds and no retry. Both early paths were disabled with history or investigation context.
-
-The alternatives asked the same question and retained the pending request. They could change when the user was asked, but could not choose a location on the user's behalf.
+All three variants used \model{} with full context and low reasoning effort for initial SQL generation. \textbf{A} allowed the planner to ask about residence or care. \textbf{B} applied local rules after value linking and before planning. These required an admission-related measure and a territorial cue, with exclusions for explicit perspectives and selected unsupported requests. \textbf{C} sent only B's candidates to OpenAI Decisions~\cite{decisions}. It asked early if the model chose clarification with confidence at least 0.65. Otherwise it invoked A. The call allowed two seconds and no retry. Both early paths were disabled with history or investigation context.
 
 \subsection{Design and measurements}
-The 90 synthetic geographic scenarios included 30 ambiguous requests, 50 requiring SQL and ten requiring refusal. Fourteen supplied a scripted history. The set was developed alongside the filter. We also retained 272 development questions and 66 previous controls. Only the final turn of each scenario was scored. The reference action, result agreement, multiplicity, configured order and selected textual caveats determined success. The score did not assess every claim in the final prose.
+We retained 272 development questions and 66 controls. The 90 synthetic geographic scenarios developed with the filter included 30 ambiguous requests, 50 requiring SQL and ten requiring refusal. Fourteen had scripted histories. Success required the expected action and, where applicable, matching results, multiplicity, specified order and selected textual caveats.
 
-Three rounds rotated variant order within question and shuffled question order across eight workers. The resulting 3,852 turns reflect 428 distinct scenarios. We measured wall time to the first complete response, excluding the user's next turn. Token-based estimates included cache usage, confirmation, fallback, repairs and synthesis. We resampled question identifiers 2,000 times within sets, preserving variants and repetitions for percentile 95\% intervals. These historical analyses are exploratory.
+Three rounds rotated variant order within question and shuffled questions across eight workers. We repeated all 3,852 turns after correcting the filter. Costs include cache use, confirmation, fallback, repair and synthesis. We computed 95\% percentile intervals from 2,000 question resamples per analysis, preserving variants, rounds and replies.
 
 \begin{table}[t]
-\caption{Geographic evaluation across three rounds. Time in seconds and estimated USD per 1,000 turns.}
+\caption{Corrected filter. First responses to 90 geographic requests over three rounds. Times in seconds and estimated USD per 1,000 turns.}
 \label{tab:geo}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
 \textbf{Variant} & \textbf{Correct} & \textbf{Mean} & \textbf{Median} & \textbf{95th pct.} & \textbf{USD}\\
 \midrule
-\multicolumn{6}{@{}l}{\emph{All 90 geographic scenarios, 270 turns per variant}}\\
-A. Planner & 264 & 3.44 & 3.092 & 5.84 & 0.2923\\
-B. Local & 267 & 2.86 & 2.966 & 5.41 & 0.2091\\
-C. Confirm & 265 & 2.91 & 3.012 & 4.84 & 0.2217\\
+\multicolumn{6}{@{}l}{\emph{All 270 turns per variant}}\\
+A. Planner & 265 & 3.81 & 3.065 & 6.34 & 0.286\\
+B. Local & 264 & 2.66 & 2.959 & 5.96 & 0.207\\
+C. Confirm & 265 & 2.89 & 3.079 & 5.97 & 0.219\\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Ambiguous subset, 90 turns per variant}}\\
-A. Planner & 89 & 2.73 & 2.529 & 3.51 & 0.2551\\
-B. Local & 90 & 1.08 & 0.009 & 3.08 & 0.0168\\
-C. Confirm & 90 & 1.01 & 0.353 & 3.76 & 0.0582\\
+A. Planner & 90 & 3.02 & 2.642 & 4.51 & 0.245\\
+B. Local & 89 & 0.46 & 0.007 & 2.70 & 0.017\\
+C. Confirm & 90 & 1.06 & 0.340 & 3.88 & 0.059\\
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\subsection{Did model confirmation prevent interruptions?}
+Originally B interrupted 15 of 993 development and control turns requiring SQL or refusal. C interrupted six. All 114 model choices favored clarification. Only the confidence threshold separated candidates. Name matching mistook \emph{março} (March) for Marco and \emph{passagem pela UTI} (an intensive care stay) for Passagem. A registry indicator was also misrouted. All variants passed a targeted retest of five affected requests after revision.
+
+In the full repeat, B and C made zero premature interruptions. All 99 candidates needed clarification and the model favored asking in all 99. C deferred nine to the planner, which also asked in all nine. Early questions shortened median waits on ambiguous requests (Table~\ref{tab:geo}), but intervals for overall geographic accuracy and median time versus A included zero. The planner still asked unnecessarily, including all nine trials about admissions occurring in Natal. Software and load varied between studies.
+
+\subsection{What happened after clarification?}
+For the 30 ambiguous requests and seven controls requiring clarification, we branched each observed question into two separate replies choosing residence or hospital. The agent retained the original request. B missed two clarifications outside the filter, losing four branches. Each result had to reference the chosen field exclusively, match frozen grouped values and return nonempty text. We checked each of 74 references by a second calculation. Elapsed time sums both agent turns and excludes user delay.
+
 \begin{table}[t]
-\caption{Previously evaluated scenarios. Early errors count premature clarifications on turns requiring SQL or refusal.}
-\label{tab:prior}
+\caption{Paired continuations by policy. Each of 37 requests had two possible replies per round. Missed clarifications count against completion. Median time covers observed dialogues.}
+\label{tab:follow}
 \centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrrrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-\textbf{Set} & \textbf{Variant} & \textbf{Correct} & \textbf{Early errors} & \textbf{Median (s)} & \textbf{USD/1k}\\
+\textbf{Variant} & \textbf{Asked} & \textbf{Field} & \textbf{Complete} & \textbf{Median (s)}\\
 \midrule
-Development & A & 799/816 & 0 & 5.26 & 0.5169\\
-& B & 792/816 & 6 & 5.29 & 0.5175\\
-& C & 796/816 & 3 & 5.43 & 0.5258\\
-\midrule
-Controls & A & 198/198 & 0 & 3.58 & 0.3372\\
-& B & 189/198 & 9 & 3.55 & 0.2998\\
-& C & 195/198 & 3 & 3.58 & 0.3110\\
+A. Planner & 111/111 & 222/222 & 177/222 & 9.34\\
+B. Local & 109/111 & 217/218 & 179/222 & 7.04\\
+C. Confirm & 111/111 & 222/222 & 182/222 & 7.61\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{Timing, cost and failure modes}
-The local filter recognized 28 of 30 ambiguous scenarios. It missed two mentions of Ceará and Pará. On the 90 ambiguous turns, A asked correctly 89 times. B and C both asked correctly 90 times, including 84 and 75 early questions, respectively. The median first-response time fell from 2.529 s to 0.009 s and 0.353 s (Table~\ref{tab:geo}). Linking delays still mattered. One local run spent 57.42 s in that stage.
+One reply led to refusal. All 661 queries used the requested field (Table~\ref{tab:follow}). C had three more passes than B in 222 opportunities ($+1.35$ percentage points, 95\% interval $-1.80$ to $5.41$) and took longer on 218 shared dialogues (median difference 0.57 s, interval 0.13 to 1.06 s). For dengue admissions in Sergipe, one query applied the state and year filters to only one of two diagnosis codes. It reported 999,312 admissions instead of 157. Post hoc review found 18 correct differences of means rejected because the scorer expected two rows. We did not assess every textual claim.
 
-Across the entire geographic set, estimated savings were 28.5\% with B and 24.2\% with C. Accuracy differences from A were $+1.11$ percentage points for B (95\% interval $[-0.37,2.96]$) and $+0.37$ for C ($[-0.74,1.85]$). Both intervals for median latency also included zero. Of the 150 turns requiring SQL, 147, 147 and 146 matched the reference in A, B and C. All three variants sometimes requested clarification unnecessarily during planning.
-
-The earlier sets exposed a different problem (Table~\ref{tab:prior}). Among 993 turns requiring SQL or refusal, B interrupted 15 prematurely and C interrupted six. Avoiding a call by interrupting a clear task can make a less reliable system appear cheaper. Accent and case normalization conflated \emph{março} (March) with Marco and \emph{passagem pela UTI} (an intensive care stay) with the town of Passagem. A registry indicator was also misrouted. After revising name matching and exclusions, all variants passed a directed retest of five affected questions in three rounds (45 turns). The tables preserve pre-correction observations.
-
-\subsection{What the decision model contributed}
-All 114 Decisions calls on 38 selected requests favored clarification. The threshold admitted 90 necessary and six unnecessary questions. Of 18 referrals to the planner, nine needed clarification. Only the score separated candidates. This sample cannot establish calibration.
 
 \section{Agent Performance and SQL Verification}
 For the v3.1 baseline, we retained 301 of 307 v3.0 SQL questions, reserved six medium questions and added 99. All 400 queries reproduced the frozen results (29,300 rows). Independent calculations confirmed the 99 new results. Agreement on one extract cannot prove equivalence.
@@ -337,15 +332,15 @@ We will run three paired rounds with eight workers, shuffled IDs and balanced va
 \section{Discussion and Limitations}
 We developed the rules after seeing the failures. Replay measures agreement with automated checks on familiar questions. We revised instructions after inspecting the same pairs. The comparison cannot isolate glossary effects or establish reviewer accuracy. Generation and replay used the same model family, which may favor shared errors. Matching results on one extract cannot establish semantic equivalence.
 
-We reproduced 364/365 historical references. A tie at 7.99\% affected one ranking. Excluding it preserved variant order. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). Jev remains unevaluated.
+Reproduction rose from 364 to 365 of 365 historical references on recheck. One ranking had tied values. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). Jev remains unevaluated.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), routing, replay (\path{eval/REGRAS_LUNA.md}) and review materials (\path{eval/ETAPA_6_7.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), routing, clarification (\path{eval/GEO_CORRIGIDA.md}), replay (\path{eval/REGRAS_LUNA.md}) and review materials (\path{eval/ETAPA_6_7.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Fallback preserved routing accuracy and confirmation reduced premature interruptions relative to local rules. In SQL review, checking one property prevented review of unrelated errors. Future trials should track which constraints remain unchecked and count correct answers lost to repair.
+Fallback preserved routing accuracy. The revised local rules made no premature interruptions in this sample. Confirmation added time with no clear improvement in completion. Field checks missed errors in population selection. In SQL review, checking one property could prevent review of unrelated errors. Each intervention needs a comparison against revised rules and an assessment of the answer delivered.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

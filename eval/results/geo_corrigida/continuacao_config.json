@@ -1,0 +1,19 @@
+{
+  "first": "da8a9f3c74bdd234dc7e49af90b789c1046407c550db1afaa160e5089a17de56",
+  "gold": "27c362eea312917a441e2e71eab876ad2430537a12401f46b0d46a8eb6481e6f",
+  "duckdb": "1.5.5",
+  "choices": {
+    "R": "Pela residência do paciente.",
+    "H": "Pelo município do hospital."
+  },
+  "seeds": [
+    430,
+    431,
+    432
+  ],
+  "scripts": {
+    "geo_continuacao.py": "7dc5b33a7c5182924229de274b1b6271bea43d5bf297f3e79e54527ca6340652",
+    "geo_referencias.py": "d136e5aac32d806fc54bb074674c881da6f59e79bf754e015cff1855de1b322a",
+    "geo_pontuacao.py": "0d6b7763d0d9fba2fc558d75e6018dedf352077e388a193374d853093281375f"
+  }
+}

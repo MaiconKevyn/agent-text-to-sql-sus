@@ -1,6 +1,8 @@
 # Etapa 4.2 · Quando pedir a perspectiva geográfica
 
-**Recomendação:** manter o fluxo atual como padrão. As regras locais foram a alternativa mais econômica no conjunto geográfico. Para os pedidos realmente ambíguos, a mediana caiu de 2,53 s para 9 ms. O benchmark principal não demonstrou ganho global. Houve falsos positivos nos controles e a correção posterior foi reavaliada apenas nos casos afetados.
+> **Atualização de 20/12/2026** · A [repetição completa com o filtro corrigido](GEO_CORRIGIDA.md) inclui as três rodadas e os diálogos após a escolha. Esta página preserva a avaliação original.
+
+**Recomendação histórica** · manter o fluxo atual como padrão. As regras locais foram a alternativa mais econômica no conjunto geográfico. Para os pedidos realmente ambíguos, a mediana caiu de 2,53 s para 9 ms. O benchmark principal não demonstrou ganho global. Houve falsos positivos nos controles e a correção posterior foi reavaliada apenas nos casos afetados.
 
 [90 perguntas e gabaritos](geografia_42.yaml) · [Resultados SQL congelados](results/etapa_42/gold.json) · [Configuração](results/etapa_42/config.json) · [Rodadas](results/etapa_42/rodadas.csv) · [Turnos](results/etapa_42/turnos.csv) · [Intervalos](results/etapa_42/intervalos.csv) · [Reexecução após a correção](results/etapa_42/correcao.csv)
 

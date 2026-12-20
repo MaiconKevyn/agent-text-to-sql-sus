@@ -20,6 +20,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+O [piloto Terra e Luna](TERRA_LUNA.md) compara os modelos em três rodadas com 17 perguntas que tiveram erros na etapa 5.8 e 23 controles. A seleção dirigida permite examinar correções e regressões sem extrapolar para as 400 perguntas.
+
 ## Referências históricas
 
 Os experimentos anteriores preservam as cinco fontes abaixo. Os 66 controles já estão incluídos na v3.0. Somá-los novamente duplicaria casos.

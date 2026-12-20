@@ -1,0 +1,151 @@
+"""Recalcula as notas e custos do piloto e exporta somente métricas."""
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+
+from eval import run_eval as ev
+from eval import summarize_pairs as pairs
+from eval.terra_luna import LUNA, ROOT, SAMPLE, TERRA, price
+
+
+def turns(folder):
+    config = pairs.read(folder / "config.json")
+    for name, digest in config["hashes"].items():
+        if ev.sha(ROOT / name) != digest:
+            raise ValueError(f"Fonte alterada: {name}")
+    cases = {r["id"]: r for r in yaml.safe_load(ev.BENCHMARK.read_text())["cases"]}
+    gold = {
+        i: r["rows"]
+        for i, r in json.loads(ev.SNAPSHOT.read_text(), object_hook=ev.decode)[
+            "cases"
+        ].items()
+    }
+    sample = {
+        r["id"]: r["grupo"] for r in csv.DictReader(SAMPLE.read_text().splitlines())
+    }
+    data = {}
+    for line in (folder / "relatorio.jsonl").read_text().splitlines():
+        r = json.loads(line, object_hook=ev.decode)
+        key = (r["id"], r["round"], r["model"])
+        if key in data:
+            raise ValueError(f"Turno duplicado: {key}")
+        data[key] = r
+    if len(data) != len(sample) * 6:
+        raise ValueError("Coleta incompleta")
+    rows = []
+    for i, group in sorted(sample.items()):
+        first = data[i, 1, LUNA]["position"]
+        for rnd in range(1, 4):
+            pos = first if rnd != 2 else 3 - first
+            for side, model, position in [("A", LUNA, pos), ("B", TERRA, 3 - pos)]:
+                r = data[i, rnd, model]
+                pairs.verify(cases[i], r, gold, {}, gold)
+                calls = [e for e in r["stages"] if "model" in e]
+                if (
+                    position not in (1, 2)
+                    or r["position"] != position
+                    or not calls
+                    or any(
+                        not e["model"].startswith(model)
+                        or e["reasoning_effort"]
+                        != ("low" if e["stage"] == "geracao" else None)
+                        for e in calls
+                    )
+                ):
+                    raise ValueError(f"Condição inválida: {i} {rnd} {model}")
+                with patch.object(pairs, "cost", price):
+                    usage = pairs.measure(calls)
+                rows.append(
+                    {
+                        "id": i,
+                        "group": group,
+                        "round": rnd,
+                        "side": side,
+                        "position": position,
+                        "model": model,
+                        "action": r["action"],
+                        "status": r["status"],
+                        "match": r.get("match_mode", ""),
+                        **{
+                            k: int(r[k])
+                            for k in (
+                                "action_ok",
+                                "sql_executed",
+                                "result_ok",
+                                "correct",
+                            )
+                        },
+                        "elapsed_s": r["elapsed_s"],
+                        "repairs": sum(e["stage"] == "reparo" for e in calls),
+                        "synthesis": sum(e["stage"] == "sintese" for e in calls),
+                        **usage,
+                    }
+                )
+    return rows
+
+
+def summarize(rows):
+    summaries, intervals = [], []
+    for group in ("total", "erro", "controle"):
+        subset = [r for r in rows if group == "total" or r["group"] == group]
+        for metric in ("correct", "result_ok"):
+            for ci in pairs.intervals([r | {"correct": r[metric]} for r in subset]):
+                if metric == "result_ok" and ci["delta"] != "accuracy_pp":
+                    continue
+                intervals.append(
+                    {
+                        "group": group,
+                        **ci,
+                        "delta": "result_pp" if metric == "result_ok" else ci["delta"],
+                    }
+                )
+        for rnd in range(4):
+            for side in "AB":
+                selection = [
+                    r for r in subset if r["side"] == side and rnd in (0, r["round"])
+                ]
+                s = pairs.summarize(selection)
+                summaries.append(
+                    {
+                        "group": group,
+                        "round": rnd,
+                        "side": side,
+                        **{
+                            k: sum(r[k] for r in selection)
+                            for k in (
+                                "action_ok",
+                                "sql_executed",
+                                "result_ok",
+                                "correct",
+                                "repairs",
+                                "synthesis",
+                            )
+                        },
+                        "exact": sum(r["match"] == "exato" for r in selection),
+                        **s,
+                        "mean_s": round(s["total_s"] / s["n"], 5),
+                        "usd_per_1000": round(s["cost_usd"] * 1000 / s["n"], 6),
+                    }
+                )
+    return summaries, intervals
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    rows = turns(args.folder)
+    summaries, intervals = summarize(rows)
+    args.output.mkdir(parents=True, exist_ok=True)
+    for name, table in [
+        ("turnos", rows),
+        ("rodadas", summaries),
+        ("intervalos", intervals),
+    ]:
+        pairs.save(args.output / f"{name}.csv", table)

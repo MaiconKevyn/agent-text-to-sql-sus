@@ -800,6 +800,8 @@ A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadore
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
+O [piloto Terra e Luna](eval/TERRA_LUNA.md) compara os modelos em três rodadas com 17 perguntas que tiveram erros na etapa 5.8 e 23 controles. A seleção dirigida permite examinar correções e regressões sem extrapolar para as 400 perguntas.
+
 A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
 e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.
 Na comparação principal, a mediana subiu de 6,88 para 8,40 s e o custo estimado

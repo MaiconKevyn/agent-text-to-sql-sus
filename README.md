@@ -775,6 +775,8 @@ Na [etapa 6.7](eval/ETAPA_6_7.md), preparamos o [manual](eval/revisao_67/MANUAL.
 
 No [piloto técnico 6.8.1](eval/ETAPA_6_8_1.md), Jev acertou 91/96 apresentações de pares e OpenAI Decisions 63/96. Os dois detectaram todos os SQLs alterados. Nas 96 referências, Jev gerou zero alertas indevidos e Decisions gerou 24. São três rodadas sobre os mesmos 32 pares sintéticos. O piloto é independente do chat e só requer `TYPESAFE_API_KEY` ao executar novas inferências com Jev.
 
+Na [avaliação 6.8.2](eval/ETAPA_6_8_2.md), Jev e Decisions sinalizaram 7 das 27 falhas em 1.200 turnos gerados pelo Luna, com apenas três falhas em comum. Jev gerou 40 falsos positivos e Decisions 223. As regras sinalizaram uma falha e três aprovações. Em execuções separadas, Jev teve média de 193 ms e custo estimado de US$ 0,079 por mil chamadas medidas, contra 286 ms e US$ 0,159 do Decisions. O chat segue sem reparo automático por esses alertas.
+
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.

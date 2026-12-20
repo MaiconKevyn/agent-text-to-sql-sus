@@ -1,0 +1,7 @@
+jev_minus,metric,n,low_pp,high_pp
+rules,accuracy,10000,-4.25,-1.0
+rules,fpr,10000,1.616,4.824
+rules,recall,10000,3.846,45.455
+decisions,accuracy,10000,12.0,18.583
+decisions,fpr,10000,-19.023,-12.34
+decisions,recall,10000,-23.529,25.0

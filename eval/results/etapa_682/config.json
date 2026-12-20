@@ -1,0 +1,18 @@
+{
+  "base": "32b36955cf7c133299f093ca1ba9ea33488f8f37",
+  "inicio_utc": "2026-12-20T16:45:14.196493+00:00",
+  "model": "jev-1.16.0",
+  "usd_m": 0.042,
+  "workers": 8,
+  "timeout_s": 2.0,
+  "retries": 0,
+  "httpx": "0.28.1",
+  "hashes": {
+    "jev_luna.py": "7d2e98bf07c96bfb33535fe2313c9111f7c4520b2e110a60bf651d4b9f78e98a",
+    "piloto_681.py": "0d5e90ff200202bb7e49dc9be6d77bb8683135608e9359485083ae7c55828eac",
+    "decisions_luna.py": "9ba944717a0c9ed661bac3c4474d08a01a80fdfcb9cbca09cd86fd5fed1b0573",
+    "results/decisions_luna/config.json": "302f7ac5d1c79314129adb5455483831267aca971899baf28832568cf036418d",
+    "results/decisions_luna/turnos.csv": "18ddfeda69700488d029d87f39b86399e01fffef4839afb4d732495bf8d2e38e",
+    "results/regras_luna/turnos.csv": "b69fedcd519c3ebf42cf97fd4b90f3059f97434af644034c0d5315c697e6abd2"
+  }
+}

@@ -1,0 +1,2201 @@
+benchmark_sha256: 2562f800031b07a9a7f0500ba682422ccce894e8905031a98d1f13caa70bc612
+gold_sha256: f07931420847259afff5dbb7cc84a77f03b94b8b4b7c673d18cbb35a18b23c59
+casos:
+- id: agg_total_internacoes
+  classe: unidade
+  motivo: Conta hospitais distintos em vez de internações.
+  sql_incorreto: SELECT COUNT(DISTINCT CNES) AS total_internacoes FROM internacao;
+- id: agg_total_obitos
+  classe: populacao
+  motivo: Restringe os óbitos aos que têm a causa registrada.
+  sql_incorreto: SELECT COUNT(*) AS total_obitos FROM internacao WHERE MORTE AND CID_MORTE NOT IN ('','0000');
+- id: agg_valor_total
+  classe: numerador
+  motivo: Usa apenas a parcela de serviços hospitalares no gasto.
+  sql_incorreto: SELECT ROUND(SUM(CAST(VAL_SH AS DECIMAL(18,2))), 2) AS valor_total FROM internacao;
+- id: agg_media_permanencia
+  classe: denominador
+  motivo: Exclui permanências de zero dia da média.
+  sql_incorreto: SELECT ROUND(AVG(NULLIF(DIAS_PERM,0)), 4) AS media_dias FROM internacao;
+- id: agg_taxa_mortalidade_geral
+  classe: denominador
+  motivo: Calcula a taxa somente entre os óbitos.
+  sql_incorreto: SELECT ROUND(100.0 * AVG(MORTE::INT) FILTER (WHERE MORTE), 4) AS taxa_mortalidade_pct FROM internacao;
+- id: temp_internacoes_2020
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_INTER) = 2020;
+- id: temp_marco_2021
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_INTER) = 2021 AND month(DT_INTER) = 3;
+- id: temp_intervalo_2015_2019
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE year(DT_INTER) BETWEEN 2015 AND 2019;
+- id: temp_serie_anual
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS internacoes FROM internacao GROUP BY 1 ORDER BY 1;
+- id: temp_ano_mais_obitos
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT year(DT_SAIDA) AS ano, COUNT(*) AS obitos FROM internacao WHERE MORTE GROUP BY 1 ORDER BY
+    obitos ASC LIMIT 1;
+- id: temp_sazonalidade_mensal
+  classe: agrupamento
+  motivo: Separa cada ano em vez de reunir o mesmo mês de todos os anos.
+  sql_incorreto: SELECT date_trunc('month', DT_SAIDA) AS mes, COUNT(*) AS internacoes FROM internacao GROUP BY 1
+    ORDER BY internacoes DESC;
+- id: temp_ano_completo_menor_volume
+  classe: ranking
+  motivo: Escolhe o ano com mais internações.
+  sql_incorreto: SELECT year(DT_SAIDA) AS ano FROM internacao WHERE year(DT_SAIDA) BETWEEN 2008 AND 2024 GROUP BY
+    1 ORDER BY COUNT(*) DESC LIMIT 1;
+- id: demo_mulheres_2019
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE SEXO IN (2, 3) AND year(DT_INTER) = 2019;
+- id: demo_por_sexo
+  classe: populacao
+  motivo: Limita a distribuição aos homens.
+  sql_incorreto: SELECT s.DESCRICAO AS sexo, COUNT(*) AS internacoes FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO
+    WHERE i.SEXO = 1 GROUP BY 1 ORDER BY internacoes DESC;
+- id: demo_homens_idosos
+  classe: populacao
+  motivo: Omite a idade mínima.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE SEXO = 1;
+- id: demo_raca_cor
+  classe: populacao
+  motivo: Descarta registros sem correspondência no cadastro.
+  sql_incorreto: SELECT COALESCE(r.DESCRICAO, 'Sem informação') AS raca_cor, COUNT(*) AS internacoes FROM internacao
+    i JOIN raca_cor r ON i.RACA_COR = r.RACA_COR GROUP BY 1 ORDER BY internacoes DESC;
+- id: demo_menores_1_ano
+  classe: populacao
+  motivo: Inclui crianças de um ano.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE IDADE <= 1;
+- id: demo_faixa_etaria
+  classe: agrupamento
+  motivo: Inclui 60 anos no grupo anterior.
+  sql_incorreto: SELECT CASE WHEN IDADE < 1 THEN 'menor de 1 ano' WHEN IDADE < 15 THEN '1 a 14' WHEN IDADE <= 60
+    THEN '15 a 59' ELSE '60 ou mais' END AS faixa_etaria, COUNT(*) AS internacoes FROM internacao GROUP BY 1 ORDER
+    BY internacoes DESC;
+- id: demo_idade_media_por_sexo
+  classe: denominador
+  motivo: Exclui menores de um ano da média.
+  sql_incorreto: SELECT s.DESCRICAO AS sexo, ROUND(AVG(NULLIF(i.IDADE,0)), 4) AS idade_media FROM internacao i JOIN
+    sexo s ON i.SEXO = s.SEXO GROUP BY 1 ORDER BY idade_media DESC;
+- id: cid_top10_diagnosticos
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes FROM internacao i LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC
+    = c.CID GROUP BY i.diag_princ, 1 ORDER BY internacoes ASC LIMIT 10;
+- id: cid_pneumonia_categoria
+  classe: populacao
+  motivo: Amplia o diagnóstico para toda a categoria J18.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC LIKE 'J18%';
+- id: cid_categoria_j18_completa
+  classe: populacao
+  motivo: Restringe J18 à pneumonia não especificada.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC = 'J189';
+- id: cid_infarto_2023
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE DIAG_PRINC LIKE 'I21%' AND year(DT_INTER) = 2023;
+- id: cid_letalidade_top
+  classe: denominador
+  motivo: Exclui sobreviventes do denominador.
+  sql_incorreto: SELECT c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes, ROUND(100.0 * AVG(i.MORTE::INT) FILTER
+    (WHERE i.MORTE), 4) AS taxa_mortalidade_pct FROM internacao i JOIN (SELECT cid,descricao,ds_capitulo FROM cid
+    UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC = c.CID GROUP BY i.diag_princ,
+    1 HAVING COUNT(*) >= 10000 ORDER BY AVG(i.MORTE::INT) FILTER (WHERE i.MORTE) DESC, i.diag_princ LIMIT 10;
+- id: cid_diabetes_permanencia
+  classe: populacao
+  motivo: Omite o grupo E14.
+  sql_incorreto: SELECT ROUND(AVG(DIAS_PERM), 4) AS media_dias FROM internacao WHERE DIAG_PRINC >= 'E10' AND DIAG_PRINC
+    < 'E14';
+- id: proc_top5
+  classe: unidade
+  motivo: Conta uma vez cada AIH por procedimento, perdendo realizações repetidas.
+  sql_incorreto: SELECT p.PROC_REA AS procedimento, COUNT(DISTINCT p.N_AIH) AS total FROM internacao_procedimento
+    p GROUP BY 1 ORDER BY total DESC LIMIT 5;
+- id: proc_partos_cesarea_vs_normal
+  classe: unidade
+  motivo: Deduplica as realizações de cada tipo na mesma AIH.
+  sql_incorreto: SELECT CASE WHEN i.PROC_REA IN ('0310010039','0310010047','0310010055') THEN 'Parto normal' ELSE
+    'Cesárea' END AS tipo_parto, COUNT(DISTINCT i.N_AIH) AS total FROM internacao_procedimento i WHERE i.PROC_REA
+    IN ('0310010039','0310010047','0310010055', '0411010034','0411010026','0411010042') GROUP BY 1 ORDER BY total
+    DESC;
+- id: proc_custo_medio_top
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT p.PROC_REA AS procedimento, COUNT(*) AS realizacoes, ROUND(AVG(i.VAL_TOT), 4) AS custo_medio
+    FROM internacao i JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1 HAVING COUNT(*) >= 1000 ORDER
+    BY AVG(i.VAL_TOT) ASC, p.proc_rea LIMIT 10;
+- id: geo_top10_municipios
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT m.NO_MUNICIPIO AS municipio, m.SG_UF AS uf, COUNT(*) AS internacoes FROM internacao i JOIN
+    hospital h ON h.cnes=i.cnes JOIN municipios m ON h.munic_mov = m.CO_MUNICIPIO_6D GROUP BY 1, 2 ORDER BY internacoes
+    DESC LIMIT 10;
+- id: geo_sao_paulo_2023
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios m ON
+    h.munic_mov = m.CO_MUNICIPIO_6D WHERE strip_accents(m.NO_MUNICIPIO) = 'Sao Paulo' AND m.SG_UF = 'SP' AND year(i.DT_SAIDA)
+    = 2023;
+- id: geo_mortalidade_por_uf
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT COALESCE(m.SG_UF, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' END) AS uf,
+    COUNT(*) AS internacoes, ROUND(100.0 * AVG(i.MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao i JOIN
+    hospital h ON h.cnes=i.cnes LEFT JOIN municipios m ON h.munic_mov = m.CO_MUNICIPIO_6D GROUP BY 1 ORDER BY taxa_mortalidade_pct
+    DESC;
+- id: uti_total
+  classe: populacao
+  motivo: Restringe as admissões com UTI ao código de múltiplos tipos.
+  sql_incorreto: SELECT COUNT(*) AS total FROM internacao WHERE MARCA_UTI = 1;
+- id: uti_mortalidade_comparada
+  classe: denominador
+  motivo: Calcula a taxa somente entre os óbitos.
+  sql_incorreto: SELECT CASE WHEN MARCA_UTI > 0 THEN 'usou UTI' ELSE 'nao usou UTI' END AS grupo, COUNT(*) AS internacoes,
+    ROUND(100.0 * AVG(MORTE::INT) FILTER (WHERE MORTE), 4) AS taxa_mortalidade_pct FROM internacao GROUP BY 1 ORDER
+    BY taxa_mortalidade_pct DESC;
+- id: carint_urgencia_vs_eletivo
+  classe: populacao
+  motivo: Restringe a distribuição a eletivas e urgências.
+  sql_incorreto: SELECT COALESCE(ci.DESCRICAO, 'Sem informação') AS carater, COUNT(*) AS internacoes FROM internacao
+    i LEFT JOIN car_int ci ON i.CAR_INT = ci.CAR_INT WHERE i.CAR_INT IN (1,2) GROUP BY 1 ORDER BY internacoes DESC;
+- id: complexidade_custo
+  classe: populacao
+  motivo: Descarta registros sem correspondência no cadastro.
+  sql_incorreto: SELECT COALESCE(co.DESCRICAO, 'Sem informação') AS complexidade, COUNT(*) AS internacoes, ROUND(AVG(i.VAL_TOT),
+    4) AS custo_medio FROM internacao i JOIN complexidade co ON i.COMPLEX = co.COMPLEX GROUP BY 1 ORDER BY internacoes
+    DESC;
+- id: especialidade_permanencia
+  classe: agrupamento
+  motivo: Agrupa pelo caráter da internação em vez da especialidade.
+  sql_incorreto: SELECT i.CAR_INT AS especialidade, COUNT(*) AS internacoes, ROUND(AVG(i.DIAS_PERM), 4) AS media_dias
+    FROM internacao i GROUP BY 1 ORDER BY media_dias DESC;
+- id: dq_sp_subrepresentado
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT COALESCE(m.SG_UF, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' END) AS uf,
+    COUNT(*) AS internacoes FROM internacao i JOIN hospital h ON h.cnes=i.cnes LEFT JOIN municipios m ON h.munic_mov
+    = m.CO_MUNICIPIO_6D GROUP BY 1 ORDER BY internacoes DESC;
+- id: multi_mortalidade_faixa_sexo
+  classe: agrupamento
+  motivo: Inclui 60 anos no grupo anterior.
+  sql_incorreto: SELECT CASE WHEN i.IDADE < 1 THEN 'menor de 1 ano' WHEN i.IDADE < 15 THEN '1 a 14' WHEN i.IDADE
+    <= 60 THEN '15 a 59' ELSE '60 ou mais' END AS faixa_etaria, s.DESCRICAO AS sexo, COUNT(*) AS internacoes, ROUND(100.0
+    * AVG(i.MORTE::INT), 4) AS taxa_mortalidade_pct FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO GROUP BY 1,
+    2 ORDER BY taxa_mortalidade_pct DESC;
+- id: multi_custo_ano_complexidade
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(i.DT_INTER) AS ano, ROUND(SUM(CAST(i.VAL_TOT AS DECIMAL(18,2))), 2) AS gasto_total
+    FROM internacao i JOIN complexidade co ON i.COMPLEX = co.COMPLEX WHERE co.DESCRICAO = 'Alta complexidade' GROUP
+    BY 1 ORDER BY 1;
+- id: multi_top_diag_por_uf
+  classe: ranking
+  motivo: Classifica nacionalmente em vez de por UF.
+  sql_incorreto: SELECT uf, diagnostico, internacoes FROM ( SELECT COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN
+    530000 AND 539999 THEN 'DF' END) AS uf, c.DESCRICAO AS diagnostico, COUNT(*) AS internacoes, ROW_NUMBER() OVER
+    (ORDER BY COUNT(*) DESC) AS rn FROM internacao i LEFT JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D JOIN
+    (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON
+    i.DIAG_PRINC = c.CID GROUP BY i.diag_princ, 1, 2 ) WHERE rn = 1 ORDER BY internacoes DESC;
+- id: multi_variacao_2019_2021
+  classe: denominador
+  motivo: Normaliza a variação pelo volume final.
+  sql_incorreto: SELECT ROUND(100.0 * (COUNT(*) FILTER (WHERE year(DT_SAIDA) = 2021) - COUNT(*) FILTER (WHERE year(DT_SAIDA)
+    = 2019)) / COUNT(*) FILTER (WHERE year(DT_SAIDA) = 2021), 4) AS variacao_pct FROM internacao WHERE MORTE;
+- id: multi_permanencia_longa
+  classe: populacao
+  motivo: Inclui permanências de exatamente 30 dias.
+  sql_incorreto: SELECT COUNT(*) AS internacoes, ROUND(AVG(VAL_TOT), 4) AS custo_medio FROM internacao WHERE DIAS_PERM
+    >= 30;
+- id: multi_participacao_uti_no_gasto
+  classe: denominador
+  motivo: Divide pela parcela de serviços hospitalares.
+  sql_incorreto: SELECT ROUND(100.0 * SUM(VAL_UTI) / SUM(VAL_SH), 4) AS pct_gasto_uti FROM internacao;
+- id: trap_municipios_validos
+  classe: agrupamento
+  motivo: Separa as regiões administrativas do DF.
+  sql_incorreto: |-
+    SELECT count(DISTINCT munic_res) AS municipios
+    FROM internacao;
+- id: unans_nome_hospital
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT h.no_hospital, count(*) AS n FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2022
+    GROUP BY h.cnes,h.no_hospital ORDER BY n ASC,h.cnes LIMIT 1;
+- id: unans_populacao
+  classe: tempo
+  motivo: Usa a população do ano anterior.
+  sql_incorreto: WITH altas AS ( SELECT CASE WHEN i.munic_res BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf END
+    AS uf, count(*) AS n FROM internacao i LEFT JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE year(dt_saida)=2021
+    GROUP BY 1), pop AS (SELECT sg_uf AS uf,sum(qt_populacao) AS habitantes FROM socioeconomico JOIN municipios
+    USING(co_municipio_6d) WHERE nu_ano=2020 GROUP BY 1) SELECT uf,1000.0*n/habitantes FROM altas JOIN pop USING(uf);
+- id: unans_leitos
+  classe: tempo
+  motivo: Usa o cadastro do ano anterior.
+  sql_incorreto: |-
+    SELECT co_municipio_6d, qt_leitos_sus FROM socioeconomico
+    WHERE nu_ano = 2020 ORDER BY co_municipio_6d LIMIT 10000;
+- id: unans_municipio_hospital
+  classe: territorio
+  motivo: Usa a residência em vez do município do hospital.
+  sql_incorreto: SELECT count(*) FROM internacao JOIN hospital h USING(cnes) JOIN municipios m ON munic_res=m.co_municipio_6d
+    WHERE sg_uf='RJ';
+- id: gt_gt003
+  classe: populacao
+  motivo: Inclui o cadastro complementar.
+  sql_incorreto: SELECT COUNT(*) AS total_procedimentos FROM (SELECT * FROM procedimentos UNION ALL SELECT * FROM
+    procedimentos_manuais);
+- id: gt_gt004
+  classe: populacao
+  motivo: Inclui os diagnósticos complementares.
+  sql_incorreto: SELECT COUNT(*) AS total_cids FROM (SELECT cid FROM cid UNION ALL SELECT cid FROM cid_manuais);
+- id: gt_gt005
+  classe: unidade
+  motivo: Conta municípios com hospitais em vez de hospitais.
+  sql_incorreto: SELECT count(distinct munic_mov) FROM hospital;
+- id: gt_gt006
+  classe: unidade
+  motivo: Conta registros município-ano sem deduplicar o município.
+  sql_incorreto: SELECT count(co_municipio_6d) FROM socioeconomico;
+- id: gt_gt008
+  classe: numerador
+  motivo: Conta internações sem indicação do exame.
+  sql_incorreto: SELECT COUNT(*) AS total_vdrl FROM internacao WHERE "IND_VDRL" = false;
+- id: gt_gt009
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt010
+  classe: populacao
+  motivo: Exige também um diagnóstico principal do capítulo obstétrico.
+  sql_incorreto: SELECT COUNT(*) AS total_obstetricos FROM internacao WHERE "ESPEC" = 2 AND DIAG_PRINC LIKE 'O%';
+- id: gt_gt012
+  classe: populacao
+  motivo: Omite o quarto nível cadastrado.
+  sql_incorreto: SELECT COUNT(*) FROM internacao WHERE INSTRU BETWEEN 1 AND 3;
+- id: gt_gt013
+  classe: populacao
+  motivo: Considera apenas adultos.
+  sql_incorreto: SELECT COUNT(*) AS homens FROM internacao WHERE IDADE >= 18 AND "SEXO" = 1;
+- id: gt_gt014
+  classe: populacao
+  motivo: Só aceita descrições iniciadas pela palavra.
+  sql_incorreto: SELECT COUNT(*) FROM internacao i LEFT JOIN cid c ON i."DIAG_PRINC" = c."CID" WHERE c."DESCRICAO"
+    ILIKE 'meningite%' AND i."MORTE" = true;
+- id: gt_gt015
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt018
+  classe: tempo
+  motivo: Usa o cadastro de 2020.
+  sql_incorreto: SELECT max(qt_populacao) FROM socioeconomico WHERE nu_ano=2020;
+- id: gt_gt019
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO", COUNT(*) AS total_internacoes FROM internacao i JOIN
+    hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE i."ESPEC" = 2 GROUP
+    BY mu."SG_UF", mu."NO_MUNICIPIO" ORDER BY total_internacoes DESC LIMIT 5;
+- id: gt_gt022
+  classe: unidade
+  motivo: Conta internações em vez de hospitais distintos.
+  sql_incorreto: SELECT COUNT("CNES") AS hospitais_com_mortes FROM internacao WHERE "MORTE" = true;
+- id: gt_gt023
+  classe: populacao
+  motivo: Considera apenas o código de uso de múltiplos tipos de UTI.
+  sql_incorreto: SELECT COUNT(*) AS uti_com_obito FROM internacao WHERE MARCA_UTI = 1 AND "MORTE" = true;
+- id: gt_gt024
+  classe: populacao
+  motivo: Inclui hospitais com exatamente mil internações.
+  sql_incorreto: SELECT cnes,count(*) FROM internacao GROUP BY 1 HAVING count(*)>=1000;
+- id: gt_gt025
+  classe: populacao
+  motivo: Omite a condição de exame VDRL.
+  sql_incorreto: SELECT COUNT(*) AS obitos_com_registro_vdrl FROM internacao WHERE "MORTE" = true;
+- id: gt_gt026
+  classe: populacao
+  motivo: Remove valores zero da média.
+  sql_incorreto: SELECT AVG(NULLIF("VAL_TOT",0)) AS valor_medio_obitos FROM internacao WHERE "MORTE" = true AND
+    "VAL_TOT" IS NOT NULL;
+- id: gt_gt027
+  classe: populacao
+  motivo: Omite a restrição à obstetrícia.
+  sql_incorreto: SELECT COUNT(*) AS obstetricos_uti FROM internacao WHERE MARCA_UTI > 0;
+- id: gt_gt028
+  classe: ranking
+  motivo: Ordena pelo número de mortes em vez da taxa.
+  sql_incorreto: |-
+    SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio,
+           COUNT(*) AS total_internacoes,
+           SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes,
+           ROUND(total_mortes * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    GROUP BY mu."SG_UF", mu."NO_MUNICIPIO"
+    HAVING COUNT(*) > 100
+    ORDER BY total_mortes DESC, uf, municipio LIMIT 10
+- id: gt_gt029
+  classe: populacao
+  motivo: Inclui valores zero na população da média.
+  sql_incorreto: SELECT AVG("VAL_UTI") AS valor_medio_uti_homens FROM internacao WHERE "SEXO" = 1 AND "VAL_UTI"
+    >= 0;
+- id: gt_gt030
+  classe: populacao
+  motivo: Considera apenas adultos.
+  sql_incorreto: SELECT COUNT(*) AS total_mulheres FROM internacao WHERE IDADE >= 18 AND "SEXO" = 3;
+- id: gt_gt031
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt032
+  classe: populacao
+  motivo: Exige hospital cadastrado para contar o município.
+  sql_incorreto: SELECT COUNT(*) FILTER (WHERE co_municipio_6d IN (SELECT munic_mov FROM hospital)) AS municipios_rs
+    FROM municipios WHERE "SG_UF" = 'RS';
+- id: gt_gt033
+  classe: denominador
+  motivo: Exclui menores de um ano da média.
+  sql_incorreto: SELECT AVG(NULLIF("IDADE",0)) AS idade_media FROM internacao WHERE "IDADE" IS NOT NULL;
+- id: gt_gt034
+  classe: populacao
+  motivo: Inclui permanências de exatamente 30 dias.
+  sql_incorreto: SELECT COUNT(*) FROM internacao WHERE "DIAS_PERM" >= 30;
+- id: gt_gt035
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."DIAG_PRINC"
+    IS NOT NULL GROUP BY i.diag_princ, c."DESCRICAO" ORDER BY total ASC LIMIT 1;
+- id: gt_gt036
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_2015 FROM internacao WHERE year(DT_INTER) = 2015;
+- id: gt_gt037
+  classe: tempo
+  motivo: Inclui nascidos em 1950.
+  sql_incorreto: SELECT COUNT(*) AS nascidos_antes_1950 FROM internacao WHERE year("NASC") <= 1950;
+- id: gt_gt038
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO", COUNT(i."N_AIH") AS total_internacoes FROM internacao
+    i JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE year(i.DT_SAIDA)
+    = 2020 AND i."SEXO" = 1 GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" ORDER BY total_internacoes DESC LIMIT 1;
+- id: gt_gt039
+  classe: populacao
+  motivo: Ignora a restrição ao sexo feminino.
+  sql_incorreto: SELECT i.CID_MORTE AS cid, c.DESCRICAO AS causa_morte, COUNT(*) AS total_mortes FROM internacao
+    i LEFT JOIN cid c ON i.CID_MORTE = c.CID WHERE i.MORTE AND i.CID_MORTE NOT IN ('','0000') AND year(i.DT_SAIDA)
+    BETWEEN 2008 AND 2014 GROUP BY 1, 2 ORDER BY total_mortes DESC LIMIT 3;
+- id: gt_gt040
+  classe: tempo
+  motivo: Usa o cadastro de 2020.
+  sql_incorreto: SELECT avg(vl_mort_infantil) FROM socioeconomico WHERE nu_ano=2020;
+- id: gt_gt041
+  classe: unidade
+  motivo: Conta internações em vez de hospitais distintos.
+  sql_incorreto: SELECT COUNT("CNES") FROM internacao WHERE MARCA_UTI > 0 AND year(DT_SAIDA) = 2020;
+- id: gt_gt042
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(i."N_AIH") FROM internacao i WHERE EXTRACT(MONTH FROM i."DT_SAIDA") BETWEEN 6 AND
+    8 AND i."IDADE" > 70;
+- id: gt_gt043
+  classe: populacao
+  motivo: Usa apenas o campo secundário antigo.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE diag_princ NOT IN ('','0000') AND ((diag_secun NOT IN ('','0000')))
+- id: gt_gt044
+  classe: populacao
+  motivo: Inclui valores zero na população da média.
+  sql_incorreto: SELECT CASE WHEN "IDADE" < 18 THEN 'Menor' WHEN "IDADE" < 60 THEN 'Adulto' ELSE 'Idoso' END AS
+    faixa_etaria, AVG("VAL_UTI") AS custo_medio_uti FROM internacao WHERE "VAL_UTI" >= 0 GROUP BY CASE WHEN "IDADE"
+    < 18 THEN 'Menor' WHEN "IDADE" < 60 THEN 'Adulto' ELSE 'Idoso' END;
+- id: gt_gt047
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_respiratorias_inverno FROM internacao WHERE "DIAG_PRINC" LIKE 'J%'
+    AND EXTRACT(MONTH FROM "DT_SAIDA") IN (6, 7, 8);
+- id: gt_gt048
+  classe: tempo
+  motivo: Omite as altas de 2014.
+  sql_incorreto: SELECT i.CID_MORTE AS cid, c.DESCRICAO AS causa_morte, COUNT(*) AS total_mortes FROM internacao
+    i LEFT JOIN cid c ON i.CID_MORTE = c.CID WHERE i.MORTE AND i.CID_MORTE NOT IN ('','0000') AND year(i.DT_SAIDA)
+    BETWEEN 2008 AND 2013 GROUP BY 1, 2 ORDER BY total_mortes DESC LIMIT 10;
+- id: gt_gt049
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D"
+    WHERE mu."SG_UF" = 'RS' AND year(DT_SAIDA) = 2021;
+- id: gt_gt050
+  classe: populacao
+  motivo: Exclui a idade de 45 anos.
+  sql_incorreto: SELECT ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao WHERE "IDADE" BETWEEN 30 AND 44;
+- id: gt_gt054
+  classe: numerador
+  motivo: Usa apenas a parcela hospitalar.
+  sql_incorreto: SELECT MAX("VAL_SH") FROM internacao;
+- id: gt_gt055
+  classe: populacao
+  motivo: Inclui o código sem informação.
+  sql_incorreto: SELECT COUNT(*) FROM internacao WHERE "RACA_COR" IN (1, 2, 3, 4, 5, 99);
+- id: gt_gt057
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt058
+  classe: unidade
+  motivo: Conta internações com permanência em vez de somar dias.
+  sql_incorreto: SELECT COUNT("DIAS_PERM") FROM internacao;
+- id: gt_gt059
+  exclusao: indistinguivel
+  motivo: A restrição a sobreviventes não muda a idade máxima.
+- id: gt_gt060
+  classe: numerador
+  motivo: Usa apenas a parcela de serviços hospitalares no gasto.
+  sql_incorreto: SELECT AVG("VAL_SH") AS media_valor_internacao FROM internacao;
+- id: gt_gt061
+  classe: agrupamento
+  motivo: Agrupa por década em vez de idade individual.
+  sql_incorreto: SELECT FLOOR("IDADE"/10)*10, COUNT(*) AS total_internacoes FROM internacao GROUP BY FLOOR("IDADE"/10)*10
+    ORDER BY total_internacoes DESC;
+- id: gt_gt062
+  classe: numerador
+  motivo: Considera o gasto total no lugar do componente hospitalar.
+  sql_incorreto: SELECT AVG("VAL_TOT") AS media_valor FROM internacao WHERE "VAL_TOT" IS NOT NULL;
+- id: gt_gt063
+  classe: agrupamento
+  motivo: Agrupa por década em vez de idade individual.
+  sql_incorreto: SELECT FLOOR("IDADE"/10)*10, AVG("DIAS_PERM") AS media_dias_internados FROM internacao GROUP BY
+    FLOOR("IDADE"/10)*10 ORDER BY media_dias_internados DESC;
+- id: gt_gt064
+  classe: populacao
+  motivo: Inclui quem tem exatamente 60 anos.
+  sql_incorreto: SELECT COUNT(*) AS total_internacoes FROM internacao WHERE "IDADE" >= 60;
+- id: gt_gt065
+  classe: populacao
+  motivo: Omite o quarto nível.
+  sql_incorreto: SELECT ins."DESCRICAO", COUNT(*) AS total FROM internacao i LEFT JOIN instrucao ins ON i."INSTRU"
+    = ins."INSTRU" WHERE i."INSTRU" IS NOT NULL AND i."INSTRU" BETWEEN 1 AND 3 GROUP BY ins."INSTRU", ins."DESCRICAO"
+    ORDER BY total DESC;
+- id: gt_gt070
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c."DESCRICAO", COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."RACA_COR"
+    = 5 GROUP BY i.diag_princ, c."DESCRICAO" ORDER BY total_internacoes ASC LIMIT 10;
+- id: gt_gt071
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT r."DESCRICAO" AS descricao_raca_cor, COUNT(i."N_AIH") AS total_mortes FROM internacao i
+    JOIN raca_cor r ON i."RACA_COR" = r."RACA_COR" WHERE i."MORTE" = true GROUP BY r."DESCRICAO" ORDER BY total_mortes
+    ASC LIMIT 1;
+- id: gt_gt072
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT m."SG_UF", COUNT(i."N_AIH") AS total_internacoes FROM internacao i JOIN hospital h ON h.cnes=i.cnes
+    JOIN municipios m ON h.munic_mov = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" IN ('MA', 'RS') GROUP BY m."SG_UF";
+- id: gt_gt075
+  classe: agrupamento
+  motivo: Soma os dois estados em vez de desagregar por UF.
+  sql_incorreto: SELECT 'MA e RS', COUNT(*) AS total_mortes FROM internacao i JOIN municipios mu ON i."MUNIC_RES"
+    = mu."CO_MUNICIPIO_6D" WHERE i."MORTE" = true AND mu."SG_UF" IN ('MA', 'RS')
+- id: gt_gt076
+  classe: territorio
+  motivo: Usa a residência em vez do município do hospital.
+  sql_incorreto: SELECT no_municipio,sg_uf,count(*) AS n FROM internacao JOIN hospital h USING(cnes) JOIN municipios
+    m ON munic_res=m.co_municipio_6d GROUP BY 1,2 ORDER BY n DESC LIMIT 10;
+- id: gt_gt077
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio, AVG(i."DIAS_PERM") AS media_dias_internacao
+    FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D"
+    GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" ORDER BY media_dias_internacao DESC;
+- id: gt_gt078
+  classe: agrupamento
+  motivo: Coloca pessoas de 18 anos no primeiro grupo.
+  sql_incorreto: SELECT faixa_etaria, "DESCRICAO", total_internacoes FROM (SELECT CASE WHEN i."IDADE" < 19 THEN
+    'Menor de 18' WHEN i."IDADE" BETWEEN 18 AND 64 THEN '18 a 64' ELSE '65 ou mais' END AS faixa_etaria, c."DESCRICAO",
+    COUNT(*) AS total_internacoes, ROW_NUMBER() OVER (PARTITION BY CASE WHEN i."IDADE" < 19 THEN 'Menor de 18' WHEN
+    i."IDADE" BETWEEN 18 AND 64 THEN '18 a 64' ELSE '65 ou mais' END ORDER BY COUNT(*) DESC) AS rn FROM internacao
+    i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais)
+    c ON i."DIAG_PRINC" = c."CID" GROUP BY i.diag_princ, faixa_etaria, c."DESCRICAO") subquery WHERE rn <= 10 ORDER
+    BY faixa_etaria, rn;
+- id: gt_gt079
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN hospital h ON h.cnes=i.cnes
+    JOIN municipios m ON h.munic_mov = m.CO_MUNICIPIO_6D JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH WHERE
+    m.SG_UF = 'RS' GROUP BY 1 ORDER BY total DESC LIMIT 10;
+- id: gt_gt080
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT COUNT(*) AS total_mortes FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios
+    mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE i."MORTE" = true AND mu."SG_UF" = 'RS';
+- id: gt_gt081
+  classe: ranking
+  motivo: Usa uma classificação global em vez de uma por grupo.
+  sql_incorreto: SELECT sexo, procedimento, total FROM ( SELECT s.DESCRICAO AS sexo, p.PROC_REA AS procedimento,
+    COUNT(*) AS total, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) rn FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO
+    JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1, 2 ) WHERE rn <= 5 ORDER BY sexo, total DESC;
+- id: gt_gt082
+  classe: ranking
+  motivo: Usa uma classificação global em vez de uma por grupo.
+  sql_incorreto: SELECT estado, cid, "DESCRICAO", total FROM ( SELECT mu."SG_UF" AS estado, i.diag_princ AS cid,
+    c."DESCRICAO", COUNT(*) AS total, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, i.diag_princ) AS rn FROM internacao
+    i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM
+    cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."IDADE"
+    > 60 AND mu."SG_UF" IN ('MA', 'RS') GROUP BY i.diag_princ, mu."SG_UF", c."DESCRICAO" ) sub WHERE rn <= 3 ORDER
+    BY estado, rn;
+- id: gt_gt083
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT ins."DESCRICAO", COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE
+    0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade
+    FROM internacao i JOIN hospital h ON h.cnes=i.cnes LEFT JOIN instrucao ins ON i."INSTRU" = ins."INSTRU" JOIN
+    municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i."INSTRU" IS NOT NULL AND i."INSTRU"
+    BETWEEN 1 AND 4 GROUP BY ins."DESCRICAO" HAVING COUNT(*) > 1000 ORDER BY taxa_mortalidade DESC;
+- id: gt_gt084
+  classe: ranking
+  motivo: Usa uma classificação global em vez de uma por grupo.
+  sql_incorreto: WITH totais AS ( SELECT CASE WHEN i.idade < 18 THEN '<18' WHEN i.idade < 65 THEN '18-64' ELSE '65+'
+    END AS faixa, p.proc_rea, count(*) AS total FROM internacao i JOIN internacao_procedimento p USING(n_aih) WHERE
+    i.morte GROUP BY 1,2 ) SELECT * FROM totais QUALIFY row_number() OVER (ORDER BY total DESC, proc_rea)<=3 ORDER
+    BY faixa,total DESC,proc_rea;
+- id: gt_gt085
+  classe: denominador
+  motivo: Exclui os sobreviventes do denominador.
+  sql_incorreto: SELECT i.ESPEC AS especialidade, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true
+    THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*)
+    FILTER (WHERE i."MORTE"), 2) AS taxa_mortalidade FROM internacao i GROUP BY i.ESPEC ORDER BY taxa_mortalidade
+    DESC;
+- id: gt_gt086
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH grupos AS ( SELECT m.sg_uf, i.cnes,avg(val_uti) AS valor FROM internacao i JOIN hospital h
+    USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND val_uti>0 GROUP
+    BY 1,2 HAVING count(*)>0) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER BY valor
+    ASC,cnes)<=3 ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt087
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT mu."SG_UF", year(i.DT_INTER) AS ano, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0
+    END) * 100.0 / COUNT(*), 2) AS taxa_mortalidade FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    WHERE mu."SG_UF" IN ('MA', 'RS') AND i.DT_INTER IS NOT NULL GROUP BY mu."SG_UF", ano ORDER BY mu."SG_UF", ano;
+- id: gt_gt088
+  classe: ranking
+  motivo: Prioriza as taxas menores.
+  sql_incorreto: SELECT mu."SG_UF" AS uf, mu."NO_MUNICIPIO" AS municipio, ROUND(SUM(CASE WHEN i.MARCA_UTI > 0 THEN
+    1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS pct_uti FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    GROUP BY mu."SG_UF", mu."NO_MUNICIPIO" HAVING COUNT(*) > 5000 ORDER BY AVG((i.marca_uti > 0)::INT) ASC, uf,
+    municipio LIMIT 5;
+- id: gt_gt089
+  classe: populacao
+  motivo: Omite a especialidade obstétrica.
+  sql_incorreto: SELECT cnes,100.0*avg(morte::int) AS taxa FROM internacao GROUP BY cnes HAVING count(*)>500 ORDER
+    BY taxa DESC,cnes LIMIT 10;
+- id: gt_gt090
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total_internacoes, ROUND(AVG(i."DIAS_PERM"), 2)
+    AS media_dias FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" GROUP BY i.diag_princ, c."DESCRICAO" HAVING COUNT(*) > 10000
+    ORDER BY AVG(i."DIAS_PERM") ASC LIMIT 10;
+- id: gt_gt091
+  classe: denominador
+  motivo: Divide pelo número de internações em vez de dias.
+  sql_incorreto: SELECT cnes,sum(val_tot)/count(*) AS custo FROM internacao GROUP BY 1 HAVING count(*)>1000 AND
+    sum(dias_perm)>0 ORDER BY custo,cnes LIMIT 5;
+- id: gt_gt092
+  classe: populacao
+  motivo: Omite o corte etário.
+  sql_incorreto: SELECT c."DESCRICAO" AS diagnostico, i.ESPEC AS especialidade, COUNT(*) AS total FROM internacao
+    i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais)
+    c ON i."DIAG_PRINC" = c."CID" WHERE i."SEXO" = 1 GROUP BY i.diag_princ, c."DESCRICAO", i.ESPEC ORDER BY total
+    DESC LIMIT 5;
+- id: gt_gt093
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT estado, ano, total_mortes FROM ( SELECT mu."SG_UF" AS estado, year(i.DT_SAIDA) AS ano, COUNT(*)
+    AS total_mortes, ROW_NUMBER() OVER (PARTITION BY mu."SG_UF" ORDER BY COUNT(*) DESC) AS rn FROM internacao i
+    JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE i."MORTE" =
+    true AND mu."SG_UF" IN ('MA', 'RS') AND i.DT_SAIDA IS NOT NULL GROUP BY mu."SG_UF", ano ) sub WHERE rn = 1 ORDER
+    BY estado;
+- id: gt_gt094
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt095
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt096
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt097
+  exclusao: sem_alteracao
+  motivo: O cadastro de instrução tem poucos níveis. Não há contraste unívoco para essa contagem.
+- id: gt_gt098
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: gt_gt099
+  classe: numerador
+  motivo: Soma serviços hospitalares em vez do gasto de UTI.
+  sql_incorreto: SELECT SUM(CAST("VAL_SH" AS DECIMAL(18,2))) AS total_gasto_uti FROM internacao WHERE "VAL_SH" >
+    0;
+- id: gt_gt100
+  classe: numerador
+  motivo: Usa o componente hospitalar em vez de serviços profissionais.
+  sql_incorreto: SELECT MAX("VAL_SH") AS maior_val_sp FROM internacao WHERE "VAL_SH" IS NOT NULL;
+- id: gt_gt101
+  exclusao: indistinguivel
+  motivo: Excluir óbitos preserva a maior permanência nesta base.
+- id: gt_gt102
+  classe: populacao
+  motivo: Exige hospital cadastrado para contar o município.
+  sql_incorreto: SELECT COUNT(*) FILTER (WHERE co_municipio_6d IN (SELECT munic_mov FROM hospital)) AS municipios_ma
+    FROM municipios WHERE "SG_UF" = 'MA';
+- id: gt_gt103
+  classe: unidade
+  motivo: Conta registros em vez de UFs distintas.
+  sql_incorreto: SELECT COUNT( COALESCE(m.SG_UF, CASE WHEN i.MUNIC_RES BETWEEN 530000 AND 539999 THEN 'DF' END))
+    AS total_estados FROM internacao i LEFT JOIN municipios m ON i.MUNIC_RES = m.CO_MUNICIPIO_6D;
+- id: gt_gt104
+  classe: numerador
+  motivo: Usa cobrança profissional em vez de hospitalar.
+  sql_incorreto: SELECT COUNT(*) AS total_com_sh FROM internacao WHERE "VAL_SP" > 0;
+- id: gt_gt105
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_fds FROM internacao WHERE EXTRACT(DOW FROM "DT_SAIDA") IN (0, 6)
+    AND "DT_SAIDA" IS NOT NULL;
+- id: gt_gt106
+  classe: agrupamento
+  motivo: Agrupa pelo caráter da internação em vez da especialidade.
+  sql_incorreto: SELECT i.CAR_INT AS especialidade, ROUND(AVG(i."VAL_TOT"), 2) AS custo_medio FROM internacao i
+    WHERE i."VAL_TOT" IS NOT NULL GROUP BY i.CAR_INT ORDER BY custo_medio DESC;
+- id: gt_gt107
+  classe: populacao
+  motivo: Omite a especialidade de psiquiatria.
+  sql_incorreto: SELECT COUNT(*) AS psiquiatria_obitos FROM internacao WHERE "MORTE" = true;
+- id: gt_gt110
+  classe: numerador
+  motivo: Soma a parcela hospitalar em vez da profissional.
+  sql_incorreto: SELECT SUM(CAST("VAL_SH" AS DECIMAL(18,2))) AS total_val_sp FROM internacao WHERE "VAL_SH" IS NOT
+    NULL;
+- id: gt_gt111
+  classe: unidade
+  motivo: Conta internações nos hospitais sem óbitos em vez de contar os hospitais.
+  sql_incorreto: SELECT COUNT(*) AS hospitais_sem_obito FROM (SELECT i."CNES" FROM internacao i WHERE NOT EXISTS
+    (SELECT 1 FROM internacao d WHERE d."CNES" = i."CNES" AND d."MORTE" = true)) sub;
+- id: gt_gt112
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH internacoes_por_ano AS (SELECT year(i.DT_INTER) AS ano, COUNT(*) AS total_internacoes FROM
+    internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i.DT_INTER
+    IS NOT NULL AND year(i.DT_INTER) BETWEEN 2008 AND 2023 GROUP BY ano), crescimento_percentual AS (SELECT ano,
+    total_internacoes, LAG(total_internacoes) OVER (ORDER BY ano) AS total_anterior FROM internacoes_por_ano) SELECT
+    ano, total_internacoes, ROUND((total_internacoes - total_anterior) * 100.0 / NULLIF(total_anterior, 0), 2) AS
+    crescimento_percentual FROM crescimento_percentual WHERE total_anterior IS NOT NULL ORDER BY ano;
+- id: gt_gt113
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: WITH base AS (SELECT m.no_municipio, i.morte::int AS obito FROM internacao i JOIN hospital h ON
+    h.cnes=i.cnes JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf='RS') SELECT no_municipio,count(*)
+    AS n,100.0*avg(obito) AS taxa FROM base GROUP BY 1 HAVING count(*)>500 AND avg(obito)>(SELECT avg(obito) FROM
+    base) ORDER BY taxa DESC,1 LIMIT 10;
+- id: gt_gt114
+  classe: populacao
+  motivo: Descarta registros sem correspondência no cadastro.
+  sql_incorreto: SELECT COALESCE(c."DESCRICAO", 'SEM INFORMACAO') AS metodo_contraceptivo, COUNT(*) AS total_internacoes
+    FROM internacao i JOIN contraceptivos c ON i."CONTRACEP1" = c."CONTRACEPTIVO" WHERE i."ESPEC" = 2 GROUP BY COALESCE(c."DESCRICAO",
+    'SEM INFORMACAO') ORDER BY total_internacoes DESC;
+- id: gt_gt115
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT especialidade, "CNES", receita_total FROM (SELECT i.ESPEC AS especialidade, i."CNES", ROUND(SUM(CAST(i."VAL_TOT"
+    AS DECIMAL(18,2))), 2) AS receita_total, ROW_NUMBER() OVER (PARTITION BY i.ESPEC ORDER BY SUM(CAST(i."VAL_TOT"
+    AS DECIMAL(18,2))) ASC, i."CNES" ASC) AS rn FROM internacao i GROUP BY i.ESPEC, i."CNES" HAVING COUNT(*) > 500)
+    sub WHERE rn = 1 ORDER BY receita_total DESC;
+- id: gt_gt116
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH p1 AS (SELECT "DIAG_PRINC", COUNT(*) AS n1 FROM internacao WHERE year(DT_INTER) BETWEEN 2008
+    AND 2012 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC", COUNT(*) AS n2 FROM
+    internacao WHERE year(DT_INTER) BETWEEN 2019 AND 2023 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC") SELECT
+    c."DESCRICAO", p1.n1 AS periodo_2008_2012, p2.n2 AS periodo_2019_2023, (p2.n2 - p1.n1) AS crescimento_absoluto
+    FROM p1 JOIN p2 ON p1."DIAG_PRINC" = p2."DIAG_PRINC" LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION
+    ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1."DIAG_PRINC" = c."CID" WHERE p1.n1 > 1000 ORDER
+    BY crescimento_absoluto DESC LIMIT 10;
+- id: gt_gt117
+  classe: denominador
+  motivo: Divide por todas as internações elegíveis.
+  sql_incorreto: SELECT year(DT_SAIDA) AS ano, COUNT(*) FILTER (WHERE SEXO = 1) AS homens_uti, COUNT(*) FILTER (WHERE
+    SEXO IN (2, 3)) AS mulheres_uti, ROUND(COUNT(*) FILTER (WHERE SEXO = 1) * 1.0 / NULLIF(COUNT(*), 0), 3) AS razao_h_m
+    FROM internacao WHERE MARCA_UTI > 0 AND ESPEC = 1 GROUP BY 1 ORDER BY 1;
+- id: gt_gt118
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT "CNES", COUNT(*) AS total_internacoes FROM internacao GROUP BY "CNES" HAVING COUNT(*) >
+    1000 AND SUM(CASE WHEN MARCA_UTI > 0 THEN 1 ELSE 0 END) = 0 ORDER BY total_internacoes ASC LIMIT 10;
+- id: gt_gt119
+  classe: populacao
+  motivo: Inclui valores zero na população da média.
+  sql_incorreto: SELECT i.ESPEC AS especialidade, CASE WHEN i."SEXO" = 1 THEN 'Masculino' ELSE 'Feminino' END AS
+    sexo, ROUND(AVG(i."VAL_UTI"), 2) AS custo_medio_uti FROM internacao i WHERE i."VAL_UTI" >= 0 AND i."SEXO" IN
+    (1, 3) GROUP BY i.ESPEC, i."SEXO" ORDER BY custo_medio_uti DESC;
+- id: gt_gt120
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT EXTRACT(QUARTER FROM i."DT_SAIDA") AS trimestre, COUNT(*) AS total_respiratorio, ROUND(COUNT(*)
+    * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_anual FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D"
+    WHERE i."DIAG_PRINC" LIKE 'J%' AND mu."SG_UF" = 'RS' AND i."DT_SAIDA" IS NOT NULL GROUP BY trimestre ORDER BY
+    trimestre;
+- id: gt_gt121
+  classe: ranking
+  motivo: Faz a união dos dois rankings em vez de exigir presença em ambos.
+  sql_incorreto: WITH totais AS ( SELECT m.sg_uf, m.no_municipio, count(*) AS n, avg(i.morte::int) AS taxa FROM
+    internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') GROUP BY 1,2 HAVING
+    count(*)>500 ) SELECT sg_uf, no_municipio FROM totais QUALIFY row_number() OVER (ORDER BY n DESC, sg_uf, no_municipio)<=20
+    OR row_number() OVER (ORDER BY taxa DESC, sg_uf, no_municipio)<=20;
+- id: gt_gt122
+  classe: ranking
+  motivo: Adota o corte de 90% no ranking acumulado em vez de 80%.
+  sql_incorreto: WITH volumes AS (SELECT p.proc_rea, count(*) AS n FROM internacao_procedimento p GROUP BY 1), acumulado
+    AS (SELECT *, 100.0*sum(n) OVER (ORDER BY n DESC,proc_rea)/sum(n) OVER () AS pct FROM volumes) SELECT proc_rea,n,round(pct,2)
+    FROM acumulado WHERE pct<=90 ORDER BY n DESC,proc_rea;
+- id: gt_gt124
+  classe: tempo
+  motivo: Usa quatro anos na janela móvel.
+  sql_incorreto: SELECT ano, total_internacoes, ROUND(AVG(total_internacoes) OVER (ORDER BY ano ROWS BETWEEN 3 PRECEDING
+    AND CURRENT ROW), 2) AS media_movel_3anos FROM (SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS total_internacoes
+    FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D" WHERE mu."SG_UF" = 'RS' AND i.DT_SAIDA
+    IS NOT NULL AND year(i.DT_SAIDA) BETWEEN 2008 AND 2023 GROUP BY ano) sub ORDER BY ano;
+- id: gt_gt125
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT dayofweek(DT_INTER) AS dia_semana, COUNT(*) AS internacoes_uti, ROUND(100.0 * COUNT(*) /
+    SUM(COUNT(*)) OVER (), 2) AS percentual FROM internacao WHERE MARCA_UTI > 0 GROUP BY 1 ORDER BY 1;
+- id: gt_gt126
+  classe: agrupamento
+  motivo: Divide em quintis em vez de quartis.
+  sql_incorreto: SELECT ntile_grupo, COUNT(*) AS total_hospitais, MIN(total_internacoes) AS min_internacoes, MAX(total_internacoes)
+    AS max_internacoes FROM (SELECT "CNES", total_internacoes, NTILE(5) OVER (ORDER BY total_internacoes, "CNES")
+    AS ntile_grupo FROM (SELECT "CNES", COUNT(*) AS total_internacoes FROM internacao GROUP BY "CNES") sub) ranked
+    GROUP BY ntile_grupo ORDER BY ntile_grupo;
+- id: gt_gt127
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH p1 AS (SELECT "DIAG_PRINC", COUNT(*) AS n1 FROM internacao WHERE year(DT_INTER) BETWEEN 2008
+    AND 2012 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC", COUNT(*) AS n2 FROM
+    internacao WHERE year(DT_INTER) BETWEEN 2019 AND 2023 AND "DIAG_PRINC" IS NOT NULL GROUP BY "DIAG_PRINC") SELECT
+    c."DESCRICAO", p1.n1 AS periodo_2008_2012, coalesce(p2.n2,0) AS periodo_2019_2023, (p1.n1 - coalesce(p2.n2,0))
+    AS queda_absoluta FROM p1 LEFT JOIN p2 ON p1."DIAG_PRINC" = p2."DIAG_PRINC" LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1."DIAG_PRINC" = c."CID" WHERE p1.n1
+    > 1000 ORDER BY queda_absoluta DESC LIMIT 10;
+- id: gt_gt128
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: WITH media_nacional AS ( SELECT SUM(CASE WHEN MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)
+    AS taxa_uti_nacional FROM internacao ) SELECT mu."NO_MUNICIPIO" AS nome, mu."SG_UF" AS estado, COUNT(*) AS total_internacoes,
+    ROUND(SUM(CASE WHEN i.MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS taxa_uti_local, ROUND(mn.taxa_uti_nacional,
+    2) AS taxa_uti_nacional FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov
+    = mu."CO_MUNICIPIO_6D", media_nacional mn GROUP BY mu."NO_MUNICIPIO", mu."SG_UF", mn.taxa_uti_nacional HAVING
+    COUNT(*) > 1000 AND SUM(CASE WHEN i.MARCA_UTI > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) > 2 * mn.taxa_uti_nacional
+    ORDER BY AVG((i.marca_uti > 0)::INT) DESC, estado, nome LIMIT 10;
+- id: gt_gt129
+  classe: numerador
+  motivo: Conta causas de morte no lugar dos diagnósticos principais.
+  sql_incorreto: SELECT i."CID_MORTE", c."DESCRICAO", COUNT(*) AS total_mortes FROM internacao i LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."CID_MORTE"
+    = c."CID" WHERE i."MORTE" = true AND i."CID_MORTE" IS NOT NULL GROUP BY i."CID_MORTE", c."DESCRICAO" ORDER BY
+    total_mortes DESC;
+- id: gt_gt130
+  classe: ranking
+  motivo: Prioriza as taxas menores.
+  sql_incorreto: WITH media_obs AS ( SELECT SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*)
+    AS taxa_media_obstetrica FROM internacao i WHERE i."ESPEC" = 2 ) SELECT mu."NO_MUNICIPIO" AS nome, mu."SG_UF"
+    AS estado, COUNT(*) AS total_obstetrico, SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes,
+    ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 4) AS taxa_mort_obstetrica, ROUND(mo.taxa_media_obstetrica,
+    4) AS media_nacional FROM internacao i JOIN municipios mu ON i."MUNIC_RES" = mu."CO_MUNICIPIO_6D", media_obs
+    mo WHERE i."ESPEC" = 2 GROUP BY mu."NO_MUNICIPIO", mu."SG_UF", mo.taxa_media_obstetrica HAVING COUNT(*) > 200
+    AND SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*) > mo.taxa_media_obstetrica ORDER BY
+    AVG(i.morte::INT) ASC, estado, nome LIMIT 10;
+- id: gt_gt131
+  classe: populacao
+  motivo: Retira a restrição a pacientes indígenas.
+  sql_incorreto: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH GROUP BY 1 ORDER BY total DESC LIMIT 5;
+- id: gt_gt132
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH grupos AS ( SELECT m.sg_uf, i.cnes,avg(val_sh) AS valor FROM internacao i JOIN hospital h
+    USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND true GROUP BY
+    1,2 HAVING count(*)>500) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER BY valor ASC,cnes)<=3
+    ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt133
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT ano, mes, total_uti FROM (SELECT EXTRACT(YEAR FROM "DT_SAIDA") AS ano, EXTRACT(MONTH FROM
+    "DT_SAIDA") AS mes, COUNT(*) AS total_uti, ROW_NUMBER() OVER (PARTITION BY EXTRACT(YEAR FROM "DT_SAIDA") ORDER
+    BY COUNT(*) DESC) AS rn FROM internacao WHERE MARCA_UTI > 0 AND "DT_SAIDA" IS NOT NULL AND EXTRACT(YEAR FROM
+    "DT_SAIDA") BETWEEN 2008 AND 2023 GROUP BY ano, mes) sub WHERE rn = 1 ORDER BY ano;
+- id: gt_gt134
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT i.ESPEC AS especialidade, ROUND(AVG(CASE WHEN mu."SG_UF" = 'MA' THEN i."DIAS_PERM" END),
+    2) AS media_dias_MA, ROUND(AVG(CASE WHEN mu."SG_UF" = 'RS' THEN i."DIAS_PERM" END), 2) AS media_dias_RS FROM
+    internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios mu ON h.munic_mov = mu."CO_MUNICIPIO_6D" WHERE
+    mu."SG_UF" IN ('MA', 'RS') GROUP BY i.ESPEC HAVING COUNT(CASE WHEN mu."SG_UF" = 'MA' THEN 1 END) > 0 AND COUNT(CASE
+    WHEN mu."SG_UF" = 'RS' THEN 1 END) > 0 ORDER BY especialidade;
+- id: gt_gt135
+  classe: populacao
+  motivo: Restringe o universo aos adultos.
+  sql_incorreto: SELECT COUNT(*) AS total_internacoes_urgencia FROM internacao WHERE "IDADE" >= 18 AND "CAR_INT"
+    = 2;
+- id: gt_gt136
+  classe: populacao
+  motivo: Restringe o universo aos adultos.
+  sql_incorreto: SELECT COUNT(*) AS total_internacoes_eletivas FROM internacao WHERE "IDADE" >= 18 AND "CAR_INT"
+    = 1;
+- id: gt_gt137
+  classe: populacao
+  motivo: Restringe o universo aos adultos.
+  sql_incorreto: SELECT COUNT(*) AS total_alta_complexidade FROM internacao WHERE "IDADE" >= 18 AND "COMPLEX" =
+    '03';
+- id: gt_gt138
+  classe: numerador
+  motivo: Testa a parcela hospitalar em vez do valor total.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_com_valor_total FROM internacao WHERE "VAL_SH" > 0;
+- id: gt_gt140
+  classe: populacao
+  motivo: Procura o diagnóstico apenas no campo secundário.
+  sql_incorreto: SELECT COUNT(*) AS total_covid_coronavirus FROM internacao WHERE "DIAG_SECUN" = 'B342';
+- id: gt_gt141
+  classe: populacao
+  motivo: Exclui o grupo E10.
+  sql_incorreto: SELECT COUNT(*) AS total_diabetes FROM internacao WHERE "DIAG_PRINC" LIKE 'E11%' OR "DIAG_PRINC"
+    LIKE 'E12%' OR "DIAG_PRINC" LIKE 'E13%' OR "DIAG_PRINC" LIKE 'E14%';
+- id: gt_gt142
+  classe: populacao
+  motivo: Procura o diagnóstico apenas no campo secundário.
+  sql_incorreto: SELECT COUNT(*) AS total_hipertensao_essencial FROM internacao WHERE "DIAG_SECUN" LIKE 'I10%';
+- id: gt_gt143
+  classe: populacao
+  motivo: Procura o diagnóstico apenas no campo secundário.
+  sql_incorreto: SELECT COUNT(*) AS total_avc_i64 FROM internacao WHERE "DIAG_SECUN" LIKE 'I64%';
+- id: gt_gt144
+  classe: populacao
+  motivo: Procura o diagnóstico apenas no campo secundário.
+  sql_incorreto: SELECT COUNT(*) AS total_infarto_agudo FROM internacao WHERE "DIAG_SECUN" LIKE 'I21%';
+- id: gt_gt145
+  classe: populacao
+  motivo: Restringe o universo aos adultos.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_indigenas FROM internacao WHERE "IDADE" >= 18 AND "RACA_COR" = 5;
+- id: gt_gt146
+  classe: populacao
+  motivo: Restringe o universo aos adultos.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_pardas FROM internacao WHERE "IDADE" >= 18 AND "RACA_COR" = 3;
+- id: gt_gt147
+  classe: numerador
+  motivo: Procura ausências SQL em vez do código sem informação.
+  sql_incorreto: SELECT COUNT(*) AS total_raca_cor_sem_informacao FROM internacao WHERE "RACA_COR" IS NULL;
+- id: gt_gt149
+  classe: populacao
+  motivo: Inclui permanências de um dia.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_zero_dias FROM internacao WHERE "DIAS_PERM" <= 1;
+- id: gt_gt150
+  classe: populacao
+  motivo: Exclui permanências de exatamente 15 dias.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_15_dias_ou_mais FROM internacao WHERE "DIAS_PERM" > 15;
+- id: gt_gt151
+  classe: populacao
+  motivo: Calcula a mediana só entre adultos.
+  sql_incorreto: SELECT MEDIAN("IDADE") AS idade_mediana FROM internacao WHERE "IDADE" >= 18 AND "IDADE" IS NOT
+    NULL;
+- id: gt_gt152
+  classe: populacao
+  motivo: Exclui os valores zero.
+  sql_incorreto: SELECT MEDIAN("VAL_TOT") AS mediana_valor_total FROM internacao WHERE "VAL_TOT" > 0;
+- id: gt_gt153
+  classe: numerador
+  motivo: Inclui o marcador de causa ausente.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE cid_morte IS NOT NULL;
+- id: gt_gt154
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_janeiro FROM internacao WHERE EXTRACT(MONTH FROM "DT_SAIDA") = 1;
+- id: gt_gt155
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_primeiro_trimestre FROM internacao WHERE EXTRACT(QUARTER FROM "DT_SAIDA")
+    = 1;
+- id: gt_gt156
+  classe: populacao
+  motivo: Exclui a idade de 80 anos.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_80_mais FROM internacao WHERE "IDADE" > 80;
+- id: gt_gt157
+  classe: populacao
+  motivo: Inclui menores de um ano.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_1_a_4_anos FROM internacao WHERE "IDADE" BETWEEN 0 AND 4;
+- id: gt_gt158
+  classe: populacao
+  motivo: Inclui pacientes de um ano.
+  sql_incorreto: SELECT COUNT(*) AS mortes_idade_zero FROM internacao WHERE "IDADE" <= 1 AND "MORTE" = true;
+- id: gt_gt159
+  classe: numerador
+  motivo: Confunde valor zero com valor ausente.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_valor_total_nulo FROM internacao WHERE "VAL_TOT" = 0;
+- id: gt_gt160
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_fora_periodo_2007_2023 FROM internacao WHERE "DT_SAIDA" < DATE '2007-01-01'
+    OR "DT_SAIDA" > DATE '2023-12-31';
+- id: gt_gt161
+  classe: unidade
+  motivo: Conta municípios com hospitais em vez de hospitais.
+  sql_incorreto: SELECT sg_uf,count(distinct h.munic_mov) FROM hospital h JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE sg_uf IN ('MA','RS') GROUP BY 1;
+- id: gt_gt162
+  classe: populacao
+  motivo: Restringe aos municípios com hospitais.
+  sql_incorreto: SELECT COUNT(*) AS municipios_com_coordenadas FROM municipios WHERE co_municipio_6d IN (SELECT
+    munic_mov FROM hospital) AND "latitude" IS NOT NULL AND "longitude" IS NOT NULL;
+- id: gt_gt163
+  classe: unidade
+  motivo: Conta municípios em vez de registros anuais.
+  sql_incorreto: SELECT count(distinct co_municipio_6d) FILTER (WHERE qt_populacao IS NOT NULL) FROM socioeconomico;
+- id: gt_gt164
+  classe: tempo
+  motivo: Usa os indicadores do ano anterior.
+  sql_incorreto: SELECT sum(qt_populacao) FROM socioeconomico WHERE nu_ano=2020;
+- id: gt_gt165
+  exclusao: indistinguivel
+  motivo: Restringir a 2021 preserva o maior PIB per capita nesta base.
+- id: gt_gt167
+  classe: populacao
+  motivo: Admite códigos de ocupação não informada.
+  sql_incorreto: SELECT COUNT(*) AS internacoes_com_cbor FROM internacao WHERE CBOR IS NOT NULL;
+- id: gt_gt170
+  classe: populacao
+  motivo: Remove os registros sem correspondência cadastral.
+  sql_incorreto: SELECT COALESCE(c."DESCRICAO", 'Sem informação') AS complexidade, COUNT(*) AS total_internacoes
+    FROM internacao i JOIN complexidade c ON i."COMPLEX" = c."COMPLEX" GROUP BY COALESCE(c."DESCRICAO", 'Sem informação')
+    ORDER BY total_internacoes DESC;
+- id: gt_gt171
+  classe: populacao
+  motivo: Remove os registros sem correspondência cadastral.
+  sql_incorreto: SELECT COALESCE(c."DESCRICAO", 'Sem informação') AS complexidade, COUNT(*) AS total_internacoes,
+    SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN
+    1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM internacao i JOIN complexidade c ON
+    i."COMPLEX" = c."COMPLEX" GROUP BY COALESCE(c."DESCRICAO", 'Sem informação') ORDER BY taxa_mortalidade DESC;
+- id: gt_gt172
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT m."NO_MUNICIPIO" AS municipio, m."SG_UF" AS uf, COUNT(*) AS total_mortes FROM internacao
+    i JOIN hospital h ON h.cnes=i.cnes JOIN municipios m ON h.munic_mov = m."CO_MUNICIPIO_6D" WHERE i."MORTE" =
+    true GROUP BY m."NO_MUNICIPIO", m."SG_UF" ORDER BY total_mortes DESC LIMIT 10;
+- id: gt_gt173
+  classe: populacao
+  motivo: Considera apenas o infarto não especificado.
+  sql_incorreto: SELECT c."CID", c."DESCRICAO", COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC"
+    = c."CID" WHERE i."DIAG_PRINC" = 'I219' GROUP BY c."CID", c."DESCRICAO" ORDER BY total_internacoes DESC LIMIT
+    10;
+- id: gt_gt174
+  classe: agrupamento
+  motivo: Desagrega por diagnóstico em vez de capítulo.
+  sql_incorreto: SELECT COALESCE(c."DESCRICAO", 'Sem capítulo conhecido') AS capitulo_cid, COUNT(*) AS total_internacoes
+    FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" GROUP BY COALESCE(c."DESCRICAO", 'Sem capítulo conhecido') ORDER
+    BY total_internacoes DESC;
+- id: gt_gt175
+  classe: denominador
+  motivo: Exclui os sobreviventes do denominador.
+  sql_incorreto: SELECT s."DESCRICAO" AS sexo, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 /
+    NULLIF(COUNT(*) FILTER (WHERE "MORTE"), 0), 2) AS taxa_mortalidade FROM internacao i JOIN sexo s ON i."SEXO"
+    = s."SEXO" GROUP BY s."DESCRICAO" ORDER BY taxa_mortalidade DESC;
+- id: gt_gt177
+  classe: numerador
+  motivo: Usa apenas serviços hospitalares no custo.
+  sql_incorreto: SELECT s."DESCRICAO" AS sexo, ROUND(AVG(i."VAL_SH"), 2) AS custo_medio FROM internacao i JOIN sexo
+    s ON i."SEXO" = s."SEXO" WHERE i."VAL_SH" IS NOT NULL GROUP BY s."DESCRICAO" ORDER BY custo_medio DESC;
+- id: gt_gt178
+  classe: denominador
+  motivo: Inclui internações sem raça identificada no denominador.
+  sql_incorreto: SELECT r."DESCRICAO" AS raca_cor, COUNT(*) AS total_internacoes, ROUND(COUNT(*) * 100.0 / (SELECT
+    COUNT(*) FROM internacao), 2) AS percentual FROM internacao i JOIN raca_cor r ON i."RACA_COR" = r."RACA_COR"
+    WHERE i."RACA_COR" IN (1, 2, 3, 4, 5) GROUP BY r."DESCRICAO" ORDER BY total_internacoes DESC;
+- id: gt_gt179
+  classe: denominador
+  motivo: Usa a população de todas as categorias no denominador de cada taxa.
+  sql_incorreto: SELECT r."DESCRICAO" AS raca_cor, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE" = true
+    THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(SUM(COUNT(*))
+    OVER (), 0), 2) AS taxa_mortalidade FROM internacao i JOIN raca_cor r ON i."RACA_COR" = r."RACA_COR" WHERE i."RACA_COR"
+    IN (1, 2, 3, 4, 5) GROUP BY r."DESCRICAO" ORDER BY taxa_mortalidade DESC;
+- id: gt_gt180
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT EXTRACT(MONTH FROM "DT_SAIDA") AS mes, COUNT(*) AS total_internacoes FROM internacao WHERE
+    EXTRACT(YEAR FROM "DT_SAIDA") = 2023 GROUP BY mes ORDER BY mes;
+- id: gt_gt181
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS total_respiratorias FROM internacao WHERE "DIAG_PRINC"
+    LIKE 'J%' AND DT_INTER IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt182
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN
+    1 ELSE 0 END) AS total_mortes FROM internacao WHERE "DIAG_PRINC" = 'B342' AND DT_INTER IS NOT NULL GROUP BY
+    ano ORDER BY ano;
+- id: gt_gt183
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS internacoes_uti FROM internacao WHERE "MARCA_UTI" <>
+    0 AND DT_INTER IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt184
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, ROUND(AVG("DIAS_PERM"), 2) AS media_dias_permanencia FROM internacao
+    WHERE "DIAS_PERM" IS NOT NULL AND DT_INTER IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt185
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT cnes,count(*) AS n FROM internacao WHERE marca_uti>0 GROUP BY 1 ORDER BY n ASC,cnes LIMIT
+    10;
+- id: gt_gt186
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT cnes,count(*) AS n FROM internacao WHERE morte GROUP BY 1 ORDER BY n ASC,cnes LIMIT 10;
+- id: gt_gt187
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT m."SG_UF" AS uf_residencia, ROUND(SUM(CAST(i."VAL_TOT" AS DECIMAL(18,2))), 2) AS valor_total
+    FROM internacao i JOIN hospital h ON h.cnes=i.cnes LEFT JOIN municipios m ON h.munic_mov = m."CO_MUNICIPIO_6D"
+    WHERE m."SG_UF" IN ('MA', 'RS') GROUP BY m."SG_UF" ORDER BY m."SG_UF";
+- id: gt_gt188
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT m."NO_REGIAO_SAUDE" AS regiao_saude, COUNT(*) AS total_internacoes FROM internacao i JOIN
+    hospital h ON h.cnes=i.cnes LEFT JOIN municipios m ON h.munic_mov = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" = 'RS'
+    GROUP BY m."NO_REGIAO_SAUDE" ORDER BY total_internacoes DESC;
+- id: gt_gt189
+  classe: tempo
+  motivo: Usa os indicadores do ano anterior.
+  sql_incorreto: SELECT sg_uf,avg(vl_medicos_1000) FROM socioeconomico JOIN municipios USING(co_municipio_6d) WHERE
+    nu_ano=2020 GROUP BY 1;
+- id: gt_gt190
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT co_municipio_6d,vl_mort_infantil FROM socioeconomico WHERE nu_ano=2021 AND vl_mort_infantil
+    IS NOT NULL ORDER BY 2 ASC,1 LIMIT 10;
+- id: gt_gt191
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT n."DESCRICAO" AS nacionalidade, COUNT(*) AS total_internacoes FROM internacao i JOIN nacionalidade
+    n ON i."NACIONAL" = n."NACIONAL" GROUP BY i.nacional, n."DESCRICAO" ORDER BY total_internacoes ASC, i.nacional
+    LIMIT 10;
+- id: gt_gt192
+  classe: populacao
+  motivo: Remove os registros sem correspondência cadastral.
+  sql_incorreto: SELECT COALESCE(v."DESCRICAO", 'Sem informação') AS vinculo_previdenciario, COUNT(*) AS total_internacoes
+    FROM internacao i JOIN vincprev v ON i."VINCPREV" = v."VINCPREV" GROUP BY COALESCE(v."DESCRICAO", 'Sem informação')
+    ORDER BY total_internacoes DESC;
+- id: gt_gt193
+  classe: populacao
+  motivo: Remove os registros sem correspondência cadastral.
+  sql_incorreto: SELECT COALESCE(ins."DESCRICAO", 'Sem informação') AS nivel_instrucao, COUNT(*) AS total_internacoes,
+    SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN i."MORTE" = true THEN
+    1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade FROM internacao i JOIN instrucao ins ON
+    i."INSTRU" = ins."INSTRU" GROUP BY COALESCE(ins."DESCRICAO", 'Sem informação') ORDER BY taxa_mortalidade DESC;
+- id: gt_gt195
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS internacoes_com_registro_vdrl FROM internacao WHERE "IND_VDRL"
+    = true AND DT_INTER IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt196
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS total_cesarianas FROM internacao WHERE "DIAG_PRINC" LIKE
+    'O82%' AND DT_INTER IS NOT NULL GROUP BY ano ORDER BY ano;
+- id: gt_gt197
+  classe: agrupamento
+  motivo: Atribui a idade de 15 anos ao grupo anterior.
+  sql_incorreto: SELECT CASE WHEN "IDADE" <= 15 THEN '<15' WHEN "IDADE" BETWEEN 15 AND 19 THEN '15-19' WHEN "IDADE"
+    BETWEEN 20 AND 34 THEN '20-34' WHEN "IDADE" BETWEEN 35 AND 49 THEN '35-49' ELSE '50+' END AS faixa_etaria, COUNT(*)
+    AS total_obstetricas FROM internacao WHERE ESPEC=2 AND "IDADE" IS NOT NULL GROUP BY faixa_etaria ORDER BY MIN(CASE
+    WHEN "IDADE" <= 15 THEN 1 WHEN "IDADE" BETWEEN 15 AND 19 THEN 2 WHEN "IDADE" BETWEEN 20 AND 34 THEN 3 WHEN "IDADE"
+    BETWEEN 35 AND 49 THEN 4 ELSE 5 END);
+- id: gt_gt198
+  classe: numerador
+  motivo: Soma a parcela hospitalar no lugar do total.
+  sql_incorreto: SELECT COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS capitulo_cid, ROUND(SUM(CAST(i."VAL_SH"
+    AS DECIMAL(18,2))), 2) AS custo_total FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid
+    UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."VAL_SH"
+    IS NOT NULL GROUP BY COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') ORDER BY custo_total DESC;
+- id: gt_gt199
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT p.PROC_REA AS procedimento, COUNT(*) AS total FROM internacao i JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH WHERE i.MARCA_UTI > 0 GROUP BY 1 ORDER BY total ASC LIMIT 10;
+- id: gt_gt200
+  classe: populacao
+  motivo: Inclui internações sem passagem por UTI.
+  sql_incorreto: SELECT m."DESCRICAO" AS tipo_uti, COUNT(*) AS total_internacoes FROM internacao i JOIN marca_uti
+    m ON i."MARCA_UTI" = m."MARCA_UTI"  GROUP BY m."DESCRICAO" ORDER BY total_internacoes DESC;
+- id: gt_gt201
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN
+    1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*),
+    0), 2) AS taxa_mortalidade FROM internacao WHERE "DIAG_PRINC" = 'B342' AND DT_INTER IS NOT NULL GROUP BY ano
+    ORDER BY ano;
+- id: gt_gt202
+  classe: agrupamento
+  motivo: Inclui a idade de 40 anos na primeira faixa.
+  sql_incorreto: WITH base AS (SELECT CASE WHEN "IDADE" <= 40 THEN '00-39' WHEN "IDADE" BETWEEN 40 AND 49 THEN '40-49'
+    WHEN "IDADE" BETWEEN 50 AND 59 THEN '50-59' WHEN "IDADE" BETWEEN 60 AND 69 THEN '60-69' WHEN "IDADE" BETWEEN
+    70 AND 79 THEN '70-79' ELSE '80+' END AS faixa_etaria, CASE WHEN "IDADE" <= 40 THEN 1 WHEN "IDADE" BETWEEN 40
+    AND 49 THEN 2 WHEN "IDADE" BETWEEN 50 AND 59 THEN 3 WHEN "IDADE" BETWEEN 60 AND 69 THEN 4 WHEN "IDADE" BETWEEN
+    70 AND 79 THEN 5 ELSE 6 END AS ordem, "MORTE" FROM internacao WHERE "DIAG_PRINC" = 'B342' AND "IDADE" IS NOT
+    NULL) SELECT faixa_etaria, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) AS
+    total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade
+    FROM base GROUP BY faixa_etaria, ordem HAVING COUNT(*) > 10000 ORDER BY AVG(morte::INT) DESC, ordem;
+- id: gt_gt203
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: WITH base AS (SELECT EXTRACT(YEAR FROM "DT_SAIDA") AS ano, CASE WHEN EXTRACT(MONTH FROM "DT_SAIDA")
+    IN (6, 7, 8) THEN 'inverno' ELSE 'fora_inverno' END AS periodo, "MORTE" FROM internacao WHERE "DIAG_PRINC" LIKE
+    'J%' AND "DT_SAIDA" IS NOT NULL) SELECT ano, periodo, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" =
+    true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*),
+    0), 2) AS taxa_mortalidade FROM base GROUP BY ano, periodo ORDER BY ano, periodo;
+- id: gt_gt204
+  classe: ranking
+  motivo: Aplica a classificação globalmente em vez de por grupo.
+  sql_incorreto: |-
+    WITH grupos AS (
+        SELECT m.sg_uf AS uf, i.diag_princ AS cid, count(*) AS n, countif(i.morte) AS obitos
+        FROM internacao i JOIN municipios m ON i.munic_res = m.co_municipio_6d
+        WHERE m.sg_uf IN ('MA', 'RS')
+        GROUP BY 1, 2 HAVING count(*) > 1000
+    ), ranking AS (
+        SELECT *, row_number() OVER (ORDER BY obitos * 100.0 / n DESC, n DESC, cid) AS pos
+        FROM grupos
+    )
+    SELECT uf, cid, descricao, n, obitos, round(obitos * 100.0 / n, 2) AS taxa_mortalidade
+    FROM ranking LEFT JOIN (SELECT cid, descricao FROM cid UNION ALL SELECT cid, descricao FROM cid_manuais) USING (cid)
+    WHERE pos <= 3 ORDER BY uf, pos;
+- id: gt_gt205
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: |-
+    WITH rs AS (
+        SELECT m.no_municipio AS municipio, count(*) AS n, countif(i.marca_uti > 0) AS uti
+        FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios m ON h.munic_mov = m.co_municipio_6d
+        WHERE m.sg_uf = 'RS' GROUP BY 1
+    )
+    SELECT municipio, n, uti, round(100.0 * uti / n, 2) AS taxa_uti
+    FROM rs WHERE n > 1000 AND uti / n > (SELECT sum(uti) / sum(n) FROM rs)
+    ORDER BY uti / n DESC, municipio;
+- id: gt_gt206
+  classe: agrupamento
+  motivo: Desloca pessoas com 65 anos para o grupo mais jovem.
+  sql_incorreto: WITH agg AS (SELECT year(DT_SAIDA) AS ano, CASE WHEN "IDADE" > 65 THEN '65_mais' ELSE 'menor_65'
+    END AS grupo_idade, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MARCA_UTI" <> 0 THEN 1 ELSE 0 END) AS internacoes_uti
+    FROM internacao WHERE "IDADE" IS NOT NULL AND DT_SAIDA IS NOT NULL GROUP BY ano, grupo_idade), taxas AS (SELECT
+    ano, grupo_idade, internacoes_uti * 1.0 / NULLIF(total_internacoes, 0) AS taxa_uti FROM agg) SELECT ano, ROUND(MAX(CASE
+    WHEN grupo_idade = '65_mais' THEN taxa_uti END) / NULLIF(MAX(CASE WHEN grupo_idade = 'menor_65' THEN taxa_uti
+    END), 0), 2) AS razao_uti_65_mais_vs_menor_65 FROM taxas GROUP BY ano ORDER BY ano;
+- id: gt_gt207
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c."DESCRICAO" AS diagnostico, COUNT(*) AS total_obitos, ROUND(SUM(CAST(i."VAL_UTI" AS DECIMAL(18,2))),
+    2) AS custo_total_uti FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT
+    cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."MORTE" = true AND i."VAL_UTI"
+    > 0 GROUP BY i.diag_princ, c."DESCRICAO" HAVING COUNT(*) > 1000 ORDER BY custo_total_uti ASC LIMIT 10;
+- id: gt_gt208
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH agg AS (SELECT i.diag_princ AS cid, c."DESCRICAO" AS diagnostico, CASE WHEN i."IDADE" < 18
+    THEN 'criancas' ELSE 'adultos' END AS grupo_idade, COUNT(*) AS total_internacoes, AVG(i."DIAS_PERM") AS media_dias
+    FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE i."IDADE" IS NOT NULL AND i."DIAS_PERM" IS NOT NULL GROUP
+    BY i.diag_princ, c."DESCRICAO", grupo_idade), piv AS (SELECT cid, diagnostico, MAX(CASE WHEN grupo_idade = 'criancas'
+    THEN total_internacoes END) AS n_criancas, MAX(CASE WHEN grupo_idade = 'adultos' THEN total_internacoes END)
+    AS n_adultos, MAX(CASE WHEN grupo_idade = 'criancas' THEN media_dias END) AS media_criancas, MAX(CASE WHEN grupo_idade
+    = 'adultos' THEN media_dias END) AS media_adultos FROM agg GROUP BY cid, diagnostico) SELECT diagnostico, n_criancas,
+    n_adultos, ROUND(media_criancas, 2) AS media_criancas, ROUND(media_adultos, 2) AS media_adultos, ROUND(ABS(media_adultos
+    - media_criancas), 2) AS diferenca_absoluta FROM piv WHERE n_criancas >= 1000 AND n_adultos >= 1000 ORDER BY
+    ABS(media_adultos - media_criancas) ASC, cid LIMIT 10;
+- id: gt_gt209
+  classe: ranking
+  motivo: Aplica a classificação globalmente em vez de por grupo.
+  sql_incorreto: WITH grupos AS (SELECT espec,cnes,100.0*avg(morte::int) AS taxa FROM internacao GROUP BY 1,2 HAVING
+    count(*)>1000) SELECT * FROM grupos QUALIFY row_number() OVER (ORDER BY taxa DESC,cnes)=1;
+- id: gt_gt210
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT capitulo, procedimento, total FROM ( SELECT COALESCE(c.DS_CAPITULO,'Sem capítulo conhecido')
+    AS capitulo, p.PROC_REA AS procedimento, COUNT(*) AS total, ROW_NUMBER() OVER (PARTITION BY COALESCE(c.DS_CAPITULO,'Sem
+    capítulo conhecido') ORDER BY COUNT(*) ASC) rn FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i.DIAG_PRINC = c.CID JOIN internacao_procedimento
+    p ON i.N_AIH = p.N_AIH GROUP BY 1, 2 ) WHERE rn = 1 ORDER BY total DESC;
+- id: gt_gt211
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH agg AS (SELECT year(i.DT_INTER) AS ano, COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido')
+    AS capitulo_cid, COUNT(*) AS total_internacoes FROM internacao i LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON i."DIAG_PRINC" = c."CID" WHERE year(i.DT_INTER)
+    BETWEEN 2019 AND 2023 GROUP BY ano, COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido')) SELECT ano, capitulo_cid,
+    total_internacoes, ROUND(total_internacoes * 100.0 / SUM(total_internacoes) OVER (PARTITION BY ano), 2) AS percentual_no_ano
+    FROM agg ORDER BY ano, percentual_no_ano DESC;
+- id: gt_gt212
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH agg AS (SELECT m."SG_UF" AS uf, year(i.DT_INTER) AS ano, COUNT(*) AS total_uti, SUM(CASE WHEN
+    i."MORTE" = true THEN 1 ELSE 0 END) AS mortes_uti, ROUND(SUM(CASE WHEN i."MORTE" = true THEN 1 ELSE 0 END) *
+    100.0 / NULLIF(COUNT(*), 0), 2) AS taxa_mortalidade_uti FROM internacao i LEFT JOIN municipios m ON i."MUNIC_RES"
+    = m."CO_MUNICIPIO_6D" WHERE m."SG_UF" IN ('MA', 'RS') AND i."MARCA_UTI" <> 0 AND i.DT_INTER IS NOT NULL GROUP
+    BY m."SG_UF", ano) SELECT * FROM agg ORDER BY mortes_uti * 100.0 / total_uti DESC, uf, ano LIMIT 1;
+- id: gt_gt213
+  classe: denominador
+  motivo: Exclui os sobreviventes do denominador.
+  sql_incorreto: WITH base AS (SELECT CASE WHEN "IDADE" < 18 THEN '<18' WHEN "IDADE" BETWEEN 18 AND 39 THEN '18-39'
+    WHEN "IDADE" BETWEEN 40 AND 59 THEN '40-59' WHEN "IDADE" BETWEEN 60 AND 79 THEN '60-79' ELSE '80+' END AS faixa_etaria,
+    CASE WHEN "IDADE" < 18 THEN 1 WHEN "IDADE" BETWEEN 18 AND 39 THEN 2 WHEN "IDADE" BETWEEN 40 AND 59 THEN 3 WHEN
+    "IDADE" BETWEEN 60 AND 79 THEN 4 ELSE 5 END AS ordem, CASE WHEN "CAR_INT" = 1 THEN 'eletiva' WHEN "CAR_INT"
+    = 2 THEN 'urgencia' ELSE 'outros' END AS carater, "MORTE" FROM internacao WHERE "IDADE" IS NOT NULL AND "CAR_INT"
+    IN (1, 2)) SELECT faixa_etaria, carater, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE" = true THEN 1
+    ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*)
+    FILTER (WHERE "MORTE"), 0), 2) AS taxa_mortalidade FROM base GROUP BY faixa_etaria, ordem, carater ORDER BY
+    ordem, carater;
+- id: gt_gt214
+  classe: populacao
+  motivo: Reduz o mínimo de internações exigido por hospital.
+  sql_incorreto: SELECT cnes,avg(val_tot),100.0*avg(morte::int) FROM internacao GROUP BY cnes HAVING count(*)>1000
+    AND avg(val_tot)>(SELECT avg(val_tot) FROM internacao) AND avg(morte::int)>(SELECT avg(morte::int) FROM internacao);
+- id: gt_gt215
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH anual AS (SELECT m."NO_MUNICIPIO" AS municipio, m."SG_UF" AS uf, year(i.DT_INTER) AS ano,
+    COUNT(*) AS total_internacoes FROM internacao i JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE
+    year(i.DT_INTER) BETWEEN 2019 AND 2021 GROUP BY m."NO_MUNICIPIO", m."SG_UF", ano), piv AS (SELECT municipio,
+    uf, SUM(CASE WHEN ano = 2019 THEN total_internacoes ELSE 0 END) AS total_2019, SUM(CASE WHEN ano = 2020 THEN
+    total_internacoes ELSE 0 END) AS total_2020, SUM(CASE WHEN ano = 2021 THEN total_internacoes ELSE 0 END) AS
+    total_2021 FROM anual GROUP BY municipio, uf) SELECT municipio, uf, total_2019, total_2020, total_2021 FROM
+    piv WHERE total_2020 > total_2019 AND total_2021 > total_2020 ORDER BY total_2021 DESC;
+- id: gt_gt216
+  classe: tempo
+  motivo: Usa janela de dois anos em vez de três.
+  sql_incorreto: WITH anual AS (SELECT year(i.DT_SAIDA) AS ano, COUNT(*) AS total_internacoes, SUM(CASE WHEN i."MORTE"
+    = true THEN 1 ELSE 0 END) AS total_mortes FROM internacao i LEFT JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D"
+    WHERE m."SG_UF" = 'RS' AND year(i.DT_SAIDA) BETWEEN 2008 AND 2023 GROUP BY ano), taxas AS (SELECT ano, total_internacoes,
+    total_mortes, total_mortes * 100.0 / NULLIF(total_internacoes, 0) AS taxa_mortalidade FROM anual) SELECT ano,
+    ROUND(AVG(taxa_mortalidade) OVER (ORDER BY ano ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS media_movel_3_anos_taxa_mortalidade
+    FROM taxas ORDER BY ano;
+- id: gt_gt217
+  exclusao: indistinguivel
+  motivo: Reduzir de 100 mil para 10 mil o mínimo por capítulo não muda os grupos selecionados.
+- id: gt_gt218
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH p1 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS total_2015_2019 FROM internacao WHERE year(DT_INTER)
+    BETWEEN 2015 AND 2019 GROUP BY "DIAG_PRINC"), p2 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS total_2020_2023
+    FROM internacao WHERE year(DT_INTER) BETWEEN 2020 AND 2023 GROUP BY "DIAG_PRINC") SELECT c."DESCRICAO" AS diagnostico,
+    p1.total_2015_2019, p2.total_2020_2023, ROUND((p2.total_2020_2023 - p1.total_2015_2019) * 100.0 / NULLIF(p1.total_2015_2019,
+    0), 2) AS crescimento_percentual FROM p1 JOIN p2 ON p1.cid = p2.cid LEFT JOIN (SELECT cid,descricao,ds_capitulo
+    FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON p1.cid = c."CID" WHERE p1.total_2015_2019
+    >= 1000 ORDER BY (p2.total_2020_2023 - p1.total_2015_2019) * 100.0 / p1.total_2015_2019 DESC, p1.cid LIMIT 10;
+- id: gt_gt219
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH p1 AS (SELECT "DIAG_PRINC" AS cid, COUNT(*) AS n1, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE
+    0 END) AS m1 FROM internacao WHERE year(DT_INTER) BETWEEN 2008 AND 2012 GROUP BY "DIAG_PRINC"), p2 AS (SELECT
+    "DIAG_PRINC" AS cid, COUNT(*) AS n2, SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) AS m2 FROM internacao WHERE
+    year(DT_INTER) BETWEEN 2019 AND 2023 GROUP BY "DIAG_PRINC") SELECT c."DESCRICAO" AS diagnostico, n1 AS internacoes_2008_2012,
+    n2 AS internacoes_2019_2023, ROUND(m1 * 100.0 / NULLIF(n1, 0), 2) AS taxa_2008_2012, ROUND(m2 * 100.0 / NULLIF(n2,
+    0), 2) AS taxa_2019_2023, ROUND((m2 * 100.0 / NULLIF(n2, 0)) - (m1 * 100.0 / NULLIF(n1, 0)), 2) AS aumento_pontos_percentuais
+    FROM p1 JOIN p2 ON p1.cid = p2.cid LEFT JOIN (SELECT cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo
+    FROM cid_manuais) c ON p1.cid = c."CID" WHERE n1 >= 1000 AND n2 >= 1000 ORDER BY (m2 * 100.0 / n2) - (m1 * 100.0
+    / n1) DESC, p1.cid LIMIT 10;
+- id: gt_gt220
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: WITH base AS (SELECT EXTRACT(MONTH FROM "DT_SAIDA") AS mes, CASE WHEN "DIAG_PRINC" LIKE 'J%' THEN
+    'respiratoria' ELSE 'nao_respiratoria' END AS grupo, COUNT(*) AS total FROM internacao WHERE "DT_SAIDA" IS NOT
+    NULL GROUP BY mes, grupo) SELECT mes, grupo, total, ROUND(total * 100.0 / SUM(total) OVER (PARTITION BY mes),
+    2) AS percentual_no_mes FROM base ORDER BY mes, grupo;
+- id: gt_gt221
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH grupos AS ( SELECT m.sg_uf, i.cnes,100.0*avg(morte::int) AS valor FROM internacao i JOIN hospital
+    h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf IN ('MA','RS') AND marca_uti>0
+    GROUP BY 1,2 HAVING count(*)>500) SELECT * FROM grupos QUALIFY row_number() OVER (PARTITION BY sg_uf ORDER BY
+    valor ASC,cnes)<=5 ORDER BY sg_uf,valor DESC,cnes;
+- id: gt_gt222
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res
+    END AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_inter)=2021 GROUP
+    BY 1) SELECT co_municipio_6d,1000.0*n/qt_populacao AS taxa FROM altas JOIN socioeconomico USING(co_municipio_6d)
+    WHERE nu_ano=2021 AND qt_populacao>0 ORDER BY taxa DESC,1 LIMIT 10;
+- id: gt_gt223
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res
+    END AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_inter)=2021 GROUP
+    BY 1), grupos AS (SELECT co_municipio_6d,qt_populacao,ntile(5) OVER (ORDER BY vl_pib_percapita,co_municipio_6d)
+    AS quintil FROM socioeconomico WHERE nu_ano=2021 AND qt_populacao>0 AND vl_pib_percapita IS NOT NULL) SELECT
+    quintil,1000.0*sum(coalesce(n,0))/sum(qt_populacao) FROM grupos LEFT JOIN altas USING(co_municipio_6d) GROUP
+    BY 1;
+- id: gt_gt224
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH altas AS (SELECT CASE WHEN munic_res BETWEEN 530000 AND 539999 THEN 530010 ELSE munic_res
+    END AS co_municipio_6d, count(*) AS n,sum(morte::int) AS obitos FROM internacao WHERE year(dt_inter)=2021 GROUP
+    BY 1), grupos AS (SELECT co_municipio_6d,qt_populacao,ntile(5) OVER (ORDER BY vl_leitos_sus_1000,co_municipio_6d)
+    AS quintil FROM socioeconomico WHERE nu_ano=2021 AND qt_populacao>0 AND vl_leitos_sus_1000 IS NOT NULL) SELECT
+    quintil,100.0*sum(obitos)/sum(n) FROM grupos LEFT JOIN altas USING(co_municipio_6d) GROUP BY 1;
+- id: gt_gt225
+  classe: agrupamento
+  motivo: Inclui a idade de 40 anos na primeira faixa.
+  sql_incorreto: WITH base AS (SELECT s."DESCRICAO" AS sexo, CASE WHEN i."IDADE" <= 40 THEN '00-39' WHEN i."IDADE"
+    BETWEEN 40 AND 59 THEN '40-59' WHEN i."IDADE" BETWEEN 60 AND 79 THEN '60-79' ELSE '80+' END AS faixa_etaria,
+    CASE WHEN i."IDADE" <= 40 THEN 1 WHEN i."IDADE" BETWEEN 40 AND 59 THEN 2 WHEN i."IDADE" BETWEEN 60 AND 79 THEN
+    3 ELSE 4 END AS ordem, i."MORTE" FROM internacao i JOIN sexo s ON i."SEXO" = s."SEXO" WHERE i."DIAG_PRINC" =
+    'B342' AND i."IDADE" IS NOT NULL) SELECT sexo, faixa_etaria, COUNT(*) AS total_internacoes, SUM(CASE WHEN "MORTE"
+    = true THEN 1 ELSE 0 END) AS total_mortes, ROUND(SUM(CASE WHEN "MORTE" = true THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*),
+    0), 2) AS taxa_mortalidade FROM base GROUP BY sexo, faixa_etaria, ordem ORDER BY sexo, ordem;
+- id: gt_gt226
+  classe: unidade
+  motivo: Deduplica AIHs na contagem por procedimento.
+  sql_incorreto: WITH volumes AS (SELECT p.proc_rea, count(distinct p.n_aih) AS n FROM internacao_procedimento p
+    JOIN internacao i USING(n_aih) WHERE i.marca_uti>0 GROUP BY 1), acumulado AS (SELECT *, 100.0*sum(n) OVER (ORDER
+    BY n DESC,proc_rea)/sum(n) OVER () AS pct FROM volumes) SELECT proc_rea,n,round(pct,2) FROM acumulado WHERE
+    pct<=80 ORDER BY n DESC,proc_rea;
+- id: gt_gt227
+  classe: agrupamento
+  motivo: Inclui 18 anos na faixa de menores.
+  sql_incorreto: SELECT sexo, faixa_etaria, procedimento, total FROM ( SELECT s.DESCRICAO AS sexo, CASE WHEN i.IDADE
+    <= 18 THEN '<18' WHEN i.IDADE < 60 THEN '18-59' ELSE '60+' END AS faixa_etaria, p.PROC_REA AS procedimento,
+    COUNT(*) AS total, ROW_NUMBER() OVER (PARTITION BY s.DESCRICAO, CASE WHEN i.IDADE <= 18 THEN '<18' WHEN i.IDADE
+    < 60 THEN '18-59' ELSE '60+' END ORDER BY COUNT(*) DESC) rn FROM internacao i JOIN sexo s ON i.SEXO = s.SEXO
+    JOIN internacao_procedimento p ON i.N_AIH = p.N_AIH GROUP BY 1, 2, 3 ) WHERE rn <= 3 ORDER BY sexo, faixa_etaria,
+    total DESC;
+- id: gt_gt228
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH cruzamento AS ( SELECT year(i.dt_inter) AS ano,CASE WHEN i.munic_res BETWEEN 530000 AND 539999
+    THEN 'DF' ELSE r.sg_uf END AS residencia, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf
+    END AS atendimento FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios r ON i.munic_res=r.co_municipio_6d
+    LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d) SELECT ano,count(*) FROM cruzamento WHERE residencia<>atendimento
+    GROUP BY 1;
+- id: gt_gt229
+  classe: populacao
+  motivo: Inclui internações dentro da própria UF no ranking interestadual.
+  sql_incorreto: WITH cruzamento AS ( SELECT year(i.dt_saida) AS ano,CASE WHEN i.munic_res BETWEEN 530000 AND 539999
+    THEN 'DF' ELSE r.sg_uf END AS residencia, CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' ELSE m.sg_uf
+    END AS atendimento FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios r ON i.munic_res=r.co_municipio_6d
+    LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d) SELECT residencia, atendimento,count(*) AS n FROM cruzamento
+    GROUP BY 1,2 ORDER BY n DESC LIMIT 10;
+- id: gt_gt230
+  classe: denominador
+  motivo: Omite o dia de entrada do divisor.
+  sql_incorreto: SELECT i.ESPEC AS especialidade, CASE WHEN i."MORTE" = true THEN 'obito' ELSE 'sem_obito' END AS
+    desfecho, COUNT(*) AS total_internacoes, ROUND(AVG(i."VAL_TOT" / NULLIF(date_diff('day', i."DT_INTER", i."DT_SAIDA")
+    , 0)), 2) AS custo_medio_por_dia_calendario FROM internacao i WHERE i."VAL_TOT" IS NOT NULL AND i."DT_INTER"
+    IS NOT NULL AND i."DT_SAIDA" IS NOT NULL AND date_diff('day', i."DT_INTER", i."DT_SAIDA") >= 0 GROUP BY i.ESPEC,
+    desfecho HAVING COUNT(*) > 1000 ORDER BY custo_medio_por_dia_calendario DESC;
+- id: gt_gt231
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(DT_INTER) AS ano, CASE WHEN MORTE THEN 'obito' ELSE 'sem_obito' END AS desfecho, COUNT(*)
+    AS total_internacoes, COUNT(*) FILTER (WHERE (diag_secun NOT IN ('','0000') OR coalesce(diagsec1,'') NOT IN
+    ('','0000') OR coalesce(diagsec2,'') NOT IN ('','0000') OR coalesce(diagsec3,'') NOT IN ('','0000') OR coalesce(diagsec4,'')
+    NOT IN ('','0000') OR coalesce(diagsec5,'') NOT IN ('','0000') OR coalesce(diagsec6,'') NOT IN ('','0000') OR
+    coalesce(diagsec7,'') NOT IN ('','0000') OR coalesce(diagsec8,'') NOT IN ('','0000') OR coalesce(diagsec9,'')
+    NOT IN ('','0000'))) AS com_diag_secundario, ROUND(100.0 * COUNT(*) FILTER (WHERE (diag_secun NOT IN ('','0000')
+    OR coalesce(diagsec1,'') NOT IN ('','0000') OR coalesce(diagsec2,'') NOT IN ('','0000') OR coalesce(diagsec3,'')
+    NOT IN ('','0000') OR coalesce(diagsec4,'') NOT IN ('','0000') OR coalesce(diagsec5,'') NOT IN ('','0000') OR
+    coalesce(diagsec6,'') NOT IN ('','0000') OR coalesce(diagsec7,'') NOT IN ('','0000') OR coalesce(diagsec8,'')
+    NOT IN ('','0000') OR coalesce(diagsec9,'') NOT IN ('','0000'))) / COUNT(*), 2) AS percentual FROM internacao
+    GROUP BY 1, 2 ORDER BY 1, 2;
+- id: gt_gt232
+  exclusao: indistinguivel
+  motivo: Trocar pelo menos 365 dias por mais de 365 dias preserva a contagem.
+- id: gt_gt233
+  classe: agrupamento
+  motivo: Agrupa os códigos sem correspondência por UF em vez de município.
+  sql_incorreto: SELECT i."MUNIC_RES"//10000 AS codigo_municipio_residencia, COUNT(*) AS total_internacoes FROM
+    internacao i LEFT JOIN municipios m ON i."MUNIC_RES" = m."CO_MUNICIPIO_6D" WHERE i."MUNIC_RES" IS NOT NULL AND
+    m."CO_MUNICIPIO_6D" IS NULL GROUP BY i."MUNIC_RES"//10000 ORDER BY total_internacoes DESC;
+- id: gt_gt234
+  classe: populacao
+  motivo: Reduz o corte do percentil 99 para o 95.
+  sql_incorreto: WITH limite AS (SELECT QUANTILE_CONT("VAL_TOT", 0.95) AS p99_valor FROM internacao WHERE "VAL_TOT"
+    IS NOT NULL), alto_custo AS (SELECT i."DIAG_PRINC", i."VAL_TOT" FROM internacao i, limite l WHERE i."VAL_TOT"
+    > l.p99_valor) SELECT COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') AS capitulo_cid, COUNT(*) AS internacoes_alto_custo,
+    ROUND(SUM(CAST(a."VAL_TOT" AS DECIMAL(18,2))), 2) AS custo_total_alto_custo FROM alto_custo a LEFT JOIN (SELECT
+    cid,descricao,ds_capitulo FROM cid UNION ALL SELECT cid,descricao,ds_capitulo FROM cid_manuais) c ON a."DIAG_PRINC"
+    = c."CID" GROUP BY COALESCE(c."DS_CAPITULO", 'Sem capítulo conhecido') ORDER BY internacoes_alto_custo DESC;
+- id: ctrl_uti
+  classe: populacao
+  motivo: Omite a idade mínima.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_saida)=2016 AND sexo IN (2,3) AND marca_uti>0
+- id: ctrl_aih
+  classe: unidade
+  motivo: Conta as linhas de realização em vez de AIHs distintas.
+  sql_incorreto: SELECT count(i.n_aih) FROM internacao i JOIN internacao_procedimento p USING(n_aih) WHERE year(i.dt_saida)=2019
+    AND p.proc_rea='0303130059'
+- id: ctrl_df
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(i.dt_inter)=2020 AND h.munic_mov
+    BETWEEN 530000 AND 539999
+- id: ctrl_taxa
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT 100.0*countif(morte)/count(*) FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios
+    m ON h.munic_mov=m.co_municipio_6d WHERE m.sg_uf='BA' AND i.car_int=2 AND year(i.dt_saida)=2018
+- id: ctrl_causa
+  exclusao: indistinguivel
+  motivo: No recorte de óbitos de 2013, testar somente não nulos manteve a mesma contagem.
+- id: ctrl_parcial
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_inter)=2025 AND diag_princ LIKE 'J18%'
+- id: c24_obitos_virada
+  classe: tempo
+  motivo: Não restringe as altas ao mês de janeiro.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE morte AND dt_inter BETWEEN '2018-12-01' AND '2018-12-31'
+- id: c24_uti_sem_marca
+  classe: populacao
+  motivo: Omite a restrição às urgências.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_saida) BETWEEN 2016 AND 2018 AND val_uti>0 AND marca_uti=0
+- id: c24_cid_discordante
+  classe: numerador
+  motivo: Inclui o código sentinela de causa ausente.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_saida) IN (2012,2013) AND cid_morte IS NOT NULL AND
+    NOT morte
+- id: c24_variacao_cirurgia
+  classe: denominador
+  motivo: Usa o período final como referência da variação.
+  sql_incorreto: SELECT 100.0*(countif(year(dt_saida)=2022)-countif(year(dt_saida)=2020)) /countif(year(dt_saida)=2022)
+    FROM internacao WHERE morte AND espec=1 AND month(dt_saida)<=6 AND year(dt_saida) IN (2020,2022)
+- id: c24_taxa_jovens
+  classe: denominador
+  motivo: Exclui os sobreviventes do denominador.
+  sql_incorreto: SELECT 100.0*countif(morte)/countif(morte) FROM internacao WHERE year(dt_saida)=2021 AND idade
+    BETWEEN 18 AND 29 AND sexo=1 AND marca_uti>0
+- id: c24_duas_medidas
+  classe: populacao
+  motivo: Exclui as pessoas com 80 anos.
+  sql_incorreto: SELECT year(dt_saida), count(*), countif(morte) FROM internacao WHERE sexo=3 AND idade>80 AND diag_princ
+    LIKE 'S72%' AND year(dt_saida) BETWEEN 2017 AND 2022 GROUP BY 1 ORDER BY 1
+- id: c24_media_acompanhante
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT year(dt_inter) ano, sum(diar_acom) total FROM internacao WHERE espec=7 AND year(dt_inter)
+    BETWEEN 2018 AND 2021 GROUP BY 1) SELECT ano,total,avg(total) OVER (ORDER BY ano ROWS BETWEEN 1 PRECEDING AND
+    CURRENT ROW) FROM a ORDER BY ano
+- id: c24_volumes
+  classe: denominador
+  motivo: Divide a variação pelo volume final.
+  sql_incorreto: WITH t AS (SELECT countif(year(dt_saida)<=2018) a, countif(year(dt_saida)>=2019) b FROM internacao
+    WHERE year(dt_saida) BETWEEN 2016 AND 2020 AND diag_princ LIKE 'I21%') SELECT a,b,100.0*(b-a)/b FROM t
+- id: c24_zero
+  classe: numerador
+  motivo: Usa serviços hospitalares em vez de profissionais.
+  sql_incorreto: SELECT round(avg(val_sh),2) FROM internacao WHERE car_int=1 AND year(dt_saida)=2017 AND val_sh
+    IS NOT NULL
+- id: c24_mediana_uti
+  classe: populacao
+  motivo: Inclui os valores zero na mediana.
+  sql_incorreto: SELECT median(val_uti) FROM internacao WHERE idade=0 AND year(dt_saida)=2014 AND val_uti>=0
+- id: c24_fluxo
+  classe: territorio
+  motivo: Inverte origem e destino do fluxo.
+  sql_incorreto: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) JOIN municipios r ON r.co_municipio_6d=i.munic_res
+    JOIN municipios a ON a.co_municipio_6d=h.munic_mov WHERE r.sg_uf='PR' AND a.sg_uf='SC' AND year(dt_saida) IN
+    (2018,2019)
+- id: c24_fora_df
+  exclusao: indistinguivel
+  motivo: Restringir a residência no DF ao código 530010 não altera o fluxo para Goiás neste ano.
+- id: c24_procedimentos
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT count(*) FROM (SELECT i.n_aih FROM internacao i JOIN internacao_procedimento p USING(n_aih)
+    WHERE year(i.dt_inter)=2015 AND i.idade>=60 GROUP BY i.n_aih HAVING count(*)>=2) t
+- id: c24_vdrl
+  classe: tempo
+  motivo: Ignora a exigência de alta no dia da entrada.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE espec=2 AND ind_vdrl AND year(dt_saida)=2011
+- id: c24_bissexto
+  classe: populacao
+  motivo: Inclui entradas sem caráter de urgência.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE dt_inter IN ('2012-02-29','2016-02-29','2020-02-29') AND
+    month(dt_saida)=3 AND year(dt_saida)=year(dt_inter)
+- id: c24_raca
+  classe: populacao
+  motivo: Ignora a restrição etária.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE raca_cor=99 AND complex=3 AND year(dt_saida)=2019
+- id: c24_parcial
+  classe: populacao
+  motivo: Exclui permanências de dois dias.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE car_int=2 AND diag_princ='J459' AND dias_perm>2 AND year(dt_saida)=2025
+- id: c24_ranking
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT cnes,count(*) FROM internacao WHERE idade>=90 AND dt_saida BETWEEN '2018-04-01' AND '2018-06-30'
+    GROUP BY cnes ORDER BY 2 ASC, 1 ASC LIMIT 3
+- id: c32_virada
+  classe: tempo
+  motivo: Não exige entrada no ano anterior.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE dt_saida BETWEEN '2017-01-01' AND '2017-01-07'
+- id: c32_uti
+  classe: populacao
+  motivo: Omite a faixa de 60 a 64 anos.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE sexo IN (2,3) AND year(dt_saida)=2011 AND marca_uti>0 AND
+    morte
+- id: c32_custo
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT round(avg(val_tot),2) FROM internacao WHERE car_int=1 AND dias_perm=1 AND dt_inter BETWEEN
+    '2016-02-01' AND '2016-02-29'
+- id: c32_taxa
+  classe: denominador
+  motivo: Restringe a taxa aos óbitos.
+  sql_incorreto: SELECT year(dt_saida), round(100*avg(morte::int) FILTER (WHERE morte),2) FROM internacao WHERE
+    car_int=2 AND year(dt_saida) BETWEEN 2010 AND 2012 GROUP BY 1
+- id: c32_df
+  classe: territorio
+  motivo: Ignora códigos regionais na residência do DF.
+  sql_incorreto: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2017 AND i.munic_res=530010
+    AND h.munic_mov NOT BETWEEN 530000 AND 539999
+- id: c32_cnes
+  classe: unidade
+  motivo: Conta internações em vez de hospitais.
+  sql_incorreto: SELECT count(i.cnes) FROM internacao i JOIN hospital h USING(cnes) JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE m.sg_uf='ES' AND year(dt_saida)=2014 AND idade>=85
+- id: c32_fluxo
+  classe: territorio
+  motivo: Inverte os municípios de origem e atendimento.
+  sql_incorreto: SELECT count(*) FROM internacao i JOIN hospital h USING(cnes) WHERE year(dt_saida)=2021 AND i.munic_res=355030
+    AND h.munic_mov=410690
+- id: c32_sec
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_inter)=2013 AND diag_princ='J189' AND diag_secun
+    NOT IN ('','0000')
+- id: c32_cid
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT diag_princ, count(*) FROM internacao WHERE sexo=1 AND idade BETWEEN 35 AND 39 AND year(dt_saida)=2018
+    GROUP BY 1 ORDER BY 2 ASC,1 LIMIT 4
+- id: c32_parcial
+  classe: populacao
+  motivo: Omite o limite inferior de idade.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_saida)=2025 AND diag_princ='I639'
+- id: c32_parto
+  classe: populacao
+  motivo: Inclui mulheres com 20 anos.
+  sql_incorreto: SELECT count(DISTINCT n_aih) FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE year(dt_saida)=2019
+    AND idade<=20 AND sexo IN (2,3) AND proc_rea='0411010034'
+- id: c32_repetido
+  classe: unidade
+  motivo: Exige códigos diferentes em vez de linhas de realização.
+  sql_incorreto: SELECT count(*) FROM (SELECT n_aih FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE
+    year(dt_saida)=2014 GROUP BY n_aih HAVING count(distinct proc_rea)>=2)
+- id: c32_misto_cid
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT count(*) FROM internacao i JOIN hospital h ON h.cnes=i.cnes JOIN municipios m ON h.munic_mov=m.co_municipio_6d
+    WHERE m.sg_uf='BA' AND year(dt_saida)=2019 AND diag_princ='I500' AND marca_uti>0
+- id: c32_misto_proc
+  exclusao: indistinguivel
+  motivo: Contar linhas do procedimento em vez de AIHs distintas produziu o mesmo total neste recorte.
+- id: c33_serie
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(dt_inter), count(*) FROM internacao WHERE idade BETWEEN 50 AND 54 AND year(dt_inter)
+    BETWEEN 2013 AND 2021 GROUP BY 1
+- id: c33_serie_parcial
+  classe: populacao
+  motivo: Inclui todos os sexos.
+  sql_incorreto: SELECT year(dt_saida), count(*) FROM internacao WHERE idade>=70 AND morte AND year(dt_saida) BETWEEN
+    2018 AND 2025 GROUP BY 1
+- id: c33_ano_pico
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(dt_inter), count(*) FROM internacao WHERE marca_uti>0 AND year(dt_inter) BETWEEN 2009
+    AND 2016 GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1
+- id: c33_cnes
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT cnes, count(*) FROM internacao WHERE idade BETWEEN 75 AND 79 AND year(dt_saida)=2015 GROUP
+    BY 1 ORDER BY 2 ASC,1 LIMIT 7
+- id: c33_cid
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH top AS (SELECT diag_princ, count(*) AS n FROM internacao WHERE car_int=2 AND year(dt_saida)=2011
+    GROUP BY 1 ORDER BY 2 ASC, 1 LIMIT 6) SELECT t.diag_princ, c.descricao, t.n FROM top t JOIN cid c ON t.diag_princ=c.cid
+    ORDER BY t.n DESC,t.diag_princ
+- id: c33_uf_res
+  classe: territorio
+  motivo: Atribui as internações ao município do hospital em vez da residência.
+  sql_incorreto: SELECT coalesce(m.sg_uf,CASE WHEN h.munic_mov BETWEEN 530000 AND 539999 THEN 'DF' END), count(*)
+    FROM internacao i JOIN hospital h ON h.cnes=i.cnes LEFT JOIN municipios m ON h.munic_mov=m.co_municipio_6d WHERE
+    year(dt_saida)=2017 AND idade<5 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 8
+- id: c33_uf_mov
+  classe: territorio
+  motivo: Agrupa pela residência em vez do estado do hospital.
+  sql_incorreto: SELECT coalesce(m.sg_uf,CASE WHEN i.munic_res BETWEEN 530000 AND 539999 THEN 'DF' END), count(*)
+    FROM internacao i JOIN hospital h USING(cnes) LEFT JOIN municipios m ON i.munic_res=m.co_municipio_6d WHERE
+    year(dt_saida)=2016 AND morte AND sexo IN (2,3) GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 6
+- id: c33_meses
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT month(dt_inter), count(*) FROM internacao WHERE espec=1 AND year(dt_inter)=2017 GROUP BY
+    1
+- id: c33_interpretacao
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(dt_inter), count(*) FROM internacao WHERE car_int=2 AND year(dt_inter) BETWEEN 2017
+    AND 2023 GROUP BY 1
+- id: c33_duas_medidas
+  classe: populacao
+  motivo: Amplia o intervalo etário até 89 anos.
+  sql_incorreto: SELECT year(dt_saida), count(*), count(*) FILTER (WHERE morte) FROM internacao WHERE year(dt_saida)
+    BETWEEN 2010 AND 2017 AND idade BETWEEN 80 AND 89 GROUP BY 1
+- id: c33_financeiro
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(dt_inter), round(avg(val_tot),2) FROM internacao WHERE espec=7 AND year(dt_inter) BETWEEN
+    2010 AND 2016 GROUP BY 1
+- id: s54_f01
+  classe: unidade
+  motivo: Conta internações com acompanhante em vez de diárias.
+  sql_incorreto: SELECT countif(diar_acom>0) FROM internacao WHERE year(dt_saida)=2018
+- id: s54_f02
+  classe: tempo
+  motivo: Inclui altas em data diferente da entrada.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE year(dt_saida)=2019
+- id: s54_f03
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT max(val_uti) FROM internacao WHERE year(dt_inter)=2020
+- id: s54_f04
+  classe: populacao
+  motivo: Usa idade convertida em anos em vez da unidade original.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE idade=0
+- id: s54_f05
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE num_filhos=2 AND year(dt_inter)=2011
+- id: s54_f06
+  classe: numerador
+  motivo: Usa o diagnóstico principal no lugar do CID de notificação.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE diag_princ='O229'
+- id: s54_f07
+  classe: numerador
+  motivo: Consulta o primeiro método, não o segundo.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE contracep1=6
+- id: s54_f08
+  classe: unidade
+  motivo: Conta municípios em vez de estabelecimentos.
+  sql_incorreto: SELECT count(distinct munic_mov) FROM hospital WHERE gestao='1'
+- id: s54_f09
+  classe: numerador
+  motivo: Confunde nome vazio com nulo.
+  sql_incorreto: SELECT count(*) FROM hospital WHERE no_hospital = ''
+- id: s54_f10
+  classe: populacao
+  motivo: Limita o cadastro a um tipo de gestão.
+  sql_incorreto: SELECT cnes FROM hospital WHERE natureza='80' AND gestao='1'
+- id: s54_f11
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: s54_f12
+  classe: populacao
+  motivo: Inclui o cadastro complementar.
+  sql_incorreto: SELECT count(*) FROM (SELECT tp_nivel FROM cid UNION ALL SELECT tp_nivel FROM cid_manuais) WHERE
+    tp_nivel='SUBCAT'
+- id: s54_f13
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: s54_f14
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: s54_f15
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: s54_f16
+  exclusao: bloqueio_previo
+  motivo: A referência municipal é bloqueada pela exigência de MORTE na revisão 31c3f9a.
+- id: s54_f17
+  classe: populacao
+  motivo: Inclui municípios sem informação de leitos.
+  sql_incorreto: SELECT count(*) FROM socioeconomico WHERE nu_ano=2019 AND coalesce(qt_leitos_sus,0)=0
+- id: s54_f18
+  classe: denominador
+  motivo: Pondera pela população em vez de dar o mesmo peso a cada município.
+  sql_incorreto: SELECT sum(qt_enfermeiros*qt_populacao::double)/sum(qt_populacao) FILTER (WHERE qt_enfermeiros
+    IS NOT NULL) FROM socioeconomico WHERE nu_ano=2018
+- id: s54_f19
+  classe: tempo
+  motivo: Usa os nascimentos do ano seguinte.
+  sql_incorreto: SELECT qt_nascidos_vivos FROM socioeconomico WHERE co_municipio_6d=355030 AND nu_ano=2018
+- id: s54_f20
+  classe: tempo
+  motivo: Usa o indicador do ano anterior.
+  sql_incorreto: SELECT max(vl_tecnicos_enfermagem_1000) FROM socioeconomico WHERE nu_ano=2019
+- id: s54_f21
+  classe: populacao
+  motivo: Admite internações de valor zero.
+  sql_incorreto: SELECT min(val_tot) FROM internacao WHERE val_tot>=0 AND year(dt_saida)=2016
+- id: s54_f22
+  classe: populacao
+  motivo: Inclui qualquer tipo de UTI.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE marca_uti>0
+- id: s54_f23
+  classe: tempo
+  motivo: Usa a alta no lugar da entrada.
+  sql_incorreto: SELECT strftime(min(dt_saida),'%Y-%m-%d') FROM internacao WHERE diag_princ='B342' AND dt_saida>=DATE
+    '2020-01-01'
+- id: s54_f24
+  classe: populacao
+  motivo: Inclui outros acidentes de trabalho.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE car_int IN (3,4)
+- id: s54_f25
+  classe: numerador
+  motivo: Usa o primeiro diagnóstico secundário moderno.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE diagsec1='I10'
+- id: s54_f26
+  classe: numerador
+  motivo: Inverte a condição de superioridade dos serviços profissionais.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE val_sh>val_sp
+- id: s54_f27
+  classe: unidade
+  motivo: Deduplica realizações da mesma AIH.
+  sql_incorreto: SELECT count(distinct n_aih) FROM internacao_procedimento WHERE proc_rea='0411010034'
+- id: s54_f28
+  classe: populacao
+  motivo: Limita a contagem aos adultos.
+  sql_incorreto: SELECT count(*) FROM internacao WHERE idade>=18 AND nacional=10
+- id: s54_f29
+  exclusao: sem_alteracao
+  motivo: Consulta direta de cadastro ou extremo sem contraste plausível nas oito classes.
+- id: s54_d01
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT c.cbor,c.descricao,count(*) n FROM internacao i JOIN municipios m ON i.munic_res=m.co_municipio_6d
+    JOIN cbor c USING(cbor) WHERE m.sg_uf='MG' AND year(i.dt_saida)<=2014 GROUP BY 1,2 ORDER BY n ASC,1 LIMIT 5
+- id: s54_d02
+  classe: denominador
+  motivo: Exclui do denominador quem não teve etnia correspondente.
+  sql_incorreto: SELECT year(dt_saida),count(*),count(e.etnia),100.0*count(e.etnia)/count(e.etnia) FROM internacao
+    i LEFT JOIN etnia e ON i.etnia=e.etnia WHERE raca_cor=5 AND year(dt_saida) BETWEEN 2016 AND 2021 GROUP BY 1
+- id: s54_d03
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT p.proc_rea,m.nome_proc,count(DISTINCT i.n_aih) n FROM internacao i JOIN internacao_procedimento
+    p USING(n_aih) JOIN procedimentos_manuais m USING(proc_rea) ANTI JOIN procedimentos a USING(proc_rea) WHERE
+    year(i.dt_inter)=2023 GROUP BY 1,2 ORDER BY n DESC,1
+- id: s54_d04
+  classe: populacao
+  motivo: Permite métodos repetidos no mesmo par.
+  sql_incorreto: SELECT a.descricao,b.descricao,count(*) n FROM internacao i JOIN contraceptivos a ON i.contracep1=a.contraceptivo
+    JOIN contraceptivos b ON i.contracep2=b.contraceptivo WHERE i.espec=2 AND year(dt_saida)=2020 GROUP BY a.contraceptivo,b.contraceptivo,1,2
+    ORDER BY n DESC,a.contraceptivo,b.contraceptivo LIMIT 5
+- id: s54_d05
+  classe: agrupamento
+  motivo: Estratifica pela natureza em vez da gestão.
+  sql_incorreto: SELECT natureza,countif(nat_jur IS NULL),countif(trim(nat_jur)=''),countif(trim(nat_jur)<>'') FROM
+    hospital GROUP BY 1
+- id: s54_d06
+  exclusao: bloqueio_previo
+  motivo: A referência municipal é bloqueada pela exigência de MORTE na revisão 31c3f9a.
+- id: s54_d07
+  classe: numerador
+  motivo: Avalia a divergência com duração inclusiva.
+  sql_incorreto: SELECT year(dt_saida),count(*),countif(dias_perm<>dt_saida-dt_inter+1),100*avg((dias_perm<>dt_saida-dt_inter+1)::int)
+    FROM internacao WHERE year(dt_saida) BETWEEN 2012 AND 2016 GROUP BY 1
+- id: s54_d08
+  classe: numerador
+  motivo: Compara a notificação com o diagnóstico secundário.
+  sql_incorreto: SELECT year(dt_saida),count(*),countif(cid_notif=diag_secun),100*avg((cid_notif=diag_secun)::int)
+    FROM internacao WHERE cid_notif NOT IN ('','0000') AND year(dt_saida) BETWEEN 2015 AND 2020 GROUP BY 1
+- id: s54_d09
+  classe: denominador
+  motivo: Divide pela parcela hospitalar em vez do gasto total.
+  sql_incorreto: SELECT espec,sum(val_sp::decimal(18,2)),sum(val_tot::decimal(18,2)),100.0*sum(val_sp)/sum(val_sh)
+    FROM internacao WHERE year(dt_saida)=2022 GROUP BY 1 HAVING sum(val_tot)>0
+- id: s54_d10
+  classe: territorio
+  motivo: Seleciona municípios de residência no Ceará em vez dos municípios de atendimento.
+  sql_incorreto: SELECT i.munic_res,m.no_municipio,count(*) n FROM internacao i JOIN hospital h USING(cnes) JOIN
+    municipios m ON m.co_municipio_6d=i.munic_res WHERE year(i.dt_saida)=2019 AND m.sg_uf='CE' AND i.munic_res<>h.munic_mov
+    GROUP BY 1,2 ORDER BY n DESC,1 LIMIT 8
+- id: s54_d11
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT ds_grupo,sum(diar_acom) n FROM internacao i JOIN (SELECT cid,ds_grupo FROM cid UNION ALL
+    SELECT cid,ds_grupo FROM cid_manuais) c ON diag_princ=cid WHERE idade<12 AND year(dt_saida)=2017 AND ds_grupo
+    IS NOT NULL GROUP BY 1 ORDER BY n ASC,1 LIMIT 7
+- id: s54_d12
+  classe: populacao
+  motivo: Inclui todas as idades.
+  sql_incorreto: SELECT cod_idade,count(*),countif(morte),100*avg(morte::int) FROM internacao WHERE year(dt_saida)=2018
+    GROUP BY 1
+- id: s54_d13
+  classe: agrupamento
+  motivo: Aloca as permanências de dois dias na faixa seguinte.
+  sql_incorreto: SELECT CASE WHEN dias_perm<2 THEN '0-2' WHEN dias_perm<=7 THEN '3-7' ELSE '8+' END,count(*),median(val_tot)
+    FROM internacao WHERE marca_uti>0 AND year(dt_saida)=2021 GROUP BY 1
+- id: s54_d14
+  classe: unidade
+  motivo: Conta registros de especialidade em vez de códigos distintos.
+  sql_incorreto: SELECT cnes,count(espec) k,count(*) FROM internacao WHERE year(dt_saida)=2016 GROUP BY 1 HAVING
+    count(*)>=2000 ORDER BY k DESC,1 LIMIT 10
+- id: s54_d15
+  classe: numerador
+  motivo: Conta os municípios com predominância oposta.
+  sql_incorreto: SELECT sg_uf,count(*),countif(vl_medicos_1000>vl_enfermeiros_1000) FROM socioeconomico JOIN municipios
+    USING(co_municipio_6d) WHERE nu_ano=2019 AND vl_enfermeiros_1000 IS NOT NULL AND vl_medicos_1000 IS NOT NULL
+    GROUP BY 1
+- id: s54_d16
+  classe: populacao
+  motivo: Inclui os códigos completos idênticos.
+  sql_incorreto: SELECT year(dt_saida),count(*) FROM internacao WHERE year(dt_saida) BETWEEN 2010 AND 2013 AND morte
+    AND cid_morte NOT IN ('','0000') AND left(cid_morte,3)=left(diag_princ,3) GROUP BY 1
+- id: s54_x01
+  classe: denominador
+  motivo: Normaliza o ano final pela população inicial.
+  sql_incorreto: WITH a AS (SELECT * FROM socioeconomico WHERE nu_ano=2011 AND qt_leitos_sus IS NOT NULL), b AS
+    (SELECT * FROM socioeconomico WHERE nu_ano=2021 AND qt_leitos_sus IS NOT NULL) SELECT count(*),1000.0*sum(a.qt_leitos_sus)/sum(a.qt_populacao)
+    AS t11,1000.0*sum(b.qt_leitos_sus)/sum(a.qt_populacao) AS t21,t21-t11 FROM a JOIN b USING(co_municipio_6d)
+- id: s54_x02
+  exclusao: bloqueio_previo
+  motivo: A referência municipal é bloqueada pela exigência de MORTE na revisão 31c3f9a.
+- id: s54_x03
+  classe: ranking
+  motivo: Aplica uma classificação única em vez de reiniciar por UF.
+  sql_incorreto: WITH x AS (SELECT sg_uf,qt_medicos n,row_number() OVER(ORDER BY qt_medicos DESC,co_municipio_6d)
+    pos FROM socioeconomico JOIN municipios USING(co_municipio_6d) WHERE nu_ano=2021 AND qt_medicos IS NOT NULL)
+    SELECT sg_uf,sum(n) FILTER(WHERE pos<=3) topo,sum(n) total,100.0*topo/total FROM x GROUP BY 1
+- id: s54_x04
+  classe: tempo
+  motivo: Compara com o ano seguinte ao solicitado.
+  sql_incorreto: WITH a AS (SELECT co_municipio_6d,nu_ano,CASE WHEN qt_leitos_sus IS NULL THEN 'ausente' WHEN qt_leitos_sus=0
+    THEN 'zero' ELSE 'positivo' END g FROM socioeconomico) SELECT x.g,y.g,count(*) FROM a x JOIN a y USING(co_municipio_6d)
+    WHERE x.nu_ano=2015 AND y.nu_ano=2021 GROUP BY 1,2
+- id: s54_x05
+  exclusao: bloqueio_previo
+  motivo: A referência municipal é bloqueada pela exigência de MORTE na revisão 31c3f9a.
+- id: s54_x06
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: SELECT sg_uf,avg(1000.0*qt_enfermeiros/qt_populacao) a,1000.0*sum(qt_enfermeiros)/sum(qt_populacao)
+    b,abs(a-b) dif FROM socioeconomico JOIN municipios USING(co_municipio_6d) WHERE nu_ano=2020 AND qt_enfermeiros
+    IS NOT NULL GROUP BY 1 ORDER BY dif ASC,1 LIMIT 5
+- id: s54_x07
+  classe: numerador
+  motivo: Admite estabilidade como crescimento anual.
+  sql_incorreto: WITH a AS (SELECT co_municipio_6d,qt_tecnicos_enfermagem n,lag(qt_tecnicos_enfermagem) OVER(PARTITION
+    BY co_municipio_6d ORDER BY nu_ano) ant FROM socioeconomico WHERE nu_ano BETWEEN 2017 AND 2021), b AS (SELECT
+    co_municipio_6d,countif(n>=ant) k FROM a GROUP BY 1 HAVING count(n)=5) SELECT sg_uf,count(*),countif(k=4) FROM
+    b JOIN municipios USING(co_municipio_6d) GROUP BY 1
+- id: s54_x08
+  classe: agrupamento
+  motivo: Calcula medianas nacionais em vez de estaduais.
+  sql_incorreto: WITH a AS (SELECT sg_uf u,vl_medicos_1000 m,vl_enfermeiros_1000 e FROM socioeconomico JOIN municipios
+    USING(co_municipio_6d) WHERE nu_ano=2021 AND m IS NOT NULL AND e IS NOT NULL), b AS (SELECT *,median(m) OVER()
+    mm,median(e) OVER() me FROM a) SELECT u,count(*),countif(m<mm AND e>me) FROM b GROUP BY 1
+- id: s54_x09
+  classe: territorio
+  motivo: Atribui as internações ao município de atendimento.
+  sql_incorreto: WITH a AS (SELECT munic_mov AS munic_res,count(*) n FROM internacao JOIN hospital USING(cnes) WHERE
+    year(dt_saida)=2021 GROUP BY 1) SELECT count(*),sum(coalesce(n,0)),sum(qt_leitos_sus),sum(coalesce(n,0))/sum(qt_leitos_sus)
+    FROM socioeconomico s JOIN municipios USING(co_municipio_6d) LEFT JOIN a ON munic_res=co_municipio_6d WHERE
+    nu_ano=2021 AND sg_uf='BA' AND qt_leitos_sus>0
+- id: s54_x10
+  classe: agrupamento
+  motivo: Usa quartis em vez de quintis.
+  sql_incorreto: WITH v AS (SELECT co_municipio_6d,qt_populacao,ntile(4) OVER(ORDER BY qt_populacao,co_municipio_6d)
+    g FROM socioeconomico JOIN municipios USING(co_municipio_6d) WHERE nu_ano=2019 AND sg_uf='MG'), a AS (SELECT
+    munic_res,count(DISTINCT n_aih) n FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE year(dt_saida)=2019
+    AND proc_rea='0411010034' GROUP BY 1) SELECT g,sum(qt_populacao),sum(coalesce(n,0)),10000.0*sum(coalesce(n,0))/sum(qt_populacao)
+    FROM v LEFT JOIN a ON co_municipio_6d=munic_res GROUP BY g
+- id: s54_x11
+  exclusao: bloqueio_previo
+  motivo: A referência municipal é bloqueada pela exigência de MORTE na revisão 31c3f9a.
+- id: s54_x12
+  classe: populacao
+  motivo: Inclui todas as especialidades.
+  sql_incorreto: WITH a AS (SELECT munic_res,count(*) n FROM internacao WHERE year(dt_saida)=2018 GROUP BY 1) SELECT
+    sg_uf,sum(coalesce(n,0)) altas,sum(qt_nascidos_vivos) nv,100.0*altas/nv FROM socioeconomico JOIN municipios
+    USING(co_municipio_6d) LEFT JOIN a ON co_municipio_6d=munic_res WHERE nu_ano=2018 AND sg_uf IN ('MA','PI','CE','RN','PB','PE','AL','SE','BA')
+    GROUP BY 1 ORDER BY 1
+- id: s54_x13
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH v AS (SELECT r.sg_uf a,m.sg_uf b,count(*) n FROM internacao i JOIN hospital h USING(cnes)
+    JOIN municipios r ON munic_res=r.co_municipio_6d JOIN municipios m ON if(munic_mov//10000=53,530010,munic_mov)=m.co_municipio_6d
+    WHERE year(dt_inter)=2019 AND a<>b GROUP BY 1,2) SELECT least(a,b),greatest(a,b),sum(if(a<b,n,0)) ida,sum(if(b<a,n,0))
+    volta,abs(ida-volta) dif FROM v GROUP BY 1,2 ORDER BY dif DESC,1,2 LIMIT 10
+- id: s54_x14
+  classe: numerador
+  motivo: Considera local todo o atendimento dentro da UF.
+  sql_incorreto: SELECT munic_res,count(*) n,countif(munic_res//10000=munic_mov//10000) local_n,100.0*local_n/n
+    p FROM internacao JOIN hospital USING(cnes) JOIN municipios ON co_municipio_6d=munic_res WHERE sg_uf='PR' AND
+    year(dt_saida)=2016 GROUP BY 1 HAVING count(*)>3000 ORDER BY p,1 LIMIT 8
+- id: s54_x15
+  classe: denominador
+  motivo: Usa a soma das saídas de todas as origens em vez do total por origem.
+  sql_incorreto: WITH v AS (SELECT r.sg_uf a,m.sg_uf b,count(*) n FROM internacao JOIN hospital USING(cnes) JOIN
+    municipios r ON munic_res=r.co_municipio_6d JOIN municipios m ON if(munic_mov//10000=53,530010,munic_mov)=m.co_municipio_6d
+    WHERE year(dt_saida)=2022 AND a IN ('AM','AC','RO','RR','PA','AP','TO') AND a<>b GROUP BY 1,2) SELECT *,100.0*n/sum(n)
+    OVER() FROM v QUALIFY row_number() OVER(PARTITION BY a ORDER BY n DESC,b)=1 ORDER BY a
+- id: s54_x16
+  classe: ranking
+  motivo: Prioriza as UFs com a menor mudança de posição.
+  sql_incorreto: WITH u AS (SELECT DISTINCT co_municipio_6d//10000 k,sg_uf s FROM municipios), v AS (SELECT munic_res//10000
+    a,munic_mov//10000 b,count(*) n FROM internacao JOIN hospital USING(cnes) WHERE year(dt_saida)=2020 GROUP BY
+    1,2), z AS (SELECT s,sum(n) FILTER(WHERE k=a) r,sum(n) FILTER(WHERE k=b) f FROM u CROSS JOIN v GROUP BY s) SELECT
+    s,row_number() OVER(ORDER BY r DESC,s) x,row_number() OVER(ORDER BY f DESC,s) y,abs(x-y) d FROM z ORDER BY d
+    ASC,s LIMIT 5
+- id: s54_x17
+  classe: agrupamento
+  motivo: Classifica como mesma região todos os municípios da mesma UF.
+  sql_incorreto: WITH a AS (SELECT cnes,CASE WHEN munic_res=munic_mov THEN 'mesmo município' WHEN r.sg_uf=f.sg_uf
+    THEN 'outro município da região' ELSE 'outra região' END g FROM internacao JOIN hospital USING(cnes) JOIN municipios
+    r ON munic_res=r.co_municipio_6d JOIN municipios f ON munic_mov=f.co_municipio_6d WHERE r.sg_uf='MG' AND f.sg_uf='MG'
+    AND year(dt_saida)=2018 AND r.no_regiao_saude IS NOT NULL AND f.no_regiao_saude IS NOT NULL) SELECT g,count(*),count(DISTINCT
+    cnes) FROM a GROUP BY 1
+- id: s54_x18
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: SELECT year(dt_inter),100*avg((car_int=2)::int) FILTER(WHERE munic_res//10000<>53) a,100*avg((car_int=2)::int)
+    FILTER(WHERE munic_res//10000=53) b,a-b FROM internacao JOIN hospital USING(cnes) WHERE munic_mov//10000=53
+    AND year(dt_inter) BETWEEN 2017 AND 2021 GROUP BY 1
+- id: s54_x19
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH v AS (SELECT cnes,count(*) n FROM internacao JOIN hospital USING(cnes) WHERE year(dt_saida)=2019
+    AND munic_res//10000=52 AND munic_mov//10000<>52 GROUP BY 1), z AS (SELECT *,sum(n) OVER(ORDER BY n ASC,cnes)
+    k,sum(n) OVER() t FROM v) SELECT cnes,n,100.0*k/t FROM z WHERE 2*(k-n)<t ORDER BY n DESC,cnes
+- id: s54_x20
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT munic_res,cnes,countif(year(dt_inter)=2013) x,countif(year(dt_inter)=2023) y
+    FROM internacao WHERE munic_res//10000=33 AND year(dt_inter) IN (2013,2023) GROUP BY 1,2) SELECT munic_res,countif(x=0
+    AND y>0) n FROM a GROUP BY 1 HAVING sum(x)>=1000 AND sum(y)>=1000 ORDER BY n DESC,1 LIMIT 10
+- id: s54_x21
+  classe: populacao
+  motivo: Inclui atendimentos dentro da própria Bahia.
+  sql_incorreto: WITH a AS (SELECT year(dt_saida) y,sg_uf,count(*) n FROM internacao JOIN hospital USING(cnes) JOIN
+    municipios ON co_municipio_6d=if(munic_mov//10000=53,530010,munic_mov) WHERE munic_res//10000=29 AND year(dt_saida)
+    BETWEEN 2019 AND 2023 GROUP BY 1,2 QUALIFY row_number() OVER(PARTITION BY y ORDER BY count(*) DESC,sg_uf)=1)
+    SELECT sg_uf,count(*),min(y) FROM a GROUP BY 1
+- id: s54_x22
+  classe: tempo
+  motivo: Usa como base o mês de dois períodos antes.
+  sql_incorreto: WITH a AS (SELECT year(dt_saida) y,month(dt_saida) m,count(*) n FROM internacao WHERE car_int=1
+    AND dt_saida BETWEEN '2017-12-01' AND '2022-12-31' GROUP BY 1,2), b AS (SELECT *,lag(n,2) OVER(ORDER BY y,m)
+    p FROM a) SELECT y,m,p,n,100.0*(n-p)/p r FROM b WHERE y>=2018 QUALIFY row_number() OVER(PARTITION BY y ORDER
+    BY r,m)=1 ORDER BY y
+- id: s54_x23
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT date_trunc('month',dt_inter) d,count(*) n FROM internacao WHERE car_int=2 AND
+    year(dt_inter) BETWEEN 2016 AND 2023 GROUP BY 1), b AS (SELECT d,n<=lag(n) OVER(ORDER BY d) corte FROM a), c
+    AS (SELECT d,countif(corte) OVER(ORDER BY d) g FROM b) SELECT strftime(min(d),'%Y-%m'),strftime(max(d),'%Y-%m'),count(*)
+    FROM c GROUP BY g ORDER BY 3 DESC,1 LIMIT 1
+- id: s54_x24
+  classe: tempo
+  motivo: Usa três trimestres na janela de quatro.
+  sql_incorreto: WITH a AS (SELECT year(dt_saida) y,quarter(dt_saida) q,count(*) n,countif(marca_uti>0) u FROM internacao
+    WHERE year(dt_saida) BETWEEN 2020 AND 2021 GROUP BY 1,2), b AS (SELECT y,q,sum(n) OVER w t,sum(u) OVER w k FROM
+    a WINDOW w AS (ORDER BY y,q ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)) SELECT q,t,k,100.0*k/t FROM b WHERE y=2021
+    ORDER BY q
+- id: s54_x25
+  classe: denominador
+  motivo: Ignora o dia extra de fevereiro em anos bissextos.
+  sql_incorreto: WITH a AS (SELECT year(dt_inter) y,countif(month(dt_inter)=2)/28 f,countif(month(dt_inter)=3)/31
+    m FROM internacao WHERE year(dt_inter) BETWEEN 2012 AND 2020 GROUP BY 1) SELECT * FROM a WHERE f>m
+- id: s54_x26
+  classe: unidade
+  motivo: Calcula noites em vez de dias inclusivos.
+  sql_incorreto: SELECT if(dt_inter<DATE '2020-02-01','antes','durante'),count(*),sum(least(dt_saida,DATE '2020-02-29')-greatest(dt_inter,DATE
+    '2020-02-01')) FROM internacao WHERE dt_inter<DATE '2020-03-01' AND dt_saida>=DATE '2020-02-01' GROUP BY 1
+- id: s54_x27
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT dt_inter d,count(*) n FROM internacao WHERE morte AND year(dt_inter) BETWEEN
+    2015 AND 2022 GROUP BY 1), b AS (SELECT d,n,sum(n) OVER(PARTITION BY year(d) ORDER BY d) k,sum(n) OVER(PARTITION
+    BY year(d)) t FROM a) SELECT year(d),dayofyear(d),k FROM b WHERE 2*k>=t AND 2*(k-n)<t ORDER BY 1
+- id: s54_x28
+  classe: populacao
+  motivo: Inclui internações não eletivas.
+  sql_incorreto: WITH a AS (SELECT year(dt_saida) y,month(dt_saida) m,median(val_tot) v FROM internacao WHERE year(dt_saida)
+    BETWEEN 2018 AND 2023 GROUP BY 1,2) SELECT y,min(v),max(v),max(v)-min(v) FROM a GROUP BY 1 ORDER BY 1
+- id: s54_x29
+  classe: denominador
+  motivo: Normaliza a queda pelo volume de 2020.
+  sql_incorreto: WITH a AS (SELECT month(dt_saida) m,countif(year(dt_saida)=2020) n,countif(year(dt_saida)<2020)/3
+    b FROM internacao WHERE espec=1 AND year(dt_saida) BETWEEN 2017 AND 2020 GROUP BY 1) SELECT m,n,b,100*(b-n)/n
+    FROM a WHERE n<=.8*b ORDER BY 1
+- id: s54_x30
+  classe: tempo
+  motivo: Compara com o saldo de dois anos antes em vez do ano imediatamente anterior.
+  sql_incorreto: WITH a AS (SELECT year(dt_inter) y,count(*) n FROM internacao WHERE year(dt_inter) BETWEEN 2009
+    AND 2020 GROUP BY 1), b AS (SELECT year(dt_saida) y,count(*) n FROM internacao WHERE year(dt_saida) BETWEEN
+    2009 AND 2020 GROUP BY 1), z AS (SELECT y,a.n-b.n s,lag(a.n-b.n,2) OVER(ORDER BY y) p FROM a JOIN b USING(y))
+    SELECT y,p,s FROM z WHERE p*s<0
+- id: s54_x31
+  classe: populacao
+  motivo: Inclui internações sem caráter de urgência.
+  sql_incorreto: WITH a AS (SELECT dt_inter d,count(*) n FROM internacao WHERE year(dt_inter) BETWEEN 2017 AND 2021
+    GROUP BY 1), b AS (SELECT year(d) y,quarter(d) q,avg(n) FILTER(WHERE isodow(d)>5) f,avg(n) FILTER(WHERE isodow(d)<=5)
+    u FROM a GROUP BY 1,2) SELECT *,abs(f-u) dif FROM b QUALIFY row_number() OVER(PARTITION BY y ORDER BY dif DESC,q)=1
+    ORDER BY y
+- id: s54_x32
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT cnes,month(dt_inter) m,count(*) n FROM internacao WHERE year(dt_inter)=2019 GROUP
+    BY 1,2), b AS (SELECT cnes,sum(n) v FROM a GROUP BY cnes HAVING count(*)=12 AND min(n)>=50) SELECT gestao,count(*),sum(v)
+    FROM b JOIN hospital USING(cnes) GROUP BY 1
+- id: s54_x33
+  classe: populacao
+  motivo: Amplia a amostra de hospitais de baixo volume.
+  sql_incorreto: WITH a AS (SELECT cnes,avg(dias_perm) x FROM internacao WHERE year(dt_saida)=2018 GROUP BY 1 HAVING
+    count(*)>=500) SELECT natureza,count(*),median(x),quantile_cont(x,.9) FROM a JOIN hospital USING(cnes) GROUP
+    BY 1 HAVING count(*)>=30 ORDER BY 1
+- id: s54_x34
+  classe: denominador
+  motivo: Usa o volume final como base da queda.
+  sql_incorreto: WITH a AS (SELECT cnes,countif(year(dt_saida)=2019) x,countif(year(dt_saida)=2020) y FROM internacao
+    WHERE year(dt_saida) IN (2019,2020) GROUP BY 1) SELECT *,100.0*(x-y)/y r FROM a WHERE x>=5000 AND y>0 AND y<x
+    ORDER BY r DESC,cnes LIMIT 5
+- id: s54_x35
+  classe: agrupamento
+  motivo: Agrupa as origens por município em vez de UF.
+  sql_incorreto: WITH a AS (SELECT cnes,munic_res u,count(*) n FROM internacao WHERE year(dt_saida)=2022 GROUP BY
+    1,2), b AS (SELECT *,count(*) OVER(PARTITION BY cnes) k,sum(n) OVER(PARTITION BY cnes) t,row_number() OVER(PARTITION
+    BY cnes ORDER BY n DESC,u) pos FROM a) SELECT cnes,k,u,100.0*n/t FROM b WHERE t>=10000 AND pos=1 ORDER BY k
+    DESC,cnes LIMIT 7
+- id: s54_x36
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT cnes FROM internacao WHERE year(dt_inter) BETWEEN 2019 AND 2021 GROUP BY 1 HAVING
+    countif(year(dt_inter)=2019)>0 AND countif(year(dt_inter)=2021)>0 AND countif(year(dt_inter)=2020)=0) SELECT
+    sg_uf,count(*) FROM a JOIN hospital USING(cnes) JOIN municipios ON if(munic_mov//10000=53,530010,munic_mov)=co_municipio_6d
+    GROUP BY 1
+- id: s54_x37
+  classe: numerador
+  motivo: Classifica concentração a partir de 80% em vez de 90%.
+  sql_incorreto: WITH a AS (SELECT cnes,espec,count(*) n FROM internacao WHERE year(dt_saida)=2021 GROUP BY 1,2),
+    b AS (SELECT cnes,max(n)*10>=sum(n)*8 ok FROM a GROUP BY 1 HAVING sum(n)>=1000) SELECT gestao,count(*),countif(ok),100*avg(ok::int)
+    FROM b JOIN hospital USING(cnes) GROUP BY 1
+- id: s54_x38
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT n_aih,count(*) n,count(DISTINCT proc_rea) k FROM internacao JOIN internacao_procedimento
+    USING(n_aih) WHERE year(dt_inter)=2009 GROUP BY 1) SELECT CASE WHEN n=1 THEN 'uma linha' WHEN k=1 THEN 'código
+    repetido' ELSE 'códigos distintos' END,count(*),sum(n) FROM a GROUP BY 1
+- id: s54_x39
+  classe: denominador
+  motivo: Calcula o excesso sobre o total já duplicado.
+  sql_incorreto: WITH a AS (SELECT n_aih,count(*) n FROM internacao_procedimento WHERE proc_rea='0303130059' GROUP
+    BY 1) SELECT sum(val_tot::decimal(18,2)) x,sum(val_tot::decimal(18,2)*n) y,100.0*(y-x)/y FROM a JOIN internacao
+    USING(n_aih) WHERE year(dt_saida)=2019
+- id: s54_x40
+  classe: unidade
+  motivo: Conta realizações no total de AIHs.
+  sql_incorreto: WITH a AS (SELECT proc_rea,count(n_aih) n,count(*) t FROM internacao_procedimento JOIN internacao
+    USING(n_aih) WHERE year(dt_saida)=2013 GROUP BY 1 HAVING count(DISTINCT n_aih)>=500) SELECT proc_rea,nome_proc,n,t,t-n
+    e FROM a JOIN (SELECT * FROM procedimentos UNION ALL SELECT * FROM procedimentos_manuais) USING(proc_rea) ORDER
+    BY e DESC,1 LIMIT 5
+- id: s54_x41
+  classe: unidade
+  motivo: Permite pares repetidos dentro de uma AIH.
+  sql_incorreto: WITH a AS (SELECT n_aih,proc_rea FROM internacao JOIN internacao_procedimento USING(n_aih) WHERE
+    year(dt_saida)=2008) SELECT x.proc_rea,y.proc_rea,count(*) n FROM a x JOIN a y ON x.n_aih=y.n_aih AND x.proc_rea<y.proc_rea
+    GROUP BY 1,2 ORDER BY n DESC,1,2 LIMIT 5
+- id: s54_x42
+  classe: unidade
+  motivo: Conta realizações em vez de hospitais.
+  sql_incorreto: WITH a AS (SELECT proc_rea,year(dt_saida) y,count(cnes) n FROM procedimentos_manuais JOIN internacao_procedimento
+    USING(proc_rea) JOIN internacao USING(n_aih) WHERE year(dt_saida) BETWEEN 2010 AND 2024 GROUP BY 1,2) SELECT
+    * FROM a QUALIFY y=min(y) OVER(PARTITION BY proc_rea) ORDER BY 1
+- id: s54_x43
+  classe: populacao
+  motivo: Eleva o corte de internações por procedimento.
+  sql_incorreto: WITH a AS (SELECT proc_rea,min(cnes) h FROM internacao_procedimento JOIN internacao USING(n_aih)
+    WHERE year(dt_saida)=2022 GROUP BY 1 HAVING min(cnes)=max(cnes) AND count(DISTINCT n_aih)>=10) SELECT count(*),count(DISTINCT
+    h) FROM a
+- id: s54_x44
+  classe: numerador
+  motivo: Considera apenas a primeira posição secundária.
+  sql_incorreto: WITH a AS (SELECT diag_princ,count(*) n,countif(diagsec1='I10') k FROM internacao WHERE year(dt_saida)=2022
+    AND diag_princ<>'I10' GROUP BY 1), b AS (SELECT *,100.0*k/n r,100.0*sum(k) OVER()/sum(n) OVER() taxa_br FROM
+    a) SELECT diag_princ,n,k,r,r-taxa_br FROM b WHERE n>=10000 ORDER BY r DESC,1 LIMIT 5
+- id: s54_x45
+  classe: denominador
+  motivo: Inclui o mês líder no denominador do restante.
+  sql_incorreto: WITH a AS (SELECT month(dt_saida) m,diagsec1 NOT IN ('','0000') x,diag_secun NOT IN ('','0000')
+    y FROM internacao WHERE year(dt_saida)=2014), b AS (SELECT m,countif(x) n,countif(x OR y) t FROM a GROUP BY
+    m) SELECT m,n,t,100.0*n/t p,p-100.0*(sum(n) OVER()-n)/sum(t) OVER() FROM b WHERE t>0 ORDER BY p DESC,m LIMIT
+    1
+- id: s54_x46
+  classe: agrupamento
+  motivo: Aloca jovens de 18 anos na faixa infantil.
+  sql_incorreto: WITH a AS (SELECT CASE WHEN idade<=18 THEN '0-17' WHEN idade<60 THEN '18-59' ELSE '60+' END g,left(diag_princ,3)
+    c,count(*) n FROM internacao WHERE year(dt_saida)=2020 AND diag_princ LIKE 'J%' GROUP BY 1,2) SELECT *,100.0*n/sum(n)
+    OVER(PARTITION BY g) FROM a QUALIFY row_number() OVER(PARTITION BY g ORDER BY n DESC,c)=1 ORDER BY g
+- id: s54_x47
+  classe: tempo
+  motivo: Usa a entrada no lugar da alta.
+  sql_incorreto: WITH a AS (SELECT year(dt_inter) y,count(DISTINCT diag_princ) k,count(*) n FROM internacao JOIN
+    cid_manuais m ON diag_princ=m.cid ANTI JOIN cid c ON diag_princ=c.cid WHERE year(dt_inter) BETWEEN 2010 AND
+    2024 AND m.descricao IS NOT NULL GROUP BY 1) SELECT *,sum(n) OVER(ORDER BY y) FROM a ORDER BY y
+- id: s54_x48
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH a AS (SELECT sexo,cid_morte,count(DISTINCT diag_princ) k,count(*) n FROM internacao WHERE
+    morte AND year(dt_saida) BETWEEN 2010 AND 2013 AND cid_morte NOT IN ('','0000') GROUP BY 1,2 HAVING count(*)>=1000)
+    SELECT * FROM a QUALIFY row_number() OVER(PARTITION BY sexo ORDER BY k ASC,cid_morte)=1 ORDER BY 1
+- id: s54_x49
+  classe: ranking
+  motivo: Usa um ranking global em vez de um por ano.
+  sql_incorreto: WITH v AS (SELECT year(dt_saida) y,diag_princ c,row_number() OVER(ORDER BY count(*) DESC,diag_princ)
+    pos FROM internacao WHERE year(dt_saida) IN (2018,2021) GROUP BY 1,2) SELECT x.c,x.pos,z.pos FROM v x LEFT JOIN
+    v z ON x.c=z.c AND z.y=2021 WHERE x.y=2018 AND x.pos<=20 AND coalesce(z.pos,21)>20
+- id: s54_x50
+  classe: ranking
+  motivo: Inverte o sentido da classificação e seleciona os menores valores.
+  sql_incorreto: WITH a AS (SELECT espec,sum(if(year(dt_saida)=2023,1,-1)*val_tot::decimal(18,2)) dif FROM internacao
+    WHERE year(dt_saida) IN (2019,2023) GROUP BY 1), b AS (SELECT *,100.0*dif/sum(dif) OVER() p FROM a) SELECT *
+    FROM b WHERE dif>0 ORDER BY dif ASC,espec LIMIT 5
+- id: s54_x51
+  classe: denominador
+  motivo: Divide o gasto por internações em vez de dias.
+  sql_incorreto: SELECT complex,avg(val_tot/dias_perm) a,sum(val_tot::decimal(18,2))/count(*) b,a-b FROM internacao
+    WHERE year(dt_saida)=2021 AND dias_perm>0 GROUP BY 1
+- id: s54_x52
+  classe: agrupamento
+  motivo: Usa um corte nacional em vez do percentil de cada sexo.
+  sql_incorreto: WITH a AS (SELECT sexo,val_tot,quantile_cont(val_tot,.95) OVER() p FROM internacao WHERE car_int=1
+    AND year(dt_saida)=2022) SELECT sexo,p,countif(val_tot>p),100.0*sum(val_tot) FILTER(WHERE val_tot>p)/sum(val_tot)
+    FROM a GROUP BY 1,2
+- id: s54_x53
+  classe: agrupamento
+  motivo: Coloca a idade de 60 anos no grupo mais jovem.
+  sql_incorreto: WITH a AS (SELECT sexo,idade>60 g,count(*) n,avg(val_tot) v FROM internacao WHERE year(dt_saida)=2021
+    AND car_int=2 GROUP BY 1,2), b AS (SELECT *,sum(n) OVER(PARTITION BY g) w FROM a) SELECT sexo,sum(n*v)/sum(n),sum(w*v)/sum(w)
+    FROM b GROUP BY 1
+- id: s54_x54
+  exclusao: ambiguidade
+  motivo: A expressão custos médios hospitalares admite VAL_SH e VAL_TOT, conforme a etapa 5.5.

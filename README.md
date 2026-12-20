@@ -766,7 +766,7 @@ descartáveis.
 
 O manuscrito parte de erros observados no CBMS 2026 e da avaliação geográfica do SIH/SUS. O estudo proposto compara regras, OpenAI Decisions e TypeSafe Jev para verificar o SQL antes da execução. Queremos medir se o verificador distingue consultas corretas de alterações semânticas e se agir sobre o alerta melhora a resposta entregue ao usuário.
 
-A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. O protocolo reutiliza as 400 perguntas na comparação dos agentes e prevê criar pares de SQL a partir dos casos elegíveis. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. As comparações entre verificadores ainda não foram executadas.
+A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. A [etapa 6.3](eval/ETAPA_6_3.md) derivou [372 pares de SQL](eval/pares_63.yaml) das 400 perguntas. As duas consultas de cada par executaram no DuckDB com resultados diferentes. A revisão semântica independente está pendente. As 400 perguntas continuam na comparação dos agentes. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. As comparações entre verificadores ainda não foram executadas.
 
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 

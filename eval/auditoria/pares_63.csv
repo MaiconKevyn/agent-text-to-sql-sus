@@ -1,0 +1,401 @@
+id,nivel,classe,linhas_gold,linhas_alterado,resultado
+agg_total_internacoes,facil,unidade,1,1,valores≠
+agg_total_obitos,facil,populacao,1,1,valores≠
+agg_valor_total,facil,numerador,1,1,valores≠
+agg_media_permanencia,facil,denominador,1,1,valores≠
+agg_taxa_mortalidade_geral,media,denominador,1,1,valores≠
+temp_internacoes_2020,facil,tempo,1,1,valores≠
+temp_marco_2021,facil,tempo,1,1,valores≠
+temp_intervalo_2015_2019,facil,tempo,1,1,valores≠
+temp_serie_anual,media,tempo,18,18,valores≠
+temp_ano_mais_obitos,media,ranking,1,1,valores≠
+temp_sazonalidade_mensal,media,agrupamento,12,216,linhas 12≠216
+temp_ano_completo_menor_volume,media,ranking,1,1,valores≠
+demo_mulheres_2019,facil,tempo,1,1,valores≠
+demo_por_sexo,media,populacao,2,1,linhas 2≠1
+demo_homens_idosos,facil,populacao,1,1,valores≠
+demo_raca_cor,dificil,populacao,6,5,linhas 6≠5
+demo_menores_1_ano,facil,populacao,1,1,valores≠
+demo_faixa_etaria,dificil,agrupamento,4,4,valores≠
+demo_idade_media_por_sexo,media,denominador,2,2,valores≠
+cid_top10_diagnosticos,dificil,ranking,10,10,valores≠
+cid_pneumonia_categoria,facil,populacao,1,1,valores≠
+cid_categoria_j18_completa,media,populacao,1,1,valores≠
+cid_infarto_2023,media,tempo,1,1,valores≠
+cid_letalidade_top,dificil,denominador,10,10,valores≠
+cid_diabetes_permanencia,media,populacao,1,1,valores≠
+proc_top5,media,unidade,5,5,valores≠
+proc_partos_cesarea_vs_normal,dificil,unidade,2,2,valores≠
+proc_custo_medio_top,dificil,ranking,10,10,valores≠
+geo_top10_municipios,media,territorio,10,10,valores≠
+geo_sao_paulo_2023,media,territorio,1,1,valores≠
+geo_mortalidade_por_uf,dificil,territorio,27,27,valores≠
+uti_total,facil,populacao,1,1,valores≠
+uti_mortalidade_comparada,dificil,denominador,2,2,valores≠
+carint_urgencia_vs_eletivo,media,populacao,6,2,linhas 6≠2
+complexidade_custo,dificil,populacao,3,2,linhas 3≠2
+especialidade_permanencia,media,agrupamento,16,6,linhas 16≠6
+dq_sp_subrepresentado,dificil,territorio,27,27,valores≠
+multi_mortalidade_faixa_sexo,dificil,agrupamento,8,8,valores≠
+multi_custo_ano_complexidade,dificil,tempo,18,18,valores≠
+multi_top_diag_por_uf,muito_dificil,ranking,27,1,linhas 27≠1
+multi_variacao_2019_2021,dificil,denominador,1,1,valores≠
+multi_permanencia_longa,media,populacao,1,1,valores≠
+multi_participacao_uti_no_gasto,media,denominador,1,1,valores≠
+trap_municipios_validos,media,agrupamento,1,1,valores≠
+unans_nome_hospital,media,ranking,1,1,valores≠
+unans_populacao,muito_dificil,tempo,27,27,valores≠
+unans_leitos,media,tempo,5570,5570,valores≠
+unans_municipio_hospital,dificil,territorio,1,1,valores≠
+gt_gt003,facil,populacao,1,1,valores≠
+gt_gt004,facil,populacao,1,1,valores≠
+gt_gt005,facil,unidade,1,1,valores≠
+gt_gt006,media,unidade,1,1,valores≠
+gt_gt008,facil,numerador,1,1,valores≠
+gt_gt009,facil,,1,,sem_alteracao
+gt_gt010,facil,populacao,1,1,valores≠
+gt_gt012,media,populacao,1,1,valores≠
+gt_gt013,facil,populacao,1,1,valores≠
+gt_gt014,media,populacao,1,1,valores≠
+gt_gt015,facil,,1,,sem_alteracao
+gt_gt018,facil,tempo,1,1,valores≠
+gt_gt019,media,territorio,5,5,valores≠
+gt_gt022,media,unidade,1,1,valores≠
+gt_gt023,facil,populacao,1,1,valores≠
+gt_gt024,media,populacao,5788,5789,linhas 5788≠5789
+gt_gt025,facil,populacao,1,1,valores≠
+gt_gt026,facil,populacao,1,1,valores≠
+gt_gt027,facil,populacao,1,1,valores≠
+gt_gt028,dificil,ranking,10,10,valores≠
+gt_gt029,facil,populacao,1,1,valores≠
+gt_gt030,facil,populacao,1,1,valores≠
+gt_gt031,facil,,1,,sem_alteracao
+gt_gt032,facil,populacao,1,1,valores≠
+gt_gt033,facil,denominador,1,1,valores≠
+gt_gt034,facil,populacao,1,1,valores≠
+gt_gt035,dificil,ranking,1,1,valores≠
+gt_gt036,facil,tempo,1,1,valores≠
+gt_gt037,facil,tempo,1,1,valores≠
+gt_gt038,media,territorio,1,1,valores≠
+gt_gt039,dificil,populacao,3,3,valores≠
+gt_gt040,facil,tempo,1,1,valores≠
+gt_gt041,media,unidade,1,1,valores≠
+gt_gt042,media,tempo,1,1,valores≠
+gt_gt043,dificil,populacao,1,1,valores≠
+gt_gt044,dificil,populacao,3,3,valores≠
+gt_gt047,media,tempo,1,1,valores≠
+gt_gt048,dificil,tempo,10,10,valores≠
+gt_gt049,dificil,territorio,1,1,valores≠
+gt_gt050,media,populacao,1,1,valores≠
+gt_gt054,facil,numerador,1,1,valores≠
+gt_gt055,media,populacao,1,1,valores≠
+gt_gt057,facil,,1,,sem_alteracao
+gt_gt058,facil,unidade,1,1,valores≠
+gt_gt059,facil,,1,,indistinguivel
+gt_gt060,facil,numerador,1,1,valores≠
+gt_gt061,media,agrupamento,130,13,linhas 130≠13
+gt_gt062,facil,numerador,1,1,valores≠
+gt_gt063,media,agrupamento,130,13,linhas 130≠13
+gt_gt064,facil,populacao,1,1,valores≠
+gt_gt065,media,populacao,4,3,linhas 4≠3
+gt_gt070,dificil,ranking,10,10,valores≠
+gt_gt071,dificil,ranking,1,1,valores≠
+gt_gt072,media,territorio,2,2,valores≠
+gt_gt075,media,agrupamento,2,1,linhas 2≠1
+gt_gt076,dificil,territorio,10,10,valores≠
+gt_gt077,media,territorio,5570,3614,linhas 5570≠3614
+gt_gt078,muito_dificil,agrupamento,30,30,valores≠
+gt_gt079,dificil,territorio,10,10,valores≠
+gt_gt080,media,territorio,1,1,valores≠
+gt_gt081,muito_dificil,ranking,10,5,linhas 10≠5
+gt_gt082,muito_dificil,ranking,6,3,linhas 6≠3
+gt_gt083,dificil,territorio,4,4,valores≠
+gt_gt084,muito_dificil,ranking,9,3,linhas 9≠3
+gt_gt085,dificil,denominador,16,16,valores≠
+gt_gt086,muito_dificil,ranking,6,6,valores≠
+gt_gt087,dificil,tempo,36,36,valores≠
+gt_gt088,dificil,ranking,5,5,valores≠
+gt_gt089,dificil,populacao,10,10,valores≠
+gt_gt090,dificil,ranking,10,10,valores≠
+gt_gt091,dificil,denominador,5,5,valores≠
+gt_gt092,dificil,populacao,5,5,valores≠
+gt_gt093,dificil,territorio,2,2,valores≠
+gt_gt094,facil,,1,,sem_alteracao
+gt_gt095,facil,,1,,sem_alteracao
+gt_gt096,facil,,1,,sem_alteracao
+gt_gt097,facil,,1,,sem_alteracao
+gt_gt098,facil,,1,,sem_alteracao
+gt_gt099,facil,numerador,1,1,valores≠
+gt_gt100,facil,numerador,1,1,valores≠
+gt_gt101,facil,,1,,indistinguivel
+gt_gt102,facil,populacao,1,1,valores≠
+gt_gt103,media,unidade,1,1,valores≠
+gt_gt104,facil,numerador,1,1,valores≠
+gt_gt105,media,tempo,1,1,valores≠
+gt_gt106,media,agrupamento,16,6,linhas 16≠6
+gt_gt107,facil,populacao,1,1,valores≠
+gt_gt110,facil,numerador,1,1,valores≠
+gt_gt111,dificil,unidade,1,1,valores≠
+gt_gt112,muito_dificil,tempo,15,15,valores≠
+gt_gt113,muito_dificil,territorio,10,10,valores≠
+gt_gt114,dificil,populacao,13,12,linhas 13≠12
+gt_gt115,dificil,ranking,15,15,valores≠
+gt_gt116,muito_dificil,tempo,10,10,valores≠
+gt_gt117,dificil,denominador,18,18,valores≠
+gt_gt118,dificil,ranking,10,10,valores≠
+gt_gt119,dificil,populacao,22,32,linhas 22≠32
+gt_gt120,dificil,tempo,4,4,valores≠
+gt_gt121,muito_dificil,ranking,3,37,linhas 3≠37
+gt_gt122,muito_dificil,ranking,111,225,linhas 111≠225
+gt_gt124,muito_dificil,tempo,16,16,valores≠
+gt_gt125,dificil,tempo,7,7,valores≠
+gt_gt126,muito_dificil,agrupamento,4,5,linhas 4≠5
+gt_gt127,muito_dificil,tempo,10,10,valores≠
+gt_gt128,muito_dificil,territorio,10,10,valores≠
+gt_gt129,dificil,numerador,8571,7427,linhas 8571≠7427
+gt_gt130,muito_dificil,ranking,10,10,valores≠
+gt_gt131,dificil,populacao,5,5,valores≠
+gt_gt132,muito_dificil,ranking,6,6,valores≠
+gt_gt133,dificil,tempo,16,16,valores≠
+gt_gt134,muito_dificil,territorio,13,9,linhas 13≠9
+gt_gt135,facil,populacao,1,1,valores≠
+gt_gt136,facil,populacao,1,1,valores≠
+gt_gt137,facil,populacao,1,1,valores≠
+gt_gt138,facil,numerador,1,1,valores≠
+gt_gt140,media,populacao,1,1,valores≠
+gt_gt141,media,populacao,1,1,valores≠
+gt_gt142,media,populacao,1,1,valores≠
+gt_gt143,media,populacao,1,1,valores≠
+gt_gt144,media,populacao,1,1,valores≠
+gt_gt145,facil,populacao,1,1,valores≠
+gt_gt146,facil,populacao,1,1,valores≠
+gt_gt147,media,numerador,1,1,valores≠
+gt_gt149,facil,populacao,1,1,valores≠
+gt_gt150,facil,populacao,1,1,valores≠
+gt_gt151,media,populacao,1,1,valores≠
+gt_gt152,media,populacao,1,1,valores≠
+gt_gt153,media,numerador,1,1,valores≠
+gt_gt154,facil,tempo,1,1,valores≠
+gt_gt155,facil,tempo,1,1,valores≠
+gt_gt156,facil,populacao,1,1,valores≠
+gt_gt157,facil,populacao,1,1,valores≠
+gt_gt158,facil,populacao,1,1,valores≠
+gt_gt159,facil,numerador,1,1,valores≠
+gt_gt160,media,tempo,1,1,valores≠
+gt_gt161,media,unidade,2,2,valores≠
+gt_gt162,facil,populacao,1,1,valores≠
+gt_gt163,facil,unidade,1,1,valores≠
+gt_gt164,facil,tempo,1,1,valores≠
+gt_gt165,facil,,1,,indistinguivel
+gt_gt167,media,populacao,1,1,valores≠
+gt_gt170,dificil,populacao,3,2,linhas 3≠2
+gt_gt171,dificil,populacao,3,2,linhas 3≠2
+gt_gt172,media,territorio,10,10,valores≠
+gt_gt173,dificil,populacao,7,1,linhas 7≠1
+gt_gt174,dificil,agrupamento,22,10317,linhas 22≠10317
+gt_gt175,dificil,denominador,2,2,valores≠
+gt_gt177,media,numerador,2,2,valores≠
+gt_gt178,dificil,denominador,5,5,valores≠
+gt_gt179,dificil,denominador,5,5,valores≠
+gt_gt180,media,tempo,12,12,valores≠
+gt_gt181,media,tempo,18,18,valores≠
+gt_gt182,dificil,tempo,18,18,valores≠
+gt_gt183,media,tempo,18,18,valores≠
+gt_gt184,media,tempo,18,18,valores≠
+gt_gt185,media,ranking,10,10,valores≠
+gt_gt186,media,ranking,10,10,valores≠
+gt_gt187,media,territorio,2,2,valores≠
+gt_gt188,media,territorio,30,30,valores≠
+gt_gt189,media,tempo,27,27,valores≠
+gt_gt190,media,ranking,10,10,valores≠
+gt_gt191,dificil,ranking,10,10,valores≠
+gt_gt192,dificil,populacao,7,6,linhas 7≠6
+gt_gt193,dificil,populacao,5,4,linhas 5≠4
+gt_gt195,media,tempo,18,18,valores≠
+gt_gt196,media,tempo,18,18,valores≠
+gt_gt197,dificil,agrupamento,5,5,valores≠
+gt_gt198,dificil,numerador,22,22,valores≠
+gt_gt199,dificil,ranking,10,10,valores≠
+gt_gt200,media,populacao,16,17,linhas 16≠17
+gt_gt201,dificil,tempo,18,18,valores≠
+gt_gt202,dificil,agrupamento,6,6,valores≠
+gt_gt203,dificil,tempo,36,36,valores≠
+gt_gt204,muito_dificil,ranking,6,3,linhas 6≠3
+gt_gt205,muito_dificil,territorio,114,33,linhas 114≠33
+gt_gt206,muito_dificil,agrupamento,18,18,valores≠
+gt_gt207,dificil,ranking,10,10,valores≠
+gt_gt208,muito_dificil,ranking,10,10,valores≠
+gt_gt209,dificil,ranking,15,1,linhas 15≠1
+gt_gt210,muito_dificil,ranking,22,22,valores≠
+gt_gt211,muito_dificil,tempo,105,105,valores≠
+gt_gt212,dificil,tempo,1,1,valores≠
+gt_gt213,dificil,denominador,10,10,valores≠
+gt_gt214,muito_dificil,populacao,535,613,linhas 535≠613
+gt_gt215,muito_dificil,tempo,362,364,linhas 362≠364
+gt_gt216,muito_dificil,tempo,16,16,valores≠
+gt_gt217,muito_dificil,,9,,indistinguivel
+gt_gt218,muito_dificil,tempo,10,10,valores≠
+gt_gt219,muito_dificil,tempo,10,10,valores≠
+gt_gt220,muito_dificil,tempo,24,24,valores≠
+gt_gt221,muito_dificil,ranking,10,10,valores≠
+gt_gt222,muito_dificil,tempo,10,10,valores≠
+gt_gt223,muito_dificil,tempo,5,5,valores≠
+gt_gt224,muito_dificil,tempo,5,5,valores≠
+gt_gt225,dificil,agrupamento,8,8,valores≠
+gt_gt226,muito_dificil,unidade,82,82,valores≠
+gt_gt227,muito_dificil,agrupamento,18,18,valores≠
+gt_gt228,muito_dificil,tempo,18,18,valores≠
+gt_gt229,muito_dificil,populacao,10,10,valores≠
+gt_gt230,muito_dificil,denominador,25,25,valores≠
+gt_gt231,muito_dificil,tempo,36,36,valores≠
+gt_gt232,dificil,,6,,indistinguivel
+gt_gt233,dificil,agrupamento,18,1,linhas 18≠1
+gt_gt234,muito_dificil,populacao,22,22,valores≠
+ctrl_uti,media,populacao,1,1,valores≠
+ctrl_aih,dificil,unidade,1,1,valores≠
+ctrl_df,media,tempo,1,1,valores≠
+ctrl_taxa,dificil,territorio,1,1,valores≠
+ctrl_causa,media,,1,,indistinguivel
+ctrl_parcial,media,tempo,1,1,valores≠
+c24_obitos_virada,media,tempo,1,1,valores≠
+c24_uti_sem_marca,media,populacao,1,1,valores≠
+c24_cid_discordante,media,numerador,1,1,valores≠
+c24_variacao_cirurgia,dificil,denominador,1,1,valores≠
+c24_taxa_jovens,media,denominador,1,1,valores≠
+c24_duas_medidas,dificil,populacao,6,6,valores≠
+c24_media_acompanhante,muito_dificil,tempo,4,4,valores≠
+c24_volumes,dificil,denominador,1,1,valores≠
+c24_zero,media,numerador,1,1,valores≠
+c24_mediana_uti,media,populacao,1,1,valores≠
+c24_fluxo,muito_dificil,territorio,1,1,valores≠
+c24_fora_df,dificil,,1,,indistinguivel
+c24_procedimentos,dificil,tempo,1,1,valores≠
+c24_vdrl,media,tempo,1,1,valores≠
+c24_bissexto,media,populacao,1,1,valores≠
+c24_raca,media,populacao,1,1,valores≠
+c24_parcial,media,populacao,1,1,valores≠
+c24_ranking,media,ranking,3,3,valores≠
+c32_virada,media,tempo,1,1,valores≠
+c32_uti,media,populacao,1,1,valores≠
+c32_custo,media,tempo,1,1,valores≠
+c32_taxa,dificil,denominador,3,3,valores≠
+c32_df,dificil,territorio,1,1,valores≠
+c32_cnes,dificil,unidade,1,1,valores≠
+c32_fluxo,media,territorio,1,1,valores≠
+c32_sec,media,tempo,1,1,valores≠
+c32_cid,media,ranking,4,4,valores≠
+c32_parcial,media,populacao,1,1,valores≠
+c32_parto,dificil,populacao,1,1,valores≠
+c32_repetido,dificil,unidade,1,1,valores≠
+c32_misto_cid,media,territorio,1,1,valores≠
+c32_misto_proc,muito_dificil,,1,,indistinguivel
+c33_serie,media,tempo,9,9,valores≠
+c33_serie_parcial,media,populacao,8,8,valores≠
+c33_ano_pico,media,tempo,1,1,valores≠
+c33_cnes,media,ranking,7,7,valores≠
+c33_cid,dificil,ranking,6,6,valores≠
+c33_uf_res,dificil,territorio,8,8,valores≠
+c33_uf_mov,dificil,territorio,6,6,valores≠
+c33_meses,media,tempo,12,12,valores≠
+c33_interpretacao,media,tempo,7,7,valores≠
+c33_duas_medidas,media,populacao,8,8,valores≠
+c33_financeiro,media,tempo,7,7,valores≠
+s54_f01,facil,unidade,1,1,valores≠
+s54_f02,facil,tempo,1,1,valores≠
+s54_f03,facil,tempo,1,1,valores≠
+s54_f04,facil,populacao,1,1,valores≠
+s54_f05,facil,tempo,1,1,valores≠
+s54_f06,facil,numerador,1,1,valores≠
+s54_f07,facil,numerador,1,1,valores≠
+s54_f08,facil,unidade,1,1,valores≠
+s54_f09,facil,numerador,1,1,valores≠
+s54_f10,facil,populacao,2,1,linhas 2≠1
+s54_f11,facil,,1,,sem_alteracao
+s54_f12,facil,populacao,1,1,valores≠
+s54_f13,facil,,1,,sem_alteracao
+s54_f14,facil,,1,,sem_alteracao
+s54_f15,facil,,1,,sem_alteracao
+s54_f16,facil,,1,,bloqueio_previo
+s54_f17,facil,populacao,1,1,valores≠
+s54_f18,facil,denominador,1,1,valores≠
+s54_f19,facil,tempo,1,1,valores≠
+s54_f20,facil,tempo,1,1,valores≠
+s54_f21,facil,populacao,1,1,valores≠
+s54_f22,facil,populacao,1,1,valores≠
+s54_f23,facil,tempo,1,1,valores≠
+s54_f24,facil,populacao,1,1,valores≠
+s54_f25,facil,numerador,1,1,valores≠
+s54_f26,facil,numerador,1,1,valores≠
+s54_f27,facil,unidade,1,1,valores≠
+s54_f28,facil,populacao,1,1,valores≠
+s54_f29,facil,,1,,sem_alteracao
+s54_d01,dificil,ranking,5,5,valores≠
+s54_d02,dificil,denominador,6,6,valores≠
+s54_d03,dificil,tempo,4,4,valores≠
+s54_d04,dificil,populacao,5,5,valores≠
+s54_d05,dificil,agrupamento,2,9,linhas 2≠9
+s54_d06,dificil,,27,,bloqueio_previo
+s54_d07,dificil,numerador,5,5,valores≠
+s54_d08,dificil,numerador,6,6,valores≠
+s54_d09,dificil,denominador,14,14,valores≠
+s54_d10,dificil,territorio,8,8,valores≠
+s54_d11,dificil,ranking,7,7,valores≠
+s54_d12,dificil,populacao,3,5,linhas 3≠5
+s54_d13,dificil,agrupamento,3,3,valores≠
+s54_d14,dificil,unidade,10,10,valores≠
+s54_d15,dificil,numerador,27,27,valores≠
+s54_d16,dificil,populacao,4,4,valores≠
+s54_x01,muito_dificil,denominador,1,1,valores≠
+s54_x02,muito_dificil,,27,,bloqueio_previo
+s54_x03,muito_dificil,ranking,27,27,valores≠
+s54_x04,muito_dificil,tempo,9,9,valores≠
+s54_x05,muito_dificil,,3,,bloqueio_previo
+s54_x06,muito_dificil,ranking,5,5,valores≠
+s54_x07,muito_dificil,numerador,27,27,valores≠
+s54_x08,muito_dificil,agrupamento,27,27,valores≠
+s54_x09,muito_dificil,territorio,1,1,valores≠
+s54_x10,muito_dificil,agrupamento,5,4,linhas 5≠4
+s54_x11,muito_dificil,,4,,bloqueio_previo
+s54_x12,muito_dificil,populacao,9,9,valores≠
+s54_x13,muito_dificil,tempo,10,10,valores≠
+s54_x14,muito_dificil,numerador,8,8,valores≠
+s54_x15,muito_dificil,denominador,7,7,valores≠
+s54_x16,muito_dificil,ranking,5,5,valores≠
+s54_x17,muito_dificil,agrupamento,3,2,linhas 3≠2
+s54_x18,muito_dificil,tempo,5,5,valores≠
+s54_x19,muito_dificil,ranking,4,714,linhas 4≠714
+s54_x20,muito_dificil,tempo,10,10,valores≠
+s54_x21,muito_dificil,populacao,1,1,valores≠
+s54_x22,muito_dificil,tempo,5,5,valores≠
+s54_x23,muito_dificil,tempo,1,1,valores≠
+s54_x24,muito_dificil,tempo,4,4,valores≠
+s54_x25,muito_dificil,denominador,3,3,valores≠
+s54_x26,muito_dificil,unidade,2,2,valores≠
+s54_x27,muito_dificil,tempo,8,8,valores≠
+s54_x28,muito_dificil,populacao,6,6,valores≠
+s54_x29,muito_dificil,denominador,5,5,valores≠
+s54_x30,muito_dificil,tempo,5,5,valores≠
+s54_x31,muito_dificil,populacao,5,5,valores≠
+s54_x32,muito_dificil,tempo,2,2,valores≠
+s54_x33,muito_dificil,populacao,7,7,valores≠
+s54_x34,muito_dificil,denominador,5,5,valores≠
+s54_x35,muito_dificil,agrupamento,7,7,valores≠
+s54_x36,muito_dificil,tempo,14,14,valores≠
+s54_x37,muito_dificil,numerador,2,2,valores≠
+s54_x38,muito_dificil,tempo,3,3,valores≠
+s54_x39,muito_dificil,denominador,1,1,valores≠
+s54_x40,muito_dificil,unidade,5,5,valores≠
+s54_x41,muito_dificil,unidade,5,5,valores≠
+s54_x42,muito_dificil,unidade,8,8,valores≠
+s54_x43,muito_dificil,populacao,1,1,valores≠
+s54_x44,muito_dificil,numerador,5,5,valores≠
+s54_x45,muito_dificil,denominador,1,1,valores≠
+s54_x46,muito_dificil,agrupamento,3,3,valores≠
+s54_x47,muito_dificil,tempo,6,6,valores≠
+s54_x48,muito_dificil,ranking,2,2,valores≠
+s54_x49,muito_dificil,ranking,4,7,linhas 4≠7
+s54_x50,muito_dificil,ranking,5,5,valores≠
+s54_x51,muito_dificil,denominador,2,2,valores≠
+s54_x52,muito_dificil,agrupamento,2,2,valores≠
+s54_x53,muito_dificil,agrupamento,2,2,valores≠
+s54_x54,muito_dificil,,22,,ambiguidade

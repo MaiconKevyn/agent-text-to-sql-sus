@@ -23,7 +23,7 @@ Os resultados acima contextualizam o estudo. As alternativas de verificação ai
 | Conjunto | Composição | Uso |
 |---|---|---|
 | [SIHRD9 v3.1](sihrd9_v31.yaml) | 400 perguntas SQL, 100 por nível, 301 herdadas e 99 novas na etapa 5.4 | Comparação principal do agente por ID. Usar os [resultados congelados](gold_v31.json). |
-| Pares derivados, a preparar | Até um par por pergunta elegível da v3.1 | Desenvolver e escolher o verificador. Divulgar o total elegível e as exclusões. |
+| [Pares derivados na etapa 6.3](ETAPA_6_3.md) | 372 pares com contraste de execução e 28 exclusões na v3.1 | Desenvolvimento e seleção do verificador após revisão independente. |
 | [Comportamento](sihrd9_v3.yaml) | 16 recusas e sete esclarecimentos via `--comportamento` | Verificar ação e justificativa, separando as duas classes. |
 | [Geo-90](geografia_42.yaml) | 30 ambiguidades e 60 outros cenários, incluindo continuidade | Verificar esclarecimentos necessários e indevidos, perspectiva e filtros conforme cada contrato. |
 | Controle cego a coletar | Meta de 180 famílias inéditas, uma pergunta respondível por família | Confirmar H1 em pares novos e medir a transferência para o agente como análise secundária. |
@@ -63,7 +63,7 @@ Partir do SQL de referência sem editar o gabarito. Em cada pergunta inequívoca
 | Agrupamento | Somar estados que deveriam aparecer separadamente |
 | Ranking | Aplicar um limite global em vez de um limite por grupo |
 
-Dois revisores, um com experiência em SIH/SUS ou epidemiologia, verificarão de forma independente a intenção, a referência e a classe de erro. Um terceiro resolverá discordâncias. Registrar acordo bruto, kappa de Cohen para classe e exclusões por motivo. Equilibrar estilo e aliases, alternar a ordem e apresentar cada candidato em sessão isolada, com pergunta, histórico autorizado e os mesmos metadados. Ocultar ID, gabarito, outro candidato e resultado. Reportar a distribuição observada das oito classes.
+A [validação técnica](auditoria/pares_63.csv) registra os contrastes reproduzidos no DuckDB. Os rótulos são provisórios. Dois revisores, um com experiência em SIH/SUS ou epidemiologia, verificarão de forma independente a intenção, a referência e a classe de erro. Um terceiro resolverá discordâncias. Registrar acordo bruto, kappa de Cohen para classe e exclusões por motivo. Equilibrar estilo e aliases, alternar a ordem e apresentar cada candidato em sessão isolada, com pergunta, histórico autorizado e os mesmos metadados. Ocultar ID, gabarito, outro candidato e resultado. Reportar a distribuição observada das oito classes.
 
 Após as proteções comuns e antes de executar a consulta, aceitar, indicar uma classe ou declarar incerteza. B4 usa a primeira violação na ordem da tabela, aceita se houver regra aplicável sem violação e declara incerteza sem cobertura. Uma chamada remota dispõe de dois segundos, sem repetição. Timeout, indisponibilidade ou saída inválida contam como incerteza.
 

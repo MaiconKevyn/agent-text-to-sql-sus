@@ -74,10 +74,10 @@ out="eval/results/geo_$(date +%Y%m%d_%H%M%S)"
 
 ## Revisar e atualizar o artigo em toda mudança
 
-O artigo deste projeto é [When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.tex). O arquivo no Solaris mantém o nome histórico. Siga o [protocolo da etapa 6.2](eval/ETAPA_6_2.md) e distinga evidências históricas de comparações planejadas. A cada mudança, revise o manuscrito no Solaris e mantenha a cópia versionada neste repositório sincronizada.
+O artigo deste projeto é [When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.tex). O arquivo no Solaris tem o mesmo título do manuscrito. Siga o [protocolo da etapa 6.2](eval/ETAPA_6_2.md) e distinga evidências históricas de comparações planejadas. A cada mudança, revise o manuscrito no Solaris e mantenha a cópia versionada neste repositório sincronizada.
 
 ```bash
-solaris="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions.tex"
+solaris="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data.tex"
 diff -u paper/main.tex "$solaris"
 ```
 

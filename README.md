@@ -761,9 +761,11 @@ descartáveis.
 
 ## Artigo CBMS 2027
 
-**[Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions](paper/main.pdf)** · [LaTeX](paper/main.tex) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
+**[When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.pdf)** · [Protocolo 6.2](eval/ETAPA_6_2.md) · [LaTeX](paper/main.tex) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
 
-Primeira versão de trabalho em inglês, no formato IEEE. A autoria, as afiliações e a revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
+O manuscrito parte de erros observados no CBMS 2026 e da avaliação geográfica do SIH/SUS. O estudo proposto compara regras, OpenAI Decisions e TypeSafe Jev para verificar o SQL antes da execução. Queremos medir se o verificador distingue consultas corretas de alterações semânticas e se agir sobre o alerta melhora a resposta entregue ao usuário.
+
+Os 400 pares de consultas e as 400 tarefas conversacionais independentes são metas de coleta. As comparações prospectivas ainda não foram executadas. Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.
 

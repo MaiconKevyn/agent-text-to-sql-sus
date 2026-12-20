@@ -6,9 +6,9 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from eval.piloto_641 import MODELOS, RUBRICA, interpretar, mensagem
+from eval.piloto_641 import MODELOS, interpretar, mensagem
 from eval.resumo_641 import salvar
-from eval.revisao_65 import FASES, PUBLICO, desenho, pares, sha
+from eval.revisao_65 import FASES, PUBLICO, desenho, instrumento, pares, sha
 
 
 def ler(path):
@@ -68,13 +68,14 @@ def extrair(juiz, registro):
     }
 
 
-def conciliar(pasta, juiz, fase, itens, ordem):
+def conciliar(pasta, juiz, fase, itens, ordem, versao="6.5"):
+    publico, fonte = instrumento(versao)
     tag = f"{juiz}-{fase}"
     arquivo = pasta / (tag + ".jsonl")
-    config = json.loads((PUBLICO / "config.json").read_text())
+    config = json.loads((publico / "config.json").read_text())
     if sha(arquivo) != config["sha256"][arquivo.name]:
         raise ValueError("Entrada diferente da congelada")
-    rubrica = RUBRICA.read_text().strip()
+    rubrica = fonte.read_text().strip()
     pedidos = list(ler(arquivo))
     posicoes = {}
     for pos, (k, lado) in enumerate(ordem):
@@ -139,7 +140,12 @@ def conciliar(pasta, juiz, fase, itens, ordem):
                     f.write(json.dumps(pedidos[pos], ensure_ascii=False) + "\n")
 
 
-def exportar(pasta, destino):
+def exportar(pasta, destino, versao="6.5"):
+    if (
+        destino.resolve()
+        == instrumento("6.6" if versao == "6.5" else "6.5")[0].resolve()
+    ):
+        raise ValueError("Destino de outra versão")
     if PUBLICO.parents[2] in (pasta.resolve(), *pasta.resolve().parents):
         raise ValueError("Guarde as respostas fora do repositório")
     itens = pares()
@@ -147,7 +153,7 @@ def exportar(pasta, destino):
     rows = []
     for juiz in MODELOS:
         for fase in FASES:
-            lote = list(conciliar(pasta, juiz, fase, itens, plano[juiz, fase]))
+            lote = list(conciliar(pasta, juiz, fase, itens, plano[juiz, fase], versao))
             print(juiz, fase, len(lote), Counter(r.get("falha", "ok") for r in lote))
             rows += lote
     (pasta / "pareceres-privados.jsonl").write_text(
@@ -182,5 +188,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pasta", type=Path)
     parser.add_argument("destino", type=Path)
+    parser.add_argument("--versao", default="6.5", choices=["6.5", "6.6"])
     args = parser.parse_args()
-    exportar(args.pasta, args.destino)
+    exportar(args.pasta, args.destino, args.versao)

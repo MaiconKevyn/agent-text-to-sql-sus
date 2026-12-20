@@ -237,6 +237,10 @@ def main():
     config = json.loads((PUBLICO / "config.json").read_text())
     if sha(PUBLICO / "plano.csv") != config["sha256"]["plano.csv"]:
         raise ValueError("Plano alterado")
+    if (pasta / "plano.csv").exists() and sha(pasta / "plano.csv") != config["sha256"][
+        "plano.csv"
+    ]:
+        raise ValueError("Plano de revisão incompatível")
     ts = ler(pasta / "pareceres.csv")
     rs = juntar(pares(), ts)
     salvar(pasta / "pares.csv", rs)

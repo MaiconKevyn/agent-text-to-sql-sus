@@ -74,19 +74,22 @@ out="eval/results/geo_$(date +%Y%m%d_%H%M%S)"
 
 ## Revisar e atualizar o artigo em toda mudança
 
-O artigo deste projeto é [When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.tex). O arquivo no Solaris tem o mesmo título do manuscrito. Siga o [protocolo da etapa 6.2](eval/ETAPA_6_2.md) e distinga evidências históricas de comparações planejadas. A cada mudança, revise o manuscrito no Solaris e mantenha a cópia versionada neste repositório sincronizada.
+Use sempre a skill `cbms-scientific-writing` para revisar e atualizar o artigo deste projeto, [When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.tex). A cada mudança, refine a contribuição que queremos apresentar ao CBMS 2027, integrando resultados, limitações e falhas relevantes. Siga o [protocolo da etapa 6.2](eval/ETAPA_6_2.md). Separe experimentos concluídos, reanálises e planos. Mantenha o manuscrito e a [bibliografia](paper/references.bib) sincronizados com a pasta indicada no Solaris.
 
 ```bash
-solaris="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data.tex"
-diff -u paper/main.tex "$solaris"
+solaris="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Solaris/Papers/When should Healthcare text to sql agents use decision model"
+artigo="$solaris/When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data.tex"
+diff -u paper/main.tex "$artigo"
+diff -u paper/references.bib "$solaris/references.bib"
 ```
 
 1. Antes de editar, compare as duas cópias com a última versão do Git. Reconcilie diferenças preservando edições manuais. Se o iCloud estiver indisponível, informe a pendência de sincronização.
 2. Revise dados, métodos, exemplos, resultados, limitações e reprodução. Confira a [consulta geográfica](paper/geography.sql), as [contagens](paper/geography.csv) e as [avaliações pareadas](eval/ETAPA_4_2.md). Distinga os resultados originais do reteste após a correção.
 3. Atualize as seções afetadas em inglês, incluindo resumo e conclusão, e revise os links do README. Se a mudança não afetar o artigo, registre o motivo na entrega.
-4. Após editar, sincronize o LaTeX nos dois locais e confira com `cmp paper/main.tex "$solaris"`. Recompile o [PDF](paper/main.pdf) com `tectonic --untrusted --outdir paper paper/main.tex` na raiz do projeto. Confira figuras, tabelas, citações e paginação.
+4. Revise as citações nas fontes originais. Preserve as chaves BibTeX. Confira autores, títulos, ano, veículo, páginas, identificadores e o vínculo entre a evidência e a afirmação. Não publique entradas sem citação ou referências inventadas.
+5. Após editar, sincronize o LaTeX e o BibTeX nos dois locais e confira com `cmp paper/main.tex "$artigo"` e `cmp paper/references.bib "$solaris/references.bib"`. Recompile o [PDF](paper/main.pdf) com `tectonic --untrusted --outdir paper paper/main.tex` na raiz do projeto. Confira figuras, tabelas, citações e paginação.
 
-Mantenha o fonte autocontido em IEEEtran. Preserve autoria, declaração de uso de IA e situação da revisão ética. Publicar no Git não autoriza submissão à conferência.
+Mantenha o projeto em IEEEtran com bibliografia BibTeX local. Preserve autoria, declaração de uso de IA e situação da revisão ética. Publicar no Git não autoriza submissão à conferência.
 
 ## Concluir cada mudança
 

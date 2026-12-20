@@ -1,0 +1,5 @@
+metrica,unidade,familias,n,antes,depois,ganhos,perdas,delta_pp,ic025_pp,ic975_pp
+integral,par,362,372,217,283,94,28,17.74194,12.13701,23.35958
+veredito,sql,362,722,647,691,68,24,6.09418,3.47681,8.77915
+detalhado,sql,362,722,619,670,84,33,7.06371,4.23131,9.97305
+classe,sql,323,331,303,313,19,9,3.02115,-0.3003,6.3253

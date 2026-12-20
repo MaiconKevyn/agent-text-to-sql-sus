@@ -40,6 +40,18 @@ CBMS = {
         111,
     )
 }
+RUBRICA_66 = BASE / "rubrica_66.txt"
+RUBRICA_66_SHA = "e8bf105b084b83e64ae61bcd7c6eee0ca90d5fca18d6321af79aeeb67869cbdc"
+
+
+def instrumento(versao):
+    if versao == "6.5":
+        return PUBLICO, RUBRICA
+    if versao != "6.6" or sha(RUBRICA_66) != RUBRICA_66_SHA:
+        raise ValueError("Versão ou rubrica inválida")
+    return BASE / "results/etapa_66", RUBRICA_66
+
+
 FASES = ("principal", "estabilidade")
 
 
@@ -118,13 +130,14 @@ def desenho(itens):
     return plano
 
 
-def preparar(pasta):
+def preparar(pasta, versao="6.5"):
+    _, arquivo = instrumento(versao)
     if BASE.parent in pasta.resolve().parents or pasta.resolve() == BASE.parent:
         raise ValueError("Use uma pasta privada fora do repositório")
     pasta.mkdir(mode=0o700, parents=True, exist_ok=True)
     itens = pares()
     plano = desenho(itens)
-    rubrica = RUBRICA.read_text().strip()
+    rubrica = arquivo.read_text().strip()
     hashes = {}
     for (juiz, fase), ordem in plano.items():
         arq = pasta / f"{juiz}-{fase}.jsonl"
@@ -155,7 +168,7 @@ def preparar(pasta):
                 + [int(k in rep)]
             )
     arquivos = [
-        RUBRICA,
+        arquivo,
         ARQUIVO,
         BASE / "sihrd9_v31.yaml",
         BASE / "gold_v31.json",
@@ -163,7 +176,7 @@ def preparar(pasta):
         pasta / "plano.csv",
     ]
     config = {
-        "versao": "6.5",
+        "versao": versao,
         "modelos": MODELOS,
         "limite_saida": 2048,
         "esforco": "medium",
@@ -189,4 +202,6 @@ def preparar(pasta):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pasta", type=Path)
-    preparar(parser.parse_args().pasta)
+    parser.add_argument("--versao", default="6.5", choices=["6.5", "6.6"])
+    args = parser.parse_args()
+    preparar(args.pasta, args.versao)

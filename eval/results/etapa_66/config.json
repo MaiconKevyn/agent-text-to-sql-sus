@@ -1,0 +1,38 @@
+{
+  "versao": "6.6",
+  "modelos": {
+    "helium": "gemini-helium",
+    "sonnet": "claude-sonnet-5-5"
+  },
+  "limite_saida": 2048,
+  "esforco": "medium",
+  "sementes": {
+    "lados": 6501,
+    "helium": 6502,
+    "sonnet": 6503,
+    "estabilidade": 6504,
+    "bootstrap": 6505
+  },
+  "sha256": {
+    "rubrica_66.txt": "e8bf105b084b83e64ae61bcd7c6eee0ca90d5fca18d6321af79aeeb67869cbdc",
+    "pares_63.yaml": "9b63d8f6829f97cec6475e5f9309618e1e31191223eb8e24d56a6225666d339c",
+    "sihrd9_v31.yaml": "2562f800031b07a9a7f0500ba682422ccce894e8905031a98d1f13caa70bc612",
+    "gold_v31.json": "f07931420847259afff5dbb7cc84a77f03b94b8b4b7c673d18cbb35a18b23c59",
+    "piloto_641.py": "b46c24bee3dd662279c486a8cd6ebaa23e3781a6b47cecf76e55f05a985c33e1",
+    "plano.csv": "485e055d81b1e52b6a2fc6a9ec064df78961c5e3c640588c777418a73a7d5d90",
+    "helium-principal.jsonl": "17413181d0ea53f45f7a81881afa821d75420e229e54904bd817ffe4e69fb804",
+    "helium-estabilidade.jsonl": "4fbc3e52bd16e9e26e04a52c84a0381a4f0dba3af4bd3ecc4e8e31911a5a9f09",
+    "sonnet-principal.jsonl": "f8c6e0be070a78ba47ed305c0b6371311616232797d50531986eb1b01dd77592",
+    "sonnet-estabilidade.jsonl": "c09b1839ac22b619f0db625617ece1237c28c1bec3bf3b8f9bc7ee3d4e112ef0"
+  },
+  "usd_milhao_batch": {
+    "helium": [
+      0.75,
+      3.75
+    ],
+    "sonnet": [
+      1,
+      5
+    ]
+  }
+}

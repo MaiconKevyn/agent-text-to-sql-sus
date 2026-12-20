@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 7
+% CBMS 2027 | Study protocol and historical evidence | Draft 8
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-A mortality query can count deaths correctly yet report 100\% mortality by excluding survivors. We study when decision models can help Portuguese text-to-SQL agents query Brazilian public health data. In 3,852 historical turns, early clarification shortened waits for ambiguous requests but interrupted some clear ones. On a national extract of 211,824,495 admissions, GPT-6 Luna passed 1,173 of 1,200 automated checks across three rounds of 400 questions. In a blinded replay, OpenAI Decisions flagged seven of 27 failures and 223 passing turns. Four failures concerned text unavailable to the verifier. Even among SQL result mismatches, it flagged only seven of 23. With 3.0\% precision, these alerts offer little support for automatic intervention. To study specific errors, we constructed 372 executable query pairs. Two reviewers based on language models jointly confirmed 217 pairs and shared errors on missing codes. Human review is pending. We plan to compare rules and specialist verifiers on controlled pairs and evaluate the effect of repair separately.
+A hospital mortality query can execute successfully while excluding every survivor from its denominator. We examined when a decision model should intervene in Portuguese text-to-SQL over 211,824,495 Brazilian admissions. A local filter reduced median time to clarification on ambiguous turns from 2.529 to 0.009 seconds. With model confirmation the median was 0.353 seconds, but premature interruptions fell from 15 to six on 993 other turns. In a separate replay of 1,200 saved queries, a model flagged seven of 27 failed turns and 223 of 1,173 passing turns. We also constructed 372 executable SQL pairs. Two language models initially accepted three altered queries that counted missing codes as observations. After revising the glossary and labeling instructions together, both detected all three changes. Joint confirmation of the reference, defect class and plausibility rose from 217 to 283 pairs (76.1\%), below our 80\% target. Reuse of the same questions limits generalization. These results motivate testing alerts at observed failure rates and auditing database conventions before automatic repair.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -34,16 +34,16 @@ A public health analyst asks for annual hospital mortality by state. A query gro
 
 A second risk arises before SQL generation. In Brazil's Hospital Information System (SIH/SUS), a city can refer to a patient's residence or the hospital providing care. DATASUS offers both tabulations~\cite{datasus}. The difference matters for studies of referral networks~\cite{oliveira}. When a user leaves the population unspecified, either interpretation can yield an entirely plausible answer. When the user has already specified it, an unnecessary question delays the analysis.
 
-A decision model returns a choice from a finite set. We ask when this helps an agent clarify requests or detect errors. We measure delays and false alarms, then propose separate tests for error recognition and repair.
+A decision model returns a choice from a finite set. We test whether asking early reduces delays without interrupting clear requests, then measure how often an alert identifies a failed turn. Finally, we examine how the information supplied to reviewers affects their agreement on SQL pairs. Recognition and repair require separate tests.
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
-Moraes et al.~\cite{cbms26} compared a LangGraph agent with a single prompt using GPT-4o-mini and shared domain guidance for SIH-RD. The graph combined query routing, table selection, schema retrieval, conditional planning, generation, validation, execution, repair and response formatting. The study identified component attribution, cost and specialist validation as open questions. We revisit the recorded failures and define controlled comparisons at individual decision points. A reconstruction on a different schema cannot isolate the effect of changing the graph.
+Moraes et al.~\cite{cbms26} compared a LangGraph agent with a single prompt using GPT-4o-mini and shared domain guidance for SIH-RD. We revisit their recorded table selections and SQL to distinguish missing context from misuse of available information. Changing the schema and agent together would prevent such attribution.
 
 \subsection{Clarification, abstention and verification}
 AmbiQT studies competing SQL interpretations~\cite{ambiqt}. Interactive parsing and conversational benchmarks examine feedback, ambiguity and unavailable information~\cite{misp,cosql,practiq}. EHRSQL evaluates reliability and abstention in clinical databases~\cite{ehrsql}. A missing geographic choice can be resolved in conversation. A missing longitudinal patient identifier cannot be recovered by asking for a different location.
 
-SCARE studies SQL correction and answerability~\cite{scare}. PV-SQL combines database probing with rule-based verification~\cite{pvsql}. Sentinel uses information from agent trajectories to decide when to stop~\cite{sentinel}. Our proposed comparison holds candidate SQL and authorized context fixed across verifiers, then lets each agent generate its own queries to measure the effect of intervention. Its focus is the definition of population-level indicators in Portuguese administrative health queries.
+SCARE studies SQL correction and answerability~\cite{scare}. PV-SQL combines database probing with rule-based verification~\cite{pvsql}. Sentinel uses information from agent trajectories to decide when to stop~\cite{sentinel}. We focus on population definitions in administrative health data. Because models can share errors across providers~\cite{correlated}, we also check whether both reviewers accept the same altered query.
 
 Result agreement on one database can conceal a semantic error~\cite{zhong}. Likewise, a better intermediate decision need not improve the final answer. An industrial study of Jev reported strong table ranking without a corresponding overall accuracy improvement when the rankings were supplied to agents~\cite{clickhouse}. We therefore treat table coverage, detection, final correctness and resource use as distinct outcomes.
 
@@ -78,7 +78,7 @@ We also identified a reference discrepancy in GT079. The question specified MS a
 \subsection{The national SIHRD9 extract}
 Our current system queries a different, national DuckDB extract covering 2008--2025, with partial coverage in late 2025. We count admissions by authorization (AIH). A person can contribute multiple admissions. Joining procedure rows can multiply an admission. The default time basis is discharge unless the request specifies another date.
 
-We linked residence (\texttt{MUNIC\_RES}) to facility municipality (\texttt{MUNIC\_MOV}) through a left join on the facility identifier \texttt{CNES}. The join retained 211,824,495 admissions with both codes present. Raw codes differed in 69,221,753 rows. Treating all Federal District codes with prefix 53 as Brasília reduced disagreement to 67,653,575 (31.94\%). State prefixes differed in 2,690,649 rows (1.27\%). These are properties of the recorded locations, independent of how often users ask ambiguous questions.
+We linked residence (\texttt{MUNIC\_RES}) to facility municipality (\texttt{MUNIC\_MOV}) through a left join on the facility identifier \texttt{CNES}. The join retained 211,824,495 admissions with both codes present. Raw codes differed in 69,221,753 rows. Treating all Federal District codes with prefix 53 as Brasília reduced disagreement to 67,653,575 (31.94\%). State prefixes differed in 2,690,649 rows (1.27\%). These counts do not estimate ambiguity in user requests.
 
 Consider the request \emph{“Quantas internações com diagnóstico principal J189 em Salvador em 2021?”} We fixed discharge year and principal diagnosis and compared each location field with municipality code 292740. Figure~\ref{fig:salvador} illustrates how a difference of only 24 admissions in the totals conceals 244 admissions present in just one of the two groups. This example was selected after the experiment.
 \begin{figure}[t]
@@ -257,7 +257,7 @@ Each verifier will see the same request, permitted history, candidate SQL and au
 After human review of the v3.1 pairs we will select the specialist with higher mean pair accuracy across three rounds, breaking ties by fewer false alerts, lower documented cost and finally B5. We will use explicit choices without tuning confidence thresholds. Rules, models and prompts will be locked before access to the unseen cases.
 
 \subsection{Construction and execution audit}
-We screened all 400 questions and retained 372 pairs, each linking a reference query to one plausible semantic change (Table~\ref{tab:defects}). All references reproduced the frozen results. We excluded 14 direct lookups or extremes without a suitable contrast, eight changes with indistinguishable results, five municipal indicators blocked by the original death-field requirement and one ambiguous cost measure. All 400 questions remain in the agent comparison.
+We screened all 400 questions and retained 372 pairs, each linking a reference query to one intended semantic change (Table~\ref{tab:defects}). All references reproduced the frozen results. We excluded 14 direct lookups or extremes without a suitable contrast, eight changes with indistinguishable results, five municipal indicators blocked by the original death-field requirement and one ambiguous cost measure. All 400 questions remain in the agent comparison.
 
 \begin{table}[t]
 \caption{Provisional error labels for development pairs. Each ID contributes one altered SQL query.}
@@ -283,12 +283,12 @@ Total & 372 & 744 executable candidates.\\
 
 Both candidates passed the existing safeguards and returned nonempty results of equal width in DuckDB. Row counts differed in 44 pairs. In the other 328, values differed under the benchmark's precision and ordering rules. For example, the request for unspecified pneumonia (J18.9) yielded 4,719,124 admissions. The broader J18 category yielded 7,583,145. Each query is the other's counterexample. We grouped them for resampling.
 
-\subsection{Independent automated review}
-We froze the rubric after two 32-pair pilots. Gemini Helium and Claude Sonnet 5.5 separately assessed each SQL with its question and a shared glossary, blind to labels, results and its counterpart. Batch inference including retests and retries cost about USD 7.05.
+\subsection{Automated review of the development pairs}
+After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently assessed each SQL with its question and glossary, blind to results, labels and the other candidate. We then revised the glossary and class boundaries together, including missing codes and the distinction between eligibility and the denominator of a mean. We repeated the same batch design (medium effort, 2,048 output tokens, one technical retry). Review ran offline.
 
-Ten queries lacked two valid judgments. Verdicts matched on 658/734 queries (correct, one error, multiple errors or uncertain, $\kappa=0.816$). When both found one error, classes matched on 317/347 ($\kappa=0.897$). Helium repeated 75/80 labels and Sonnet 74/80.
+Verdicts (correct, single error, multiple errors or uncertain) matched on 658/734 and 699/731 comparable queries ($\kappa=0.816$ and 0.913). On the same 722 queries, matches rose from 647 to 691. Both reviewers had to accept the reference and confirm the proposed error class and plausibility. Joint confirmations rose from 217 to 283 of 372 pairs (94 gains, 28 losses, $+17.7$ percentage points, 95\% interval 12.1--23.4 from 10,000 paired resamples of 362 approximate SQL families). Missing judgments counted against confirmation. Estimated batch costs including 80 retests per reviewer rose from USD 7.05 to 8.32.
 
-Both accepted the reference and confirmed defect class and plausibility for 217/372 pairs (58.3\%, 95\% interval 53.2--63.4\% from 10,000 resamples of 362 approximate SQL families), below our 80\% target. Both accepted three mutations that counted missing values. The glossary omitted their codes. For occupation, this counted 211,824,495 admissions instead of 22,168. Human review and arbitration remain pending.
+Both initially accepted three changes that counted missing codes as observations. For occupation, testing only for non-null values counted all admissions instead of 22,168. Both later detected all three, yet labeled the occupation error as a numerator error. The provisional label was eligibility. Human adjudication remains pending.
 
 \subsection{Independent test and primary hypothesis}
 A pair scores one only when the verifier accepts the valid SQL and identifies the exact defect in the other candidate. Uncertainty on either side scores zero. We will also report false alerts, sensitivity, coverage, time and cost. An even mix of valid and altered SQL cannot establish precision in ordinary traffic.
@@ -315,53 +315,21 @@ Cost per full pass includes failed attempts, verification, cache use, repairs an
 We will run three paired rounds with eight workers, shuffled IDs and balanced variant order. We will estimate percentile intervals with 10,000 paired resamples by question, stratified by difficulty on v3.1, keeping all rounds together. Sensitivity analyses will group related intentions. Operational gains must retain their direction across pooled rounds with equivalent review.
 
 \section{Discussion and Limitations}
-The replay measures agreement with automated checks on familiar questions. A shared generator and verifier model may overlook the same errors. Matching results on one extract cannot establish semantic equivalence.
+The replay measures agreement with automated checks on familiar questions. We revised instructions after inspecting the same pairs. The comparison cannot isolate glossary effects or establish reviewer accuracy. Generation and replay used the same model family, which may favor shared errors. Matching results on one extract cannot establish semantic equivalence.
 
 We reproduced 364/365 historical references. A tie at 7.99\% affected one ranking. Excluding it preserved variant order. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). Jev remains unevaluated.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), comparisons, replay (\path{eval/DECISIONS_LUNA.md}), scoring audit, protocol and review (\path{eval/ETAPA_6_5.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), comparisons, replay (\path{eval/DECISIONS_LUNA.md}), scoring audit, protocol and review (\path{eval/ETAPA_6_6.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Early clarification saved time for ambiguous questions. On saved SQL, each flagged failure came with about 32 false alarms. Before triggering repair, measure false alarms at the observed failure rate and test whether repairs preserve correct answers.
+Early clarification saved time for ambiguous questions. On saved SQL, each flagged failure came with about 32 alerts on passing turns. The reviewers initially shared errors despite high agreement. Audit missing codes and test whether repairs preserve correct answers before enabling intervention.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.
 
-\begin{thebibliography}{99}
-\raggedright
-\bibitem{cbms26}
-M. Moraes, I. Figueiredo, V. Marques, D. Ruiz, and I. H. Manssour, “A conversational agent for natural language access to public health data,” in \emph{Proc. IEEE CBMS}, 2026, pp. 27--32, doi: 10.1109/CBMS69103.2026.00015.
-\bibitem{archive}
-DaVInt Lab, “A conversational agent for natural language access to public health data,” software and evaluation archive, revision \texttt{6685ad5}, 2026. [Online]. Available: \url{https://github.com/DAVINTLAB/datasus-conversational-agent}
-
-\bibitem{datasus}
-Ministério da Saúde, DATASUS, “Produção Hospitalar (SIH/SUS).” [Online]. Available: \url{https://datasus.saude.gov.br/acesso-a-informacao/producao-hospitalar-sih-sus/}
-\bibitem{oliveira}
-E. X. G. de Oliveira, M. S. Carvalho, and C. Travassos, “The territorial basis of the Brazilian National Health System: Mapping hospital networks,” \emph{Cad. Saúde Pública}, vol. 20, no. 2, pp. 386--402, 2004, doi: 10.1590/S0102-311X2004000200006.
-\bibitem{ambiqt}
-A. Bhaskar, T. Tomar, A. Sathe, and S. Sarawagi, “Benchmarking and improving text-to-SQL generation under ambiguity,” in \emph{Proc. EMNLP}, 2023, doi: 10.18653/v1/2023.emnlp-main.436.
-\bibitem{misp}
-Z. Yao, Y. Su, H. Sun, and W.-t. Yih, “Model-based interactive semantic parsing: A unified framework and a text-to-SQL case study,” in \emph{Proc. EMNLP-IJCNLP}, 2019, pp. 5447--5458, doi: 10.18653/v1/D19-1547.
-\bibitem{cosql}
-T. Yu \emph{et al.}, “CoSQL: A conversational text-to-SQL challenge towards cross-domain natural language interfaces to databases,” in \emph{Proc. EMNLP-IJCNLP}, 2019, doi: 10.18653/v1/D19-1204.
-\bibitem{practiq}
-M. Dong \emph{et al.}, “PRACTIQ: A practical conversational text-to-SQL dataset with ambiguous and unanswerable queries,” in \emph{Proc. NAACL}, 2025, doi: 10.18653/v1/2025.naacl-long.13.
-\bibitem{ehrsql}
-G. Lee, S. Kweon, S. Bae, and E. Choi, “Overview of the EHRSQL 2024 shared task on reliable text-to-SQL modeling on electronic health records,” in \emph{Proc. 6th Clinical Natural Language Processing Workshop}, 2024, doi: 10.18653/v1/2024.clinicalnlp-1.62.
-\bibitem{scare}
-G. Lee, W. Chay, and E. Choi, “SCARE: A benchmark for SQL correction and question answerability classification for reliable EHR question answering,” arXiv:2511.17559, 2025.
-\bibitem{pvsql}
-Y. Tian and T. Zhang, “PV-SQL: Synergizing database probing and rule-based verification for text-to-SQL agents,” in \emph{Findings of ACL}, 2026, doi: 10.18653/v1/2026.findings-acl.1286.
-\bibitem{sentinel}
-M. D. Song, J. Ward, J. Jung, and G. Cheng, “Trajectory-derived confidence for reliable, resource-aware clinical text-to-SQL agents,” arXiv:2610.04156, 2026.
-\bibitem{zhong}
-R. Zhong, T. Yu, and D. Klein, “Semantic evaluation for text-to-SQL with distilled test suites,” in \emph{Proc. EMNLP}, 2020, pp. 396--411, doi: 10.18653/v1/2020.emnlp-main.29.
-\bibitem{clickhouse}
-E. Vellasques, L. Palacin, and A. Brown, “The Agentic Analytics Benchmark: Ranking tables and labeling failures with Jev,” ClickHouse, Oct. 2026. [Online]. Available: \url{https://clickhouse.com/blog/agentic-analytics-benchmark-jev}
-\bibitem{decisions}
-OpenAI, “Decisions,” API guide. [Online]. Available: \url{https://developers.openai.com/api/docs/guides/decisions}
-\end{thebibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 \end{document}

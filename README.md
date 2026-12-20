@@ -763,13 +763,13 @@ descartáveis.
 
 ## Artigo CBMS 2027
 
-**[When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.pdf)** · [Protocolo 6.2](eval/ETAPA_6_2.md) · [LaTeX](paper/main.tex) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
+**[When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.pdf)** · [Protocolo 6.2](eval/ETAPA_6_2.md) · [LaTeX](paper/main.tex) · [BibTeX](paper/references.bib) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
 
 O manuscrito parte de erros observados no CBMS 2026 e da avaliação geográfica do SIH/SUS. O estudo proposto compara regras, OpenAI Decisions e TypeSafe Jev para verificar o SQL antes da execução. Queremos medir se o verificador distingue consultas corretas de alterações semânticas e se agir sobre o alerta melhora a resposta entregue ao usuário.
 
 A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. A [etapa 6.3](eval/ETAPA_6_3.md) derivou [372 pares de SQL](eval/pares_63.yaml) das 400 perguntas. As duas consultas de cada par executaram no DuckDB com resultados diferentes. A revisão humana independente está pendente. As 400 perguntas continuam na comparação dos agentes. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. As comparações entre verificadores ainda não foram executadas.
 
-No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Na [revisão em lote 6.5](eval/ETAPA_6_5.md), os mesmos juízes concordaram em 658/734 vereditos comparáveis e confirmaram integralmente 217/372 pares da v3.1. Dez SQLs ficaram sem dois pareceres válidos. Os rótulos continuam provisórios até a revisão humana.
+No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Na [revisão em lote 6.5](eval/ETAPA_6_5.md), os mesmos juízes concordaram em 658/734 vereditos comparáveis e confirmaram integralmente 217/372 pares da v3.1. Dez SQLs ficaram sem dois pareceres válidos. Na [etapa 6.6](eval/ETAPA_6_6.md), com glossário ampliado e critérios de classe revisados, a confirmação passou para 283/372 (94 ganhos e 28 perdas). Os modelos identificaram os três desvios de preenchimento antes aceitos por ambos. A meta de 80% continua pendente. Os rótulos seguem provisórios até a revisão humana.
 
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
@@ -781,7 +781,7 @@ Para conferir a figura e os totais no SIHRD9, rode o comando a seguir. Ele consu
 COLUMNS=180 .venv/bin/python -m src.cli --sql "$(cat paper/geography.sql)"
 ```
 
-A cada mudança, revise este artigo no Solaris e atualize as seções afetadas. O [AGENTS.md](AGENTS.md#revisar-e-atualizar-o-artigo-em-toda-mudança) indica o caminho do arquivo e como sincronizá-lo com [paper/main.tex](paper/main.tex). Para recompilar o PDF, execute `tectonic --untrusted --outdir paper paper/main.tex` na raiz do projeto.
+A cada mudança, use a skill `cbms-scientific-writing` para revisar o artigo e atualizar as seções afetadas. O [AGENTS.md](AGENTS.md#revisar-e-atualizar-o-artigo-em-toda-mudança) indica a pasta do Solaris e como sincronizar [paper/main.tex](paper/main.tex) e [paper/references.bib](paper/references.bib). Para recompilar o PDF, execute `tectonic --untrusted --outdir paper paper/main.tex` na raiz do projeto.
 
 ## Avaliação
 

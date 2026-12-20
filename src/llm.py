@@ -70,7 +70,11 @@ def _parametros(
             "type": "json_schema",
             "json_schema": {"name": schema_name, "strict": True, "schema": schema},
         }
-    if reasoning_effort and model.startswith(("gpt-5", "o3", "o4")):
+    # No Luna, somente a geração inicial de SQL usa esforço explícito.
+    if reasoning_effort and (
+        model.startswith(("gpt-5", "o3", "o4"))
+        or (model == "gpt-6-luna" and schema_name == "geracao_sql")
+    ):
         kwargs["reasoning_effort"] = reasoning_effort
 
     return kwargs

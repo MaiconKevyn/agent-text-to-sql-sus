@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 import duckdb
 
-from src import llm
+from src import llm, telemetry
 from src.agent import GEOGRAPHY_QUESTION, TextToSQLAgent, Turn
 from src.config import settings
 from src.db import Database
@@ -180,6 +180,22 @@ class ExecucaoTest(TestCase):
 
 
 class ClienteTest(TestCase):
+    @patch("src.llm.client")
+    def test_luna_envia_low_so_na_geracao_inicial(self, client):
+        create = client.return_value.chat.completions.create
+        mensagem = SimpleNamespace(content="{}")
+        create.return_value = SimpleNamespace(choices=[SimpleNamespace(message=mensagem)])
+        agente = TextToSQLAgent(Mock())
+        modelo = SimpleNamespace(sql_model="gpt-6-luna")
+        with patch("src.agent.settings", modelo), telemetry.collect() as eventos:
+            agente.generate_sql("Quantas internações?")
+            agente.generate_sql("E em 2020?", history=[Turn("Antes?", "select 7")])
+            agente.repair_sql("Quantas internações?", "select erro", "erro")
+        chamadas = [c.kwargs for c in create.call_args_list]
+        self.assertEqual([c.get("reasoning_effort") for c in chamadas], ["low", "low", None])
+        self.assertNotIn("reasoning_effort", chamadas[-1])
+        self.assertEqual([e["reasoning_effort"] for e in eventos], ["low", "low", None])
+
     @patch("src.llm.client")
     def test_corpos_e_numero_de_chamadas(self, client):
         create = client.return_value.chat.completions.create

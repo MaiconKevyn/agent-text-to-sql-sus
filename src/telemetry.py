@@ -96,6 +96,7 @@ def record(kwargs, response, start):
     events.append(
         dict(
             stage=stage,
+            reasoning_effort=kwargs.get("reasoning_effort"),
             elapsed_s=perf_counter() - start,
             model=model,
             tier=tier,

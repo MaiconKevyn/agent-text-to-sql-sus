@@ -611,7 +611,7 @@ Mesmo no escopo sem gráfico, o schema base exige `chart`; o modelo deve escolhe
 - uma mensagem de usuário com pergunta, hints e histórico;
 - `schema=SQL_SCHEMA` ou `SQL_SCHEMA_COM_HISTORICO`;
 - `schema_name="geracao_sql"`;
-- `reasoning_effort="medium"`.
+- `reasoning_effort="low"`, enviado explicitamente ao GPT-6 Luna na geração inicial.
 
 `complete()`:
 
@@ -812,7 +812,7 @@ Se ainda houver reparos disponíveis, `_execute_with_repair()` chama
 - hints do value linking;
 - mesmo system prompt de schema e regras;
 - `SQL_SCHEMA` estrito;
-- `reasoning_effort="medium"`.
+- `reasoning_effort="medium"` na chamada interna. Para GPT-6 Luna, o cliente omite esse parâmetro no reparo.
 
 `repair_sql()` chama novamente `llm.complete()`. O SQL reparado passa por `_clean_sql()`
 e volta ao início do loop.
@@ -957,7 +957,7 @@ da base.
 1. monta mensagens `system + user`;
 2. define `stream=True`;
 3. usa `settings.answer_model`;
-4. usa `reasoning_effort="low"` quando suportado;
+4. mantém o esforço implícito na síntese com GPT-6 Luna;
 5. chama `client().chat.completions.create(**kwargs)`;
 6. itera cada chunk;
 7. ignora chunks sem `choices`;

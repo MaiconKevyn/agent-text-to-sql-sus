@@ -3,7 +3,7 @@
 ## Fluxo atual
 
 - **Painéis.** A [etapa 3.1](../eval/ETAPA_3_1.md) usa Decisions por padrão apenas no roteamento de pedidos de painel. Para desativar, defina `DASHBOARD_DECISIONS=0` e reinicie a API. Em falha ou confiança abaixo de 0,65, o [roteador](../src/paineis/rotear.py) passa o pedido original ao gerador.
-- **SQL.** O [agente](../src/agent.py) envia o dicionário completo na geração e nos reparos. O recorte de contexto da [etapa 3.2](../eval/ETAPA_3_2.md) aumentou a latência e foi retirado.
+- **SQL.** O [agente](../src/agent.py) envia o dicionário completo na geração e nos reparos. O recorte de contexto da [etapa 3.2](../eval/ETAPA_3_2.md) aumentou a latência e foi retirado. A geração inicial usa `low` diretamente desde a [etapa 4.1.1](../eval/ETAPA_4_1_1.md). O [experimento com Decisions](../eval/ETAPA_4_1.md) selecionou `low` em apenas 21 de 816 turnos e aumentou o custo em 3,50% frente a `medium` explícito.
 - **Resposta.** A [etapa 3.3](../eval/ETAPA_3_3.md) resume contagens simples localmente, sem chamada de classificação.
 
 ## Piloto histórico

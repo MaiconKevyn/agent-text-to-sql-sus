@@ -757,7 +757,7 @@ descartáveis.
 ## Avaliação
 
 O [benchmark SIHRD9 v2.2](eval/ground_truth.yaml) contém 266 consultas e seis
-recusas. Há dois controles separados, com 12 e 24 perguntas. O [guia de
+recusas. Quatro conjuntos de controle somam 66 perguntas. O [guia de
 avaliação](eval/README.md) reúne comandos, gabaritos, resultados e as limitações
 para reproduzir as comparações históricas.
 
@@ -779,6 +779,13 @@ A [etapa 3.3](eval/ETAPA_3_3.md) usa os resultados do banco para resumir
 contagens simples. No conjunto principal, a mediana caiu de 6,75 s para
 6,32 s e o custo estimado caiu 3,40%. A diferença de acurácia foi
 inconclusiva (797 e 796 acertos em 816 turnos por versão).
+
+O agente usa `reasoning_effort="low"` na geração inicial de SQL, inclusive
+no streaming. Com GPT-6 Luna, reparo e síntese continuam sem esforço explícito.
+Na [etapa 4.1.1](eval/ETAPA_4_1_1.md), a mediana caiu de 6,30 s para 4,92 s
+e o custo estimado por mil perguntas caiu de US$ 0,6222 para US$ 0,5106.
+Foram 795 acertos em 816 turnos, contra 798 antes. A diferença de acurácia
+foi inconclusiva. Os dois modos acertaram todos os 198 turnos de controle.
 
 ```bash
 # Testes locais sem chamadas pagas

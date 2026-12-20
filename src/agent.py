@@ -462,7 +462,7 @@ class TextToSQLAgent:
             messages=[{"role": "user", "content": user}],
             schema=schema,
             schema_name="geracao_sql",
-            reasoning_effort="medium",
+            reasoning_effort="low",
         )
 
     def repair_sql(

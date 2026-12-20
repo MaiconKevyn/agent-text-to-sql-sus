@@ -20,6 +20,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+O [teste condicional](REGRAS_LUNA.md) nos mesmos 1.200 SQLs do Luna detectou 1 de 27 erros e gerou 57 falsos positivos. Nos 529 turnos sem cobertura das regras, o Decisions acrescentou 54 falsos positivos e nenhuma detecção. Os [objetivos do CBMS 2027](OBJETIVOS_CBMS.md) separam o efeito no roteamento, no esclarecimento e na resposta final.
+
 O [teste cego do Decisions](DECISIONS_LUNA.md) sinalizou 7 dos 27 erros e 223 dos 1.173 acertos do Luna. Com precisão de 3,04%, o alerta não aciona reparos no chat.
 
 A [avaliação completa em Flex](TERRA_LUNA_400.md) registrou 1.173/1.200 acertos do Luna e 1.175/1.200 do Terra. O ganho de acurácia é incerto e o Terra custou 7,10 vezes mais. O Luna continua como padrão.

@@ -1,0 +1,12 @@
+{
+  "duckdb": "1.5.5",
+  "hashes": {
+    "regras_semanticas.py": "92ca6eb27bde5e7d9fd18cfd9959e38617dcffba24e48ffc665b5b5afb08edb8",
+    "regras_luna.py": "8f7531e55a266a5677abb405a809b99d3aaaa5c7097b4a03ef5011509a18c708",
+    "results/decisions_luna/config.json": "302f7ac5d1c79314129adb5455483831267aca971899baf28832568cf036418d",
+    "results/decisions_luna/selo.json": "78dc30402da93a26daea37246c5f45d0c082c6d308c4ac7c0da284b22a95a2cc",
+    "results/decisions_luna/turnos.csv": "18ddfeda69700488d029d87f39b86399e01fffef4839afb4d732495bf8d2e38e"
+  },
+  "fallback": "incerto",
+  "new_api_calls": 0
+}

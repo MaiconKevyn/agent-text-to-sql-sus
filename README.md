@@ -765,9 +765,9 @@ descartáveis.
 
 **[When Should Healthcare Text-to-SQL Agents Use Decision Models? An Empirical Study on Brazilian Public Health Data](paper/main.pdf)** · [Protocolo 6.2](eval/ETAPA_6_2.md) · [LaTeX](paper/main.tex) · [BibTeX](paper/references.bib) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
 
-O manuscrito parte de erros observados no CBMS 2026 e da avaliação geográfica do SIH/SUS. O estudo proposto compara regras, OpenAI Decisions e TypeSafe Jev para verificar o SQL antes da execução. Queremos medir se o verificador distingue consultas corretas de alterações semânticas e se agir sobre o alerta melhora a resposta entregue ao usuário.
+Queremos identificar em quais decisões um modelo melhora o agente de consulta ao SIH/SUS. Medimos tempo e acerto ao rotear pedidos, interrupções ao esclarecer locais e alertas adicionais ao verificar SQL. O teste de reparo precisa mostrar quantas respostas foram corrigidas, quantas pioraram e a que custo.
 
-A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. A [etapa 6.3](eval/ETAPA_6_3.md) derivou [372 pares de SQL](eval/pares_63.yaml) das 400 perguntas. As duas consultas de cada par executaram no DuckDB com resultados diferentes. A revisão humana independente está pendente. As 400 perguntas continuam na comparação dos agentes. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. As comparações entre verificadores ainda não foram executadas.
+A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL aceitos em 1.200 turnos. A [etapa 6.3](eval/ETAPA_6_3.md) derivou [372 pares de SQL](eval/pares_63.yaml) das 400 perguntas. As duas consultas de cada par executaram no DuckDB com resultados diferentes. A revisão humana independente está pendente. As 400 perguntas continuam na comparação dos agentes. Os 23 casos de comportamento e os 90 geográficos serão avaliados separadamente. A meta de coleta é de 180 perguntas inéditas para o controle cego. A comparação confirmatória entre verificadores em pares inéditos permanece planejada.
 
 No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Na [revisão em lote 6.5](eval/ETAPA_6_5.md), os mesmos juízes concordaram em 658/734 vereditos comparáveis e confirmaram integralmente 217/372 pares da v3.1. Dez SQLs ficaram sem dois pareceres válidos. Na [etapa 6.6](eval/ETAPA_6_6.md), com glossário ampliado e critérios de classe revisados, a confirmação passou para 283/372 (94 ganhos e 28 perdas). Os modelos identificaram os três desvios de preenchimento antes aceitos por ambos. A meta de 80% continua pendente. Os rótulos seguem provisórios até a revisão humana.
 
@@ -799,6 +799,8 @@ A [baseline da etapa 5.5](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e
 A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
+
+O [teste condicional](eval/REGRAS_LUNA.md) nos mesmos 1.200 SQLs do Luna detectou 1 de 27 erros e gerou 57 falsos positivos. Nos 529 turnos sem cobertura das regras, o Decisions acrescentou 54 falsos positivos e nenhuma detecção. Os [objetivos do CBMS 2027](eval/OBJETIVOS_CBMS.md) separam o efeito no roteamento, no esclarecimento e na resposta final.
 
 O [teste cego do Decisions](eval/DECISIONS_LUNA.md) sinalizou 7 dos 27 erros e 223 dos 1.173 acertos do Luna. Com precisão de 3,04%, o alerta não aciona reparos no chat.
 

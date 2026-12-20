@@ -1,5 +1,7 @@
 # Avaliação do SIHRD9
 
+Para consultar a cobertura da base e as limitações conhecidas dos gabaritos, veja o [perfil do SIHRD9](auditoria/PERFIL.md) e a [auditoria das 338 perguntas](auditoria/README.md).
+
 Execute os comandos na raiz do repositório, após [configurar o projeto](../README.md#começar-em-5-minutos). O caminho mais curto para verificar uma alteração é rodar os testes locais e validar os gabaritos no banco. A validação não chama o modelo.
 
 | Conjunto | Consultas | Recusas | Esclarecimentos | Finalidade |
@@ -76,3 +78,7 @@ comparou o esforço implícito da versão `dadd863` com `low` explícito, agora
 padrão na geração inicial. Os seletores e os executores experimentais foram
 retirados. Os relatórios preservam os resultados e os hashes históricos.
 Para medir o agente atual, use os comandos de `eval.run_eval` acima.
+
+## Geografia e artigo CBMS
+
+A [etapa 4.2](ETAPA_4_2.md) acrescentou [90 cenários](geografia_42.yaml) aos 338 anteriores. O [artigo](../paper/main.pdf) usa as três rodadas pareadas, com 3.852 turnos. Os [resultados por turno](results/etapa_42/turnos.csv), [agregados](results/etapa_42/rodadas.csv) e [intervalos](results/etapa_42/intervalos.csv) correspondem ao [filtro original](results/etapa_42/snapshot_inicial/src/geography.py) identificado no [manifesto](results/etapa_42/config.json). O [reteste dirigido](results/etapa_42/correcao.csv) usou o filtro corrigido. Para executar a versão atual em uma pasta nova, siga o [protocolo](ETAPA_4_2.md#protocolo-e-reprodução). Os arquivos brutos necessários ao sumarizador ficam apenas na máquina da execução.

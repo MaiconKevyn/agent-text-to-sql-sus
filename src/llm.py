@@ -57,6 +57,38 @@ def client() -> OpenAI:
     return _client
 
 
+def decide(pedido: str, pergunta: dict, limiar: float) -> str | None:
+    """Uma escolha fechada. O chamador decide como tratar a ausência de sinal."""
+    inicio = perf_counter()
+    dados = {}
+    alvo = confianca = None
+    try:
+        dados = (
+            client()
+            .with_options(timeout=2.0, max_retries=0)
+            .post(
+                "/decisions",
+                cast_to=dict[str, Any],
+                body={"model": "gpt-6-luna", "input": pedido, "questions": [pergunta]},
+            )
+        )
+        (resposta,) = dados["answers"]
+        if resposta["name"] != pergunta["name"] or resposta["type"] != "choice":
+            return None
+        if resposta["choice"] not in {c["value"] for c in pergunta["choices"]}:
+            return None
+        valor = resposta["confidence"]
+        if type(valor) not in (float, int) or not 0 <= valor <= 1:
+            return None
+        alvo, confianca = resposta["choice"], valor
+        return alvo if confianca >= limiar else None
+    except Exception:
+        return None
+    finally:
+        if telemetry.collecting():
+            telemetry.record_decision(dados, inicio, alvo, confianca)
+
+
 def _parametros(
     model: str, system: str, messages: list[dict[str, str]], reasoning_effort: str | None,
     schema: dict[str, Any] | None = None, schema_name: str = "resposta",

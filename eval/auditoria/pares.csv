@@ -1,0 +1,66 @@
+id_a,id_b,classe,motivo,texto_igual,sql_igual,molde_igual,resultado_igual,jaccard,nivel_a,nivel_b
+agg_valor_total,gt_gt053,duplicidade,Mesmo gasto total em toda a base.,0,0,0,1,0.636,facil,facil
+agg_media_permanencia,gt_gt017,duplicidade,Mesma média de DIAS_PERM na precisão avaliada.,0,0,0,1,0.25,facil,facil
+temp_internacoes_2020,gt_gt036,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.6,facil,media
+temp_serie_anual,gt_gt066,contrato,Mesmo total anual. Só o primeiro exige ordem e ressalva sobre 2025.,0,0,0,1,0.312,media,media
+demo_idade_media_por_sexo,gt_gt033,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.778,media,facil
+demo_idade_media_por_sexo,gt_gt176,duplicidade,Mesma média por sexo na precisão avaliada.,0,0,0,1,0.889,media,media
+cid_pneumonia_categoria,cid_categoria_j18_completa,relacionados,Código específico e categoria.,0,0,0,0,0.125,media,dificil
+cid_pneumonia_categoria,gt_gt140,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.125,media,facil
+cid_categoria_j18_completa,gt_gt142,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.091,dificil,facil
+cid_categoria_j18_completa,gt_gt143,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.083,dificil,facil
+cid_categoria_j18_completa,gt_gt144,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.083,dificil,facil
+cid_infarto_2023,gt_gt144,relacionados,Períodos diferentes.,0,0,0,0,0.636,dificil,facil
+cid_por_capitulo,gt_gt174,contrato,Mesmos totais por capítulo. Só o segundo exige ranking.,0,0,0,1,0.29,media,media
+proc_top5,gt_gt068,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.864,media,media
+proc_top5,gt_gt131,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.8,media,dificil
+proc_top5,gt_gt199,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.741,media,media
+geo_por_uf,dq_sp_subrepresentado,contrato,Mesmo SQL com DF. Só o segundo pontua ordem.,0,1,1,1,0.577,media,dificil
+geo_top10_municipios,gt_gt051,duplicidade,Mesmo top 10 de residência com cadastro. Permutação das colunas.,0,0,0,1,0.739,media,media
+uti_total,gt_gt007,duplicidade,Mesmo total com MARCA_UTI > 0.,0,0,1,1,0.1,media,facil
+dq_gestacao_risco,gt_gt194,relacionados,Mesma limitação de GESTRISCO em total e série.,0,0,0,0,0.211,dificil,media
+trap_cnes_distintos,gt_gt005,coincidência,Todos os 7.071 CNES do cadastro têm internação.,0,0,0,1,0.091,media,facil
+gt_gt006,gt_gt162,coincidência,5.570 municípios com indicadores e 5.570 com coordenadas. Critérios diferentes.,0,0,0,1,0.167,facil,facil
+gt_gt011,gt_gt167,coincidência,22.168 internações com vínculo e com ocupação. Campos diferentes.,0,0,0,1,0.182,media,facil
+gt_gt013,gt_gt030,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.714,facil,facil
+gt_gt013,gt_gt135,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.714,facil,facil
+gt_gt019,gt_gt051,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.846,media,media
+gt_gt019,gt_gt088,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.733,media,dificil
+gt_gt030,gt_gt135,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.714,facil,facil
+gt_gt032,gt_gt102,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.75,facil,facil
+gt_gt039,gt_gt048,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.739,media,media
+gt_gt040,gt_gt189,relacionados,Médias simples de indicadores municipais diferentes.,0,0,0,0,0.455,facil,media
+gt_gt051,gt_gt088,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.852,media,dificil
+gt_gt057,gt_gt059,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.75,facil,facil
+gt_gt057,gt_gt159,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.077,facil,facil
+gt_gt057,gt_gt166,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.0,facil,facil
+gt_gt057,c24_cid_discordante,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.0,facil,
+gt_gt067,gt_gt106,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.7,media,media
+gt_gt068,gt_gt079,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.7,media,dificil
+gt_gt068,gt_gt131,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.769,media,dificil
+gt_gt072,gt_gt075,relacionados,Internações e mortes por UF.,0,0,0,0,0.276,media,media
+gt_gt081,gt_gt227,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.892,dificil,dificil
+gt_gt116,gt_gt127,relacionados,Crescimento e queda.,0,0,0,0,0.826,dificil,dificil
+gt_gt122,gt_gt226,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.707,dificil,dificil
+gt_gt131,gt_gt199,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.733,dificil,media
+gt_gt132,gt_gt221,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.75,dificil,dificil
+gt_gt135,gt_gt136,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.571,facil,facil
+gt_gt142,gt_gt143,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.455,facil,facil
+gt_gt142,gt_gt144,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.455,facil,facil
+gt_gt143,gt_gt144,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.385,facil,facil
+gt_gt145,gt_gt146,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.75,facil,facil
+gt_gt145,gt_gt147,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.154,facil,facil
+gt_gt146,gt_gt147,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.154,facil,facil
+gt_gt154,gt_gt155,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.714,facil,facil
+gt_gt159,gt_gt166,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.071,facil,facil
+gt_gt159,c24_cid_discordante,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.095,facil,
+gt_gt166,c24_cid_discordante,coincidência,Zero em medidas ou recortes distintos.,0,0,0,1,0.043,facil,
+gt_gt171,gt_gt193,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.852,media,media
+gt_gt174,gt_gt198,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.806,media,media
+gt_gt181,gt_gt196,molde SQL,Estrutura próxima após remover literais e aliases. Preservar a diferença de filtro ou limite.,0,0,1,0,0.565,media,media
+gt_gt183,gt_gt195,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.75,media,media
+gt_gt185,gt_gt186,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.786,media,media
+gt_gt213,gt_gt225,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.714,dificil,dificil
+gt_gt223,gt_gt224,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.776,dificil,dificil
+ctrl_df,c24_fora_df,texto próximo,"Vocabulário compartilhado com diferença de medida, população ou agrupamento.",0,0,0,0,0.706,,
+c24_procedimentos,c32_repetido,relacionados,"Múltiplas linhas da AIH, períodos e idades diferentes.",0,0,0,0,0.237,,

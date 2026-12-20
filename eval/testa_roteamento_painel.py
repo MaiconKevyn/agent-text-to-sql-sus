@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from eval.painel_31 import casos
 from eval.piloto_decisions import PAINEL
 from eval.scoring import normalize
-from src import api, config, telemetry
+from src import api, config, llm, telemetry
 from src.paineis import rotear, routes
 
 
@@ -31,7 +31,7 @@ def resposta(alvo, confianca=0.9):
 
 class RoteamentoPainel(TestCase):
     def setUp(self):
-        self.cliente = self.enterContext(patch.object(rotear, "client"))
+        self.cliente = self.enterContext(patch.object(llm, "client"))
         self.post = self.cliente.return_value.with_options.return_value.post
         self.chat = self.enterContext(
             patch.object(

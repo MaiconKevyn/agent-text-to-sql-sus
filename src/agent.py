@@ -18,6 +18,7 @@ from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
+from .geography import should_clarify
 from .llm import SQL_SCHEMA, SQL_SCHEMA_COM_HISTORICO, complete, complete_streaming
 from .schema_context import build_schema_prompt, capability_notes
 from .telemetry import timed
@@ -387,7 +388,8 @@ def _format_rows(res: QueryResult, max_rows: int) -> str:
 
 
 class TextToSQLAgent:
-    def __init__(self, db: Database | None = None):
+    def __init__(self, db: Database | None = None, *, geography: str = "current"):
+        self.geography = geography
         self.db = db or Database()
         self._system = SQL_SYSTEM_PROMPT.format(
             schema=build_schema_prompt(), capabilities=capability_notes()
@@ -440,6 +442,8 @@ class TextToSQLAgent:
         history: list[Turn] | None = None,
         contexto_tema: str = "",
     ) -> dict:
+        if not history and not contexto_tema and should_clarify(self.geography, question, hints):
+            return {"esclarecer_geografia": True, "answerable": False, "sql": "", "atalho": self.geography}
         user = f"Pergunta: {question}"
         if hints:
             user += f"\n\n{hints}"
@@ -688,7 +692,7 @@ class TextToSQLAgent:
         dt_gen = round(time.perf_counter() - t2, 3)
         yield rastro(
             "gerar-sql",
-            "Plano devolvido pelo modelo",
+            "Esclarecimento antecipado" if plan.get("atalho") else "Plano devolvido pelo modelo",
             json.dumps(plan, ensure_ascii=False, indent=2),
             "json",
             elapsed=dt_gen,

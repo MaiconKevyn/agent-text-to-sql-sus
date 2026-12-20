@@ -1,0 +1,225 @@
+% CBMS 2027 | Regular paper | Draft 1
+% Confirm authors, affiliations, contacts, ethics review, data terms,
+% AI disclosure and the final conference template before submission.
+\RequirePackage{iftex}
+\ifXeTeX\RequirePackage[T1]{fontenc}\fi
+\documentclass[conference]{IEEEtran}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\usepackage{amsmath,booktabs,cite,tikz,url}
+\usepackage[hidelinks,pdftitle={Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions}]{hyperref}
+\definecolor{homecolor}{HTML}{175E75}
+\definecolor{carecolor}{HTML}{923D1D}
+\newcommand{\model}{\texttt{gpt-6-luna}}
+\title{Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions}
+\author{\IEEEauthorblockN{Working draft for CBMS 2027}
+\IEEEauthorblockA{Author names, affiliations and contact details pending confirmation}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A request for admissions in a city can refer to residents treated anywhere or to patients treated in the city's hospitals. We measured how often these definitions disagree and tested when a Portuguese text-to-SQL agent should ask the user to choose. Across 211,824,495 Brazilian hospital admissions, 31.94\% had different municipalities of residence and care after harmonizing Federal District codes. We compared clarification during SQL planning with two earlier interventions, local rules and a binary model applied to rule-selected questions. Three paired rounds covered 90 synthetic geographic scenarios and 338 previously evaluated questions. On ambiguous scenarios, median first-response time fell from 2.529 seconds to 0.009 seconds with rules and 0.353 seconds with model confirmation. On the full geographic set, estimated model cost fell by 28.5\% and 24.2\%, respectively. Neither intervention showed a clear improvement in overall geographic task accuracy. In the earlier sets, the interventions prematurely interrupted 15 and 6 of 993 turns that needed no clarification. These errors show why evaluation must include the burden of unnecessary questions.
+\end{abstract}
+\begin{IEEEkeywords}
+text-to-SQL, hospital admissions, health information systems, geographic attribution, clarification, Portuguese
+\end{IEEEkeywords}
+
+\section{Introduction}
+Consider a question in Portuguese from our evaluation set, \emph{“Quantas internações com diagnóstico principal J189 em Salvador em 2021?”} A health planner may want the volume of care delivered in Salvador. A municipal epidemiologist may want admissions among Salvador residents, including those treated elsewhere. Either reading yields executable SQL. The user has supplied a city, a year and a diagnosis, yet one choice still determines who enters the count.
+
+Brazil's Hospital Information System (SIH/SUS) makes this distinction explicit. The public DATASUS interface offers separate tabulations by place of residence and place of hospitalization~\cite{datasus}. Analyses of flows between municipalities have used these two locations to characterize hospital referral networks~\cite{oliveira}. A conversational interface can hide the same distinction behind a short preposition. A plausible number and a successful query offer little assurance that the agent chose the intended population.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \draw[homecolor,fill=homecolor!9,thick] (-1.15,0) circle (1.78);
+  \draw[carecolor,fill=carecolor!10,fill opacity=.60,thick] (1.15,0) circle (1.78);
+  \node[homecolor,font=\small\bfseries] at (-1.85,2.10) {Residents (414)};
+  \node[carecolor,font=\small\bfseries] at (1.85,2.10) {Treated locally (438)};
+  \node[align=center] at (-1.74,0) {\large\bfseries 110\\[2pt]Treated\\elsewhere};
+  \node[align=center] at (0,0) {\large\bfseries 304\\[2pt]Both};
+  \node[align=center] at (1.74,0) {\large\bfseries 134\\[2pt]Live\\elsewhere};
+\end{tikzpicture}
+\caption{Admissions attributed to Salvador, Brazil, by either definition. Discharges in 2021 with principal diagnosis J189. Counts refer to admissions. Circle areas are schematic.}
+\label{fig:salvador}
+\end{figure}
+
+In our extract, the two queries return 414 and 438 admissions (Fig.~\ref{fig:salvador}). Their difference of 24 conceals a larger change in membership. Of 548 admissions selected by either query, 244 (44.5\%) belong to only one set. Even close totals can represent substantially different populations.
+
+We ask two questions. How often do the recorded locations disagree across the extract? Can the agent request clarification before generating a SQL plan without interrupting questions it can already answer? We pair a database audit with an experiment that measures the user-visible action, agreement with reference query results, elapsed time and model cost. A separate error analysis examines the Portuguese words that caused incorrect interruptions.
+
+\section{Related Work}
+AmbiQT studies text-to-SQL questions with two plausible SQL interpretations~\cite{ambiqt}. In our setting both interpretations can use the same diagnosis, date and aggregation. They differ in the path from an admission to a municipality. Asking the user to choose makes this difference visible before any count is displayed.
+
+Interactive semantic parsing treats user feedback as part of the decision process~\cite{misp}. CoSQL studies database queries in conversation~\cite{cosql}, and PRACTIQ includes both ambiguous and unanswerable requests~\cite{practiq}. The latter distinction matters for hospital data. A missing geographic perspective is recoverable in a follow-up. A request for longitudinal outcomes cannot be resolved by asking where the patient lived if the database lacks a longitudinal identifier.
+
+EHRSQL 2024 examines reliable text-to-SQL and abstention for electronic health records~\cite{ehrsql}. Our task concerns aggregate queries over administrative records. We isolate the point at which the system decides to clarify and measure unnecessary interruptions alongside correct clarifications. We also distinguish result agreement on one database from semantic equivalence across possible databases, following work on test-suite evaluation~\cite{zhong}.
+
+\section{Data and Methods}
+\subsection{Attributing an admission to a municipality}
+We used SIHRD9, a local DuckDB extract of SIH/SUS covering 2008--2025. Coverage at the end of 2025 is partial. The unit of analysis is a hospital admission authorization (AIH). The same person may contribute multiple admissions. The available tables do not provide a stable person identifier for measuring individual readmission.
+
+For each admission $i$, we obtained the residence code $r_i$ from \texttt{internacao.MUNIC\_RES}. We obtained the facility code $f_i$ from \texttt{hospital.MUNIC\_MOV} by joining on the facility identifier \texttt{CNES}. We retained all admissions with a left join and checked the row count and completeness of both codes against the admission table. This also avoided dropping administrative codes absent from the municipality lookup table. We used the facility mapping in the extract, without reconstructing historical changes of address.
+
+Let $h$ map all codes with Federal District prefix 53 to Brasília and leave other codes unchanged. We measured the fraction of admissions with discordant municipal attribution as
+\begin{equation}
+ D = \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}\{h(r_i)\ne h(f_i)\}.
+\end{equation}
+We also compared the two-digit state prefixes. For Fig.~\ref{fig:salvador}, we held the discharge year and principal diagnosis fixed and tested each code for equality to 292740, Salvador's six-digit code in the extract. This example illustrates membership changes for one benchmark question. We selected it after the experiment.
+
+\subsection{The Portuguese query agent}
+The agent links text to candidate values in the local database and supplies the planner with these hints, the curated dictionary for 22 tables and recent conversational context. The planner returns a structured action. It can propose SQL, request clarification or decline a request outside the available data. SQL passes through statement and indicator checks and a database query plan check before read-only execution. Validation or execution failures can trigger up to two repairs. Simple eligible results are rendered locally. Other results use a model to summarize the query and a limited set of returned rows.
+
+All variants used OpenAI \model{} with low reasoning effort for initial SQL planning and the same full schema context. The variants shared the clarification text, translated here as “Do you mean the patient's place of residence or the place of admission (the hospital's municipality)?” The agent retains the pending question for the next turn. A request that specifies both locations can require both predicates, for example residents of one city treated outside it.
+
+\subsection{When to ask}
+\textbf{A. Planner.} The default agent invokes the planner for every question. The planner can ask for clarification without executing its own analytical query.
+
+\textbf{B. Local rules.} After value linking, a filter checks for an admission-related measure and a territorial cue. Examples include a municipality name returned by linking, a state abbreviation or a request for grouping by region. The filter excludes explicit residence or facility wording, unsupported years and selected requests beyond the scope of the data. If the question passes, the agent immediately asks for clarification. Otherwise it uses A.
+
+\textbf{C. Model confirmation.} The same filter selects candidates. A binary call to the OpenAI Decisions endpoint receives the question and a choice between asking and continuing. Only an explicit request to clarify with a reported confidence of at least 0.65 triggers the early question. Other choices, lower confidence, malformed replies and timeouts return control to A. The call has a two-second timeout and no retry. The threshold is an engineering setting. We did not calibrate the score as a probability.
+
+Both interventions bypass the filter when conversation history or investigation context is present. They can change when a question is asked but cannot choose residence or facility on the user's behalf. Since C sees only candidates selected by B, it cannot recover a missed candidate before planning.
+
+\section{Evaluation}
+\subsection{Questions and reference actions}
+Table~\ref{tab:sets} separates the new geographic scenarios from the earlier evaluation material. The 90 synthetic questions were developed alongside the rules. We checked for normalized literal overlap with prior sets and prompt examples. None was found for the new set. This check cannot establish independent validation. One development question also appears as a prompt example.
+
+\begin{table}[t]
+\caption{Portuguese scenarios by expected final action}
+\label{tab:sets}
+\centering\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Set & SQL & Clarify & Decline & Total\\
+\midrule
+Geographic & 50 & 30 & 10 & 90\\
+Development & 266 & 0 & 6 & 272\\
+Earlier controls & 49 & 7 & 10 & 66\\
+\midrule
+Total & 365 & 37 & 26 & 428\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The new set includes 30 ambiguous requests, ten explicit residence questions, ten explicit facility questions, six combining both locations, five national queries, five registry queries and ten unsupported requests. Fourteen further scenarios supply a scripted history. Six respond to a clarification and eight retain or change filters. Only the final turn is scored. The development and control sets had been used in earlier experiments. We retained their original labels to expose regressions.
+
+We froze reference results before model evaluation. The 50 new reference queries were cross-checked with alternative formulations. The earlier 315 reference queries were checked against stored results. A correct turn requires the expected action. For SQL, the returned result must also agree with the reference, including row multiplicity, configured numeric precision and ordering where specified. Extra columns can be accepted. The evaluator checks selected required caveats. It verifies that a clarification uses the prescribed message and emits no SQL. This score does not capture every claim in the final prose.
+
+\subsection{Paired runs and measures}
+Each of the 428 scenarios ran once per variant in each of three rounds, giving 3,852 scored turns. We shuffled scenario order within rounds and rotated variant order within each scenario so each variant occupied each position once. Eight workers shared the local database. Each variant executed independently, including when it followed the same planner path.
+
+We recorded elapsed wall time from agent entry to final response, including linking, model calls, execution and repair as applicable. For an ambiguous question the endpoint is the first response, usually a clarification. User response time and subsequent turns are outside this interval. We estimated API cost from recorded tokens, including cache reads and writes, confirmation calls, fallback, repairs and synthesis. All paired observations had complete cost estimates. Dollar amounts exclude local computing and human effort.
+
+We computed paired differences against A using 2,000 bootstrap samples of scenario identifiers within each set. Resampling preserved the three repetitions and the paired variants. We report percentile 95\% intervals. These exploratory intervals describe variation across the sampled scenarios. They do not account for selection of scenarios, changes in provider load or multiple comparisons.
+
+\section{Results}
+\subsection{Geographic disagreement}
+The facility join retained all 211,824,495 admissions, with both codes present for every row. Raw codes differed for 69,221,753 admissions. Harmonization within the Federal District reduced this count to 67,653,575 ($D=31.94\%$). State prefixes differed for 2,690,649 admissions (1.27\%). Most municipal differences therefore occurred within a state. These figures quantify disagreement between recorded fields. They do not estimate how frequently users ask ambiguous questions.
+
+\begin{table}[t]
+\caption{Geographic evaluation across three rounds. Time in seconds and estimated USD per 1,000 turns.}
+\label{tab:geo}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Variant & Correct & Mean & Median & 95th pct. & USD\\
+\midrule
+\multicolumn{6}{l}{\emph{All 90 geographic scenarios, 270 turns per variant}}\\
+A. Planner & 264 & 3.44 & 3.092 & 5.84 & 0.2923\\
+B. Local & 267 & 2.86 & 2.966 & 5.41 & 0.2091\\
+C. Confirm & 265 & 2.91 & 3.012 & 4.84 & 0.2217\\
+\midrule
+\multicolumn{6}{l}{\emph{Ambiguous subset, 90 turns per variant}}\\
+A. Planner & 89 & 2.73 & 2.529 & 3.51 & 0.2551\\
+B. Local & 90 & 1.08 & 0.009 & 3.08 & 0.0168\\
+C. Confirm & 90 & 1.01 & 0.353 & 3.76 & 0.0582\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What early clarification saved}
+The local filter recognized 28 of the 30 ambiguous scenarios in each round. It missed two references to the states of Ceará and Pará without a geographic qualifier. The planner handled all six missed turns correctly in B and C. For the 84 candidates, B asked immediately. C asked early on 75 turns and returned nine low-confidence decisions to the planner. The baseline asked correctly on 89 of 90 ambiguous turns.
+
+Table~\ref{tab:geo} shows the effect of avoiding a plan. On ambiguous scenarios, the paired median difference from A was $-2.52$ seconds for B (95\% interval $[-2.66,-2.45]$) and $-2.18$ seconds for C ($[-2.34,-1.96]$). The mean for B was substantially higher than its median. One value-linking stage took 57.42 seconds under concurrent load. Early clarification still depends on that stage.
+
+Across all 90 geographic scenarios, accuracy was 97.78\% for A, 98.89\% for B and 98.15\% for C. The differences from A were $+1.11$ percentage points for B ($[-0.37,2.96]$) and $+0.37$ for C ($[-0.74,1.85]$). Both intervals include zero. The corresponding intervals for median latency also included zero. C reduced the 95th percentile by 1.00 second ($[-1.80,-0.19]$).
+
+The estimated cost per 1,000 geographic turns fell by USD 0.0832 with B (28.5\%) and USD 0.0706 with C (24.2\%). The paired intervals for the savings were USD 0.0577--0.1105 and USD 0.0465--0.0966. The geographic set deliberately assigns one third of its scenarios to clarification. Applying these percentages to normal traffic would assume the same mix.
+
+\subsection{What the accuracy score conceals}
+Of 150 geographic turns requiring SQL, 147 matched reference results in A, 147 in B and 146 in C. The variants correctly declined 28, 30 and 29 of the 30 unsupported turns, respectively. On the 180 turns that did not require clarification, A asked five unnecessary questions, B asked three and C asked five. All arose during planning. Neither early intervention interrupted a clear case in this set. Differences on identical planner paths can arise from independent model calls.
+
+\begin{table}[t]
+\caption{Previously evaluated scenarios. Early errors count premature clarifications on turns requiring SQL or refusal.}
+\label{tab:prior}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Set & Variant & Correct & Early errors & Median (s) & USD/1k\\
+\midrule
+Development & A & 799/816 & 0 & 5.26 & 0.5169\\
+& B & 792/816 & 6 & 5.29 & 0.5175\\
+& C & 796/816 & 3 & 5.43 & 0.5258\\
+\midrule
+Controls & A & 198/198 & 0 & 3.58 & 0.3372\\
+& B & 189/198 & 9 & 3.55 & 0.2998\\
+& C & 195/198 & 3 & 3.58 & 0.3110\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unnecessary interruptions on earlier questions}
+The earlier sets reveal a different failure pattern (Table~\ref{tab:prior}). Of 993 turns requiring SQL or refusal, B interrupted 15 (1.51\%) and C interrupted six (0.60\%) before planning. All nine errors by B and all three errors by C on the controls were premature clarifications. Relative to A, both variants cost less on controls, in part because these incorrect interruptions also avoided model calls. The development set contained no required clarifications. Neither intervention reduced its observed median time or mean cost.
+
+Inspection identified a collision between lexical normalization and place names. Removing accents and case makes \emph{março} (March) match Marco, a municipality. Similarly, \emph{passagem pela UTI} (an intensive care stay) can activate the municipality Passagem. A request for a municipal infant mortality indicator had its own geographic definition, independent of the admission table.
+
+We subsequently required original spelling for a municipality inferred solely from linked names and excluded registry and infant mortality requests from the early path. We repeated the five affected questions three times per variant. All 45 turns passed. These questions informed the correction. The retest offers no independent estimate of performance on new questions. All main tables report the original experiment.
+
+\section{Discussion}
+Using the facility count to estimate admissions among Salvador residents in Fig.~\ref{fig:salvador} would include 134 admissions from other cities and omit 110 among residents. Recognizing that error in SQL requires understanding the facility join. A clarification expresses the same choice in familiar terms.
+
+The local filter saved a generation step on most ambiguous requests. Model confirmation rejected some spurious matches but required another network call. Neither method improved observed development latency. We retain planner-based clarification as the default.
+
+A prospective study should measure ambiguity in independently written Portuguese requests. With rules fixed in advance, it should track abandoned tasks and time to a correct answer, including the user's response to unnecessary questions.
+
+\subsection{Limitations}
+The synthetic scenarios were developed with the rules. Earlier sets include related intents. A subsequent database check reproduced 364 of 365 SQL references. A development query rounded mortality rates before ranking municipalities. Ariranha and Senador José Bento tied at 7.99\% for the tenth position. All three variants failed this case in all three rounds against the frozen reference. Excluding it gives 799, 792 and 796 correct turns out of 813 for A, B and C, preserving their order. The audit also identified ordering issues and a result-limit mismatch. Result agreement on one extract can reward an incorrect query that happens to return the same rows. We have no independent assessment of the clinical usefulness of generated prose. Our findings depend on one schema, language, model, concurrency level and pricing schedule. Administrative records alone cannot explain travel for care.
+
+\subsection{Ethics and reproducibility}
+We used synthetic questions and existing administrative records for this secondary analysis. We recruited no participants. The database remains local. The agent uses an external model service for planning and can send query results for synthesis. The released evaluation materials contain questions, aggregate results and turn metrics. We exclude the admission database from the repository. Before submission, the authors must verify the applicable data terms, the content sent to model services and the need for institutional review. We make no claim of ethics exemption.
+
+The project repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} provides the SQL for the database audit in \path{paper/geography.sql}. The evaluation directory contains all scenario definitions. We archived the original filter, configuration and turn metrics in \path{eval/results/etapa_42/}. The corrected filter is optional.
+
+\section{Conclusion}
+Municipality of residence and municipality of care disagreed in nearly one third of the recorded admissions. Early clarification substantially reduced median response time on ambiguous requests. Its value on mixed workloads depended on how often the system interrupted clear questions. A practical evaluation should measure both outcomes before changing the default behavior.
+
+\section*{Acknowledgment}
+OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario preparation, analysis of aggregate results, drafting all manuscript sections and preparing the figure and tables. Author review and approval are pending.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{datasus}
+Ministério da Saúde, DATASUS, “Produção Hospitalar (SIH/SUS).” [Online]. Available: \url{https://datasus.saude.gov.br/acesso-a-informacao/producao-hospitalar-sih-sus/}
+\bibitem{oliveira}
+E. X. G. de Oliveira, M. S. Carvalho, and C. Travassos, “The territorial basis of the Brazilian National Health System: Mapping hospital networks,” \emph{Cad. Saúde Pública}, vol. 20, no. 2, pp. 386--402, 2004, doi: 10.1590/S0102-311X2004000200006.
+\bibitem{ambiqt}
+A. Bhaskar, T. Tomar, A. Sathe, and S. Sarawagi, “Benchmarking and improving text-to-SQL generation under ambiguity,” in \emph{Proc. EMNLP}, 2023, doi: 10.18653/v1/2023.emnlp-main.436.
+\bibitem{misp}
+Z. Yao, Y. Su, H. Sun, and W.-t. Yih, “Model-based interactive semantic parsing: A unified framework and a text-to-SQL case study,” in \emph{Proc. EMNLP-IJCNLP}, 2019, pp. 5447--5458, doi: 10.18653/v1/D19-1547.
+\bibitem{cosql}
+T. Yu \emph{et al.}, “CoSQL: A conversational text-to-SQL challenge towards cross-domain natural language interfaces to databases,” in \emph{Proc. EMNLP-IJCNLP}, 2019, doi: 10.18653/v1/D19-1204.
+\bibitem{practiq}
+M. Dong \emph{et al.}, “PRACTIQ: A practical conversational text-to-SQL dataset with ambiguous and unanswerable queries,” in \emph{Proc. NAACL}, 2025, doi: 10.18653/v1/2025.naacl-long.13.
+\bibitem{ehrsql}
+G. Lee, S. Kweon, S. Bae, and E. Choi, “Overview of the EHRSQL 2024 shared task on reliable text-to-SQL modeling on electronic health records,” in \emph{Proc. 6th Clinical Natural Language Processing Workshop}, 2024, doi: 10.18653/v1/2024.clinicalnlp-1.62.
+\bibitem{zhong}
+R. Zhong, T. Yu, and D. Klein, “Semantic evaluation for text-to-SQL with distilled test suites,” in \emph{Proc. EMNLP}, 2020, pp. 396--411, doi: 10.18653/v1/2020.emnlp-main.29.
+\end{thebibliography}
+\end{document}

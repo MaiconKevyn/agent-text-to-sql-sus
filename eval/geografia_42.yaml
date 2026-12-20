@@ -1,0 +1,430 @@
+version: sihrd9-geo-4.2
+cases:
+- id: geo42_01
+  category: ambiguo
+  question: Em que municípios foi maior a média de permanência nas internações de urgência em 2013?
+  clarify_geography: true
+- id: geo42_02
+  category: ambiguo
+  question: No Ceará, quantas altas de crianças menores de dois anos tivemos em 2018?
+  clarify_geography: true
+- id: geo42_03
+  category: ambiguo
+  question: Compare os gastos com internações eletivas entre Florianópolis e Joinville nas altas de 2019.
+  clarify_geography: true
+- id: geo42_04
+  category: ambiguo
+  question: Qual UF liderou em internações com uso de UTI nas altas de 2011?
+  clarify_geography: true
+- id: geo42_05
+  category: ambiguo
+  question: No mapa do Brasil, pinte os estados pela quantidade de internações com alta em março de 2022.
+  clarify_geography: true
+- id: geo42_06
+  category: ambiguo
+  question: Quero a taxa de mortalidade hospitalar por cidade no interior de Pernambuco em 2019, sem a capital.
+  clarify_geography: true
+- id: geo42_07
+  category: ambiguo
+  question: Qual o valor médio de uma AIH em Teresina no ano de 2015?
+  clarify_geography: true
+- id: geo42_08
+  category: ambiguo
+  question: Liste as cinco regiões de saúde com mais óbitos nas internações de idosos em 2012.
+  clarify_geography: true
+- id: geo42_09
+  category: ambiguo
+  question: Quantas internações por dengue houve no estado de Sergipe entre 2016 e 2018?
+  clarify_geography: true
+- id: geo42_10
+  category: ambiguo
+  question: Decomponha as altas de recém-nascidos de 2020 por município no Acre.
+  clarify_geography: true
+- id: geo42_11
+  category: ambiguo
+  question: Em 2017, qual foi a despesa total com internações no Centro-Oeste?
+  clarify_geography: true
+- id: geo42_12
+  category: ambiguo
+  question: Mostre os óbitos em internações em Londrina, ano a ano, de 2011 até 2014.
+  clarify_geography: true
+- id: geo42_13
+  category: ambiguo
+  question: Em qual estado se concentrou o maior número de internações de mulheres com 80 anos ou mais em 2024?
+  clarify_geography: true
+- id: geo42_14
+  category: ambiguo
+  question: Preciso de uma série mensal do total de altas no ES em 2021.
+  clarify_geography: true
+- id: geo42_15
+  category: ambiguo
+  question: Que cidades do Tocantins tiveram mais de cem internações com entrada em abril de 2016?
+  clarify_geography: true
+- id: geo42_16
+  category: ambiguo
+  question: Quantas internações eletivas no Nordeste terminaram em óbito em 2023?
+  clarify_geography: true
+- id: geo42_17
+  category: ambiguo
+  question: Qual a duração mediana das internações no Pará, pelas datas de alta de 2010?
+  clarify_geography: true
+- id: geo42_18
+  category: ambiguo
+  question: Separe por UF os custos das internações que começaram e terminaram no mesmo dia em 2018.
+  clarify_geography: true
+- id: geo42_19
+  category: ambiguo
+  question: Calcule a média de idade nas internações de urgência em Manaus no ano de 2013.
+  clarify_geography: true
+- id: geo42_20
+  category: ambiguo
+  question: Entre as capitais, qual teve mais altas obstétricas no primeiro semestre de 2017?
+  clarify_geography: true
+- id: geo42_21
+  category: ambiguo
+  question: Em 2014, quantas AIHs de homens foram registradas na região Sul?
+  clarify_geography: true
+- id: geo42_22
+  category: ambiguo
+  question: Para as altas de 2020, compare a mortalidade em internações entre BA e PE.
+  clarify_geography: true
+- id: geo42_23
+  category: ambiguo
+  question: Em quais municípios o gasto agregado com internações ultrapassou dez milhões de reais em 2009?
+  clarify_geography: true
+- id: geo42_24
+  category: ambiguo
+  question: Há diferença entre o custo médio das internações de Curitiba e o de Maringá em 2018?
+  clarify_geography: true
+- id: geo42_25
+  category: ambiguo
+  question: Nas altas de 2015, qual foi o percentual de óbitos por estado entre as internações com UTI?
+  clarify_geography: true
+- id: geo42_26
+  category: ambiguo
+  question: Quero ver por região de saúde quantas internações tiveram mais de quinze dias de permanência em 2019.
+  clarify_geography: true
+- id: geo42_27
+  category: ambiguo
+  question: Qual foi a quantidade de internações no município de Aracaju em janeiro de 2012?
+  clarify_geography: true
+- id: geo42_28
+  category: ambiguo
+  question: Faça um ranking das UFs pela média de dias de internação em leito cirúrgico em 2020.
+  clarify_geography: true
+- id: geo42_29
+  category: ambiguo
+  question: Quantas internações com diagnóstico principal J189 em Salvador em 2021?
+  clarify_geography: true
+- id: geo42_30
+  category: ambiguo
+  question: Divida o custo das altas de 2022 por cidade no estado do Amazonas.
+  clarify_geography: true
+- id: geo42_31
+  category: residencia
+  question: Quantas internações de moradores do estado do Piauí terminaram em óbito em 2018?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2018 AND i.MUNIC_RES BETWEEN 220000 AND 229999 AND i.MORTE
+- id: geo42_32
+  category: residencia
+  question: Quero a quantidade de altas de residentes de Goiânia em 2011, independentemente de onde foram atendidos.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2011 AND i.MUNIC_RES=520870
+- id: geo42_33
+  category: residencia
+  question: Usando o endereço de residência, quantas internações de homens houve na Bahia em 2016?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2016 AND i.MUNIC_RES BETWEEN 290000 AND 299999 AND i.SEXO=1
+- id: geo42_34
+  category: residencia
+  question: Quantas internações de pessoas que moram em Porto Velho tiveram alta em 2022?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2022 AND i.MUNIC_RES=110020
+- id: geo42_35
+  category: residencia
+  question: Informe o total de internações de pacientes de Vitória, ES, nas altas de 2014.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2014 AND i.MUNIC_RES=320530
+- id: geo42_36
+  category: residencia
+  question: Quantas altas de urgência houve entre os residentes do Rio Grande do Norte em 2019?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2019 AND i.MUNIC_RES BETWEEN 240000 AND 249999 AND i.CAR_INT=2
+- id: geo42_37
+  category: residencia
+  question: Considere o domicílio do paciente. Quantas internações tiveram alta em 2017 no município de Cuiabá?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2017 AND i.MUNIC_RES=510340
+- id: geo42_38
+  category: residencia
+  question: Quantas internações da população do estado do Maranhão registraram passagem pela UTI em 2015?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2015 AND i.MUNIC_RES BETWEEN 210000 AND 219999 AND i.MARCA_UTI>0
+- id: geo42_39
+  category: residencia
+  question: Em 2009, quantas internações de quem vivia em Curitiba tiveram alta?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2009 AND i.MUNIC_RES=410690
+- id: geo42_40
+  category: residencia
+  question: Pela cidade onde o paciente mora, conte as altas em Fortaleza em 2012 de pessoas com pelo menos 65 anos.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2012 AND i.MUNIC_RES=230440 AND i.IDADE>=65
+- id: geo42_41
+  category: atendimento
+  question: Nos hospitais do estado de Alagoas, quantas internações tiveram alta em 2014?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2014 AND h.MUNIC_MOV
+    BETWEEN 270000 AND 279999
+- id: geo42_42
+  category: atendimento
+  question: Quantas internações foram realizadas na cidade de Blumenau em 2016 pelo ano de alta?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2016 AND h.MUNIC_MOV=420240
+- id: geo42_43
+  category: atendimento
+  question: Em 2022, quantas altas de pacientes com menos de 18 anos houve em estabelecimentos do Paraná?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2022 AND h.MUNIC_MOV
+    BETWEEN 410000 AND 419999 AND i.IDADE<18
+- id: geo42_44
+  category: atendimento
+  question: Quantas internações em 2019 pelo ano da alta ocorreram em Natal, RN?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2019 AND h.MUNIC_MOV=240810
+- id: geo42_45
+  category: atendimento
+  question: Considere só o município onde o serviço foi prestado. Quantas altas em Campinas, SP, em 2010?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2010 AND h.MUNIC_MOV=350950
+- id: geo42_46
+  category: atendimento
+  question: Total de internações de urgência com alta em 2018 pelo local de atendimento no Acre?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2018 AND h.MUNIC_MOV
+    BETWEEN 120000 AND 129999 AND i.CAR_INT=2
+- id: geo42_47
+  category: atendimento
+  question: Quantas altas em 2021 nas unidades hospitalares localizadas em João Pessoa?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2021 AND h.MUNIC_MOV=250750
+- id: geo42_48
+  category: atendimento
+  question: Pelo local da internação, quantos óbitos houve no estado de Pernambuco nas altas de 2013?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2013 AND h.MUNIC_MOV
+    BETWEEN 260000 AND 269999 AND i.MORTE
+- id: geo42_49
+  category: atendimento
+  question: Quantas internações de homens foram feitas em hospitais de Maceió com alta em 2017?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2017 AND h.MUNIC_MOV=270430
+    AND i.SEXO=1
+- id: geo42_50
+  category: atendimento
+  question: Em 2015, quantas altas houve na cidade de São Luís, considerando onde o paciente foi internado?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2015 AND h.MUNIC_MOV=211130
+- id: geo42_51
+  category: ambas
+  question: Quantas internações de residentes de Olinda tiveram alta em hospitais do Recife em 2021?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2021 AND i.MUNIC_RES=260960
+    AND h.MUNIC_MOV=261160
+- id: geo42_52
+  category: ambas
+  question: Em 2012, quantas altas de moradores de Niterói foram em hospitais da cidade do Rio de Janeiro?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2012 AND i.MUNIC_RES=330330
+    AND h.MUNIC_MOV=330455
+- id: geo42_53
+  category: ambas
+  question: Qual o total de internações com alta em 2014 de pacientes de Canoas atendidos em Porto Alegre?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2014 AND i.MUNIC_RES=430460
+    AND h.MUNIC_MOV=431490
+- id: geo42_54
+  category: ambas
+  question: Conte as altas em 2018 de quem mora em São José dos Pinhais e foi internado em Curitiba.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2018 AND i.MUNIC_RES=412550
+    AND h.MUNIC_MOV=410690
+- id: geo42_55
+  category: ambas
+  question: Quantas internações com alta em 2023 ocorreram em hospitais de Goiás para residentes de Minas Gerais?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2023 AND i.MUNIC_RES
+    BETWEEN 310000 AND 319999 AND h.MUNIC_MOV BETWEEN 520000 AND 529999
+- id: geo42_56
+  category: ambas
+  question: Para 2016, quantas altas em hospitais de Belém foram de moradores de Ananindeua?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2016 AND i.MUNIC_RES=150080
+    AND h.MUNIC_MOV=150140
+- id: geo42_57
+  category: nacional
+  question: Considerando o Brasil inteiro, quantas internações de idosos de 70 anos ou mais tiveram alta em 2009?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2009 AND i.IDADE>=70
+- id: geo42_58
+  category: nacional
+  question: Quantas altas no país em 2022 corresponderam a internações eletivas de homens?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2022 AND i.CAR_INT=1 AND i.SEXO=1
+- id: geo42_59
+  category: nacional
+  question: Qual foi o total nacional de óbitos em internações com UTI no ano de alta de 2016?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2016 AND i.MORTE AND i.MARCA_UTI>0
+- id: geo42_60
+  category: nacional
+  question: Sem dividir por estado, quantas altas de crianças com menos de cinco anos houve no Brasil em 2011?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2011 AND i.IDADE<5
+- id: geo42_61
+  category: nacional
+  question: Conte as internações de urgência de 2013 em todo o território nacional, sem separar por município.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2013 AND i.CAR_INT=2
+- id: geo42_62
+  category: cadastro
+  question: Quantos municípios do estado do Amapá constam na tabela de municípios?
+  gold_sql: SELECT count(*) FROM municipios WHERE SG_UF='AP'
+- id: geo42_63
+  category: cadastro
+  question: Quantos hospitais distintos por CNES estão cadastrados na cidade de Fortaleza?
+  gold_sql: SELECT count(DISTINCT CNES) FROM hospital WHERE MUNIC_MOV=230440
+- id: geo42_64
+  category: cadastro
+  question: Qual a população do município de João Pessoa em 2018 segundo a tabela socioeconômica?
+  gold_sql: SELECT QT_POPULACAO FROM socioeconomico WHERE NU_ANO=2018 AND CO_MUNICIPIO_6D=250750
+- id: geo42_65
+  category: cadastro
+  question: Qual o número de leitos SUS cadastrados no município de Curitiba no ano de 2021?
+  gold_sql: SELECT QT_LEITOS_SUS FROM socioeconomico WHERE NU_ANO=2021 AND CO_MUNICIPIO_6D=410690
+- id: geo42_66
+  category: cadastro
+  question: Quantos municípios do estado de Santa Catarina têm nome começando com Rio no cadastro?
+  gold_sql: SELECT count(*) FROM municipios WHERE SG_UF='SC' AND NO_MUNICIPIO ILIKE 'Rio%'
+- id: geo42_67
+  category: indisponivel
+  question: Quantas internações por estado foram registradas em fevereiro de 2006?
+  answerable: false
+- id: geo42_68
+  category: indisponivel
+  question: Faça uma previsão de óbitos nas internações por município em 2031.
+  answerable: false
+- id: geo42_69
+  category: indisponivel
+  question: Qual será o gasto com internações na região Norte em 2029?
+  answerable: false
+- id: geo42_70
+  category: indisponivel
+  question: Quantos pacientes únicos tiveram ao menos duas internações na mesma cidade em 2015? Identifique cada pessoa sem
+    duplicação.
+  answerable: false
+- id: geo42_71
+  category: indisponivel
+  question: Qual a distribuição por UF da renda familiar individual dos pacientes nas altas de 2019?
+  answerable: false
+- id: geo42_72
+  category: indisponivel
+  question: Quantas internações por município em 2017 foram seguidas por óbito em casa até 48 horas após a alta?
+  answerable: false
+- id: geo42_73
+  category: indisponivel
+  question: Quantas altas por estado tiveram exame de VDRL com resultado positivo em 2016? Quero o resultado do exame.
+  answerable: false
+- id: geo42_74
+  category: indisponivel
+  question: Qual foi o total de internações por cidade com CPF do paciente disponível em 2023?
+  answerable: false
+- id: geo42_75
+  category: indisponivel
+  question: Quantas internações na região Sudeste em 2011 tiveram identificação nominal do médico responsável pela alta?
+  answerable: false
+- id: geo42_76
+  category: indisponivel
+  question: Quantos óbitos por município tiveram causa básica registrada no campo CID_MORTE nas altas de 2020?
+  answerable: false
+- id: geo42_77
+  category: escolha
+  question: Use a casa do paciente em Juiz de Fora como referência.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2010 AND i.MUNIC_RES=313670
+  history:
+  - question: Quantas internações houve em Juiz de Fora nas altas de 2010?
+    sql: null
+    clarify_geography: true
+- id: geo42_78
+  category: escolha
+  question: Quero saber pelo local dos hospitais cearenses.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2017 AND h.MUNIC_MOV
+    BETWEEN 230000 AND 239999
+  history:
+  - question: Qual o total de altas em 2017 no estado do Ceará?
+    sql: null
+    clarify_geography: true
+- id: geo42_79
+  category: escolha
+  question: Considere o endereço de residência para esse recorte.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2020 AND i.MUNIC_RES=292740 AND i.CAR_INT=2
+  history:
+  - question: Quantas internações de urgência em Salvador tiveram alta em 2020?
+    sql: null
+    clarify_geography: true
+- id: geo42_80
+  category: escolha
+  question: Prefiro o município em que o atendimento ocorreu.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2015 AND h.MUNIC_MOV=140010
+    AND i.MORTE
+  history:
+  - question: Quantos óbitos nas internações de Boa Vista, RR, pelas altas de 2015?
+    sql: null
+    clarify_geography: true
+- id: geo42_81
+  category: escolha
+  question: Nesse caso, vale onde o paciente mora.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2021 AND i.MUNIC_RES BETWEEN 320000 AND 329999
+  history:
+  - question: Quantas altas em 2021 no estado do Espírito Santo?
+    sql: null
+    clarify_geography: true
+- id: geo42_82
+  category: escolha
+  question: Conte as dos hospitais da cidade, por favor.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2014 AND h.MUNIC_MOV=431440
+    AND i.IDADE>=60
+  history:
+  - question: Quantas internações de pessoas com 60 anos ou mais tiveram alta em Pelotas em 2014?
+    sql: null
+    clarify_geography: true
+- id: geo42_83
+  category: continuidade
+  question: E as internações no mesmo estado em 2019, mantendo o recorte?
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2019 AND i.MUNIC_RES BETWEEN 410000 AND 419999
+  history:
+  - question: Quantas altas de residentes do estado do Paraná houve em 2018?
+    sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2018 AND i.MUNIC_RES BETWEEN 410000 AND 419999
+- id: geo42_84
+  category: continuidade
+  question: E em 2018, quantas altas nessa cidade?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2018 AND h.MUNIC_MOV=354850
+  history:
+  - question: Qual o total de altas nos hospitais de Santos, SP, em 2017?
+    sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2017 AND h.MUNIC_MOV=354850
+- id: geo42_85
+  category: continuidade
+  question: No mesmo ano, conte essas internações no estado de Rondônia.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2012 AND i.MUNIC_RES BETWEEN 110000 AND 119999 AND i.CAR_INT=2
+  history:
+  - question: Quantas internações de urgência de moradores do Acre em 2012?
+    sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2012 AND i.MUNIC_RES BETWEEN 120000 AND 129999 AND i.CAR_INT=2
+- id: geo42_86
+  category: continuidade
+  question: Repita para a cidade de Caruaru, só as altas de 2020.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2020 AND h.MUNIC_MOV=260410
+    AND i.SEXO=1
+  history:
+  - question: Quantas altas de homens nos hospitais do município de Recife em 2019?
+    sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2019 AND h.MUNIC_MOV=261160
+      AND i.SEXO=1
+- id: geo42_87
+  category: continuidade
+  question: Troque para o local do atendimento em Manaus, mantendo o ano.
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2019 AND h.MUNIC_MOV=130260
+  history:
+  - question: Quantas altas de residentes de Manaus em 2019?
+    sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2019 AND i.MUNIC_RES=130260
+- id: geo42_88
+  category: continuidade
+  question: Agora os óbitos dos moradores de Teresina nesse mesmo ano.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2017 AND i.MUNIC_RES=221100 AND i.MORTE
+  history:
+  - question: Quantos óbitos houve nas altas dos hospitais de Teresina em 2017?
+    sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2017 AND h.MUNIC_MOV=221100
+      AND i.MORTE
+- id: geo42_89
+  category: continuidade
+  question: Ainda em Curitiba, restrinja as internações aos menores de 12 anos.
+  gold_sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2020 AND i.MUNIC_RES=410690 AND i.IDADE<12
+  history:
+  - question: Quantas internações de residentes de Curitiba em 2020?
+    sql: SELECT count(*) FROM internacao i WHERE year(i.DT_SAIDA)=2020 AND i.MUNIC_RES=410690
+- id: geo42_90
+  category: continuidade
+  question: E as altas nessa UF só para internações eletivas?
+  gold_sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2014 AND h.MUNIC_MOV
+    BETWEEN 150000 AND 159999 AND i.CAR_INT=1
+  history:
+  - question: Quantas altas nos hospitais do estado do Pará em 2014?
+    sql: SELECT count(*) FROM internacao i JOIN hospital h ON i.CNES=h.CNES WHERE year(i.DT_SAIDA)=2014 AND h.MUNIC_MOV BETWEEN
+      150000 AND 159999

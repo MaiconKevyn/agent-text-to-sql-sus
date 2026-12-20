@@ -1,0 +1,339 @@
+id,acao,execucao,alertas,tema,observacao,pares
+agg_total_internacoes,sql,exato,,,,
+agg_total_obitos,sql,exato,,,,
+agg_valor_total,sql,exato,duplicidade,,,gt_gt053
+agg_media_permanencia,sql,exato,duplicidade,,,gt_gt017
+agg_taxa_mortalidade_geral,sql,exato,,,,
+temp_internacoes_2020,sql,exato,,,,gt_gt036
+temp_marco_2021,sql,exato,,,,
+temp_intervalo_2015_2019,sql,exato,,,,
+temp_serie_anual,sql,exato,contrato,,,gt_gt066
+temp_ano_mais_obitos,sql,exato,ordem inócua,,,
+temp_sazonalidade_mensal,sql,exato,,,,
+temp_ano_completo_menor_volume,sql,exato,ordem inócua,,,
+demo_mulheres_2019,sql,exato,literal no prompt,prompt,Exemplo literal. Manter apenas para regressão.,
+demo_por_sexo,sql,exato,,,,
+demo_homens_idosos,sql,exato,,,,
+demo_raca_cor,sql,exato,,,,
+demo_menores_1_ano,sql,exato,,,,
+demo_faixa_etaria,sql,exato,,,,
+demo_idade_media_por_sexo,sql,exato,duplicidade,,,gt_gt033|gt_gt176
+cid_top10_diagnosticos,sql,exato,,,,
+cid_pneumonia_categoria,sql,exato,,,,cid_categoria_j18_completa|gt_gt140
+cid_categoria_j18_completa,sql,exato,,dificuldade,Rótulo difícil em consulta com um prefixo. Separar conhecimento sobre categoria de complexidade estrutural.,cid_pneumonia_categoria|gt_gt142|gt_gt143|gt_gt144
+cid_infarto_2023,sql,exato,,,,gt_gt144
+cid_por_capitulo,sql,exato,contrato,,,gt_gt174
+cid_letalidade_top,sql,exato,,,,
+cid_diabetes_permanencia,sql,exato,,,,
+proc_top5,sql,exato,,,,gt_gt068|gt_gt131|gt_gt199
+proc_partos_cesarea_vs_normal,sql,exato,,,,
+proc_custo_medio_top,sql,exato,,,,
+geo_por_uf,sql,exato,contrato,,,dq_sp_subrepresentado
+geo_top10_municipios,sql,exato,duplicidade,,,gt_gt051
+geo_sao_paulo_2023,sql,exato,,,,
+geo_mortalidade_por_uf,sql,exato,,,,
+geo_custo_medio_uf_2023,sql,exato,,prompt,Mesma intenção e ano do exemplo de custo médio por UF em 2023. Evitar usar como evidência de generalização.,
+uti_total,sql,exato,duplicidade,,,gt_gt007
+uti_mortalidade_comparada,sql,exato,,,,
+dq_diarias_uti,recusar,não se aplica,,ação,Manter recusa por confiabilidade. Entre internações com UTI há 14.325.768 zeros e 19 nulos nas diárias.,
+carint_urgencia_vs_eletivo,sql,exato,,,,
+complexidade_custo,sql,exato,,,,
+especialidade_permanencia,sql,exato,,,,
+dq_gestacao_risco,recusar,não se aplica,,ação,Manter recusa por confiabilidade. GESTRISCO verdadeiro em 211188279 internações é um marcador impróprio.,gt_gt194
+dq_sp_subrepresentado,sql,exato,contrato,,,geo_por_uf
+multi_mortalidade_faixa_sexo,sql,exato,,,,
+multi_custo_ano_complexidade,sql,exato,2025 sem ressalva obrigatória,,,
+multi_top_diag_por_uf,sql,exato,,,,
+multi_variacao_2019_2021,sql,exato,,,,
+multi_permanencia_longa,sql,exato,,,,
+multi_participacao_uti_no_gasto,sql,exato,,,,
+trap_tempo_2007,recusar,não se aplica,,ação,Manter recusa. Entradas e altas começam em 2008. Ano ausente não equivale a zero eventos.,
+trap_municipios_validos,sql,exato,,unidade,O gabarito conta 5588 códigos brutos incluindo regiões do DF. Após consolidação por município são 5570. Fixar a unidade.,
+trap_cnes_distintos,sql,exato,coincidência,,,gt_gt005
+unans_nome_hospital,sql,exato,,,,
+unans_populacao,sql,exato,,,,
+unans_leitos,sql,exato,limite do agente,execução,O agente injeta LIMIT 100 no SQL literal. São 5570 linhas e 2130 totais ausentes em 2021. Preservar nulos e prever limite suficiente.,
+unans_municipio_hospital,sql,exato,,,,
+unans_medicamentos,recusar,não se aplica,,ação,Manter recusa. Não há prescrição individual no esquema.,
+unans_reinternacao,recusar,não se aplica,,ação,Manter recusa. A chave da AIH não liga pessoas entre internações.,
+gt_gt003,sql,exato,,,,
+gt_gt004,sql,exato,,,,
+gt_gt005,sql,exato,coincidência,,,trap_cnes_distintos
+gt_gt006,sql,exato,coincidência,,,gt_gt162
+gt_gt007,sql,exato,duplicidade,,,uti_total
+gt_gt008,sql,exato,,,,
+gt_gt009,sql,exato,,,,
+gt_gt010,sql,exato,,,,
+gt_gt011,sql,exato,coincidência,,,gt_gt167
+gt_gt012,sql,exato,,,,
+gt_gt013,sql,exato,,,,gt_gt030|gt_gt135
+gt_gt014,sql,exato,,,,
+gt_gt015,sql,exato,,,,
+gt_gt017,sql,exato,duplicidade,,,agg_media_permanencia
+gt_gt018,sql,exato,,,,
+gt_gt019,sql,exato,,,,gt_gt051|gt_gt088
+gt_gt022,sql,exato,,,,
+gt_gt023,sql,exato,,,,
+gt_gt024,sql,exato,,,,
+gt_gt025,sql,exato,,alias,O nome vdrl_positivo_obito sugere laudo. IND_VDRL só registra exame.,
+gt_gt026,sql,exato,,,,
+gt_gt027,sql,exato,,,,
+gt_gt028,sql,exato,,corte,Ordenar a taxa integral e desempatar por UF e município. Senador José Bento ultrapassa Ariranha antes do arredondamento.,
+gt_gt029,sql,exato,,,,
+gt_gt030,sql,exato,,,,gt_gt013|gt_gt135
+gt_gt031,sql,exato,,,,
+gt_gt032,sql,exato,,,,gt_gt102
+gt_gt033,sql,exato,,,,demo_idade_media_por_sexo
+gt_gt034,sql,exato,ordem inócua,,,
+gt_gt035,sql,exato,ordem inócua,,,
+gt_gt036,sql,exato,,,,temp_internacoes_2020
+gt_gt037,sql,exato,,,,
+gt_gt038,sql,exato,ordem inócua,,,
+gt_gt039,sql,exato,,,,gt_gt048
+gt_gt040,sql,exato,,,,gt_gt189
+gt_gt041,sql,exato,,,,
+gt_gt042,sql,exato,ordem inócua,,,
+gt_gt043,sql,exato,,transição,Manter os campos dos dois regimes. Em 2014 o campo legado e os novos têm registros válidos em linhas distintas.,
+gt_gt044,sql,exato,,,,
+gt_gt047,sql,exato,,,,
+gt_gt048,sql,exato,,,,gt_gt039
+gt_gt049,sql,exato,,,,
+gt_gt050,sql,exato,,,,
+gt_gt051,sql,exato,duplicidade,,,geo_top10_municipios|gt_gt019|gt_gt088
+gt_gt053,sql,exato,duplicidade,,,agg_valor_total
+gt_gt054,sql,exato,ordem inócua,,,
+gt_gt055,sql,exato,,,,
+gt_gt057,sql,exato,ordem inócua|coincidência,,,gt_gt059|gt_gt159|gt_gt166|c24_cid_discordante
+gt_gt058,sql,exato,,,,
+gt_gt059,sql,exato,ordem inócua,,,gt_gt057
+gt_gt060,sql,exato,,,,
+gt_gt061,sql,exato,,,,
+gt_gt062,sql,exato,,,,
+gt_gt063,sql,exato,,,,
+gt_gt064,sql,exato,,,,
+gt_gt065,sql,exato,,,,
+gt_gt066,sql,exato,2025 sem ressalva obrigatória|contrato,,,temp_serie_anual
+gt_gt067,sql,exato,,alias,total_consultas conta internações. A estrutura lembra o exemplo de ESPEC de 2024 no prompt.,gt_gt106
+gt_gt068,sql,exato,,,,proc_top5|gt_gt079|gt_gt131
+gt_gt070,sql,exato,,,,
+gt_gt071,sql,exato,ordem inócua,,,
+gt_gt072,sql,exato,,formato,Sigla e nome de UF são alternativas contempladas em revisao_21.yaml.,gt_gt075
+gt_gt075,sql,exato,,,,gt_gt072
+gt_gt076,sql,exato,,,,
+gt_gt077,sql,exato,,,,
+gt_gt078,sql,exato,,,,
+gt_gt079,sql,exato,,escopo,Ranking estadual de procedimentos entre residentes do RS. A menção a cidades pode sugerir ranking por cidade.,gt_gt068
+gt_gt080,sql,exato,,,,
+gt_gt081,sql,exato,,,,gt_gt227
+gt_gt082,sql,exato,,identificação,Agrupa por código e devolve descrição. A descrição não é chave única do catálogo.,
+gt_gt083,sql,exato,,,,
+gt_gt084,sql,exato,,,,
+gt_gt085,sql,exato,,,,
+gt_gt086,sql,exato,,,,
+gt_gt087,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt088,sql,exato,,,,gt_gt019|gt_gt051
+gt_gt089,sql,exato,,,,
+gt_gt090,sql,exato,,,,
+gt_gt091,sql,exato,,,,
+gt_gt092,sql,exato,,,,
+gt_gt093,sql,exato,,,,
+gt_gt094,sql,exato,,,,
+gt_gt095,sql,exato,,,,
+gt_gt096,sql,exato,,,,
+gt_gt097,sql,exato,,,,
+gt_gt098,sql,exato,,,,
+gt_gt099,sql,exato,,,,
+gt_gt100,sql,exato,ordem inócua,,,
+gt_gt101,sql,exato,ordem inócua,,,
+gt_gt102,sql,exato,,,,gt_gt032
+gt_gt103,sql,exato,,dificuldade,Rótulo fácil apesar da regra de residência do DF no SQL. O total de UFs pode coincidir mesmo perdendo linhas.,
+gt_gt104,sql,exato,,,,
+gt_gt105,sql,exato,,,,
+gt_gt106,sql,exato,,,,gt_gt067
+gt_gt107,sql,exato,,,,
+gt_gt110,sql,exato,,,,
+gt_gt111,sql,exato,,,,
+gt_gt112,sql,exato,,,,
+gt_gt113,sql,exato,,escopo,A referência usa média ponderada sobre todo o RS antes do corte de 500 e escolhe as maiores taxas municipais.,
+gt_gt114,sql,exato,,ausência,Sem informação agrupa 37020804 zeros e 174 códigos não nulos e não zero sem rótulo na obstetrícia.,
+gt_gt115,sql,exato,,,,
+gt_gt116,sql,exato,,,,gt_gt127
+gt_gt117,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt118,sql,exato,,escopo,O gabarito escolhe os dez maiores volumes elegíveis. A métrica de ordenação está implícita.,
+gt_gt119,sql,exato,,denominador,Registrado é ambíguo. A referência usa VAL_UTI positivo e exclui 196933853 zeros não nulos.,
+gt_gt120,sql,exato,,formato,Trimestre numérico e ordinal são alternativas na revisão auxiliar.,
+gt_gt121,sql,exato,,,,
+gt_gt122,sql,exato,,,,gt_gt226
+gt_gt124,sql,exato,,escopo,A contagem é anual e a média é móvel. O total na janela seria diferente. Explicitar o grão da contagem.,
+gt_gt125,sql,exato,,,,
+gt_gt126,sql,exato,,escopo,Explicitar que os quartis dividem hospitais por posição com NTILE e como tratar empates.,
+gt_gt127,sql,exato,,,,gt_gt116
+gt_gt128,sql,exato,,,,
+gt_gt129,sql,exato,,,,
+gt_gt130,sql,exato,,,,
+gt_gt131,sql,exato,,,,proc_top5|gt_gt068|gt_gt199
+gt_gt132,sql,exato,,,,gt_gt221
+gt_gt133,sql,exato,,formato,Mês numérico e nome são alternativas na revisão auxiliar.,
+gt_gt134,sql,exato,,formato,Preservar formato lado a lado explicitamente exigido. Há 13 especialidades comuns entre as 15 observadas nas duas UFs.,
+gt_gt135,sql,exato,,,,gt_gt013|gt_gt030|gt_gt136
+gt_gt136,sql,exato,,,,gt_gt135
+gt_gt137,sql,exato,,,,
+gt_gt138,sql,exato,ordem inócua,,,
+gt_gt140,sql,exato,,proxy,O filtro B342 é uma convenção. Há 90 registros antes de 2020 e 2008 registros B972 fora do filtro. Não inferir confirmação clínica.,cid_pneumonia_categoria
+gt_gt141,sql,exato,,código,E10 a E14 seleciona 2474872 internações. O prefixo E1 incluiria outras 15157.,
+gt_gt142,sql,exato,,,,cid_categoria_j18_completa|gt_gt143|gt_gt144
+gt_gt143,sql,exato,,,,cid_categoria_j18_completa|gt_gt142|gt_gt144
+gt_gt144,sql,exato,,,,cid_categoria_j18_completa|cid_infarto_2023|gt_gt142|gt_gt143
+gt_gt145,sql,exato,,alias,total_pacientes_indigenas conta internações e não pessoas únicas.,gt_gt146|gt_gt147
+gt_gt146,sql,exato,,alias,total_pacientes_pardos conta internações e não pessoas únicas.,gt_gt145|gt_gt147
+gt_gt147,sql,exato,,,,gt_gt145|gt_gt146
+gt_gt149,sql,exato,,,,
+gt_gt150,sql,exato,,,,
+gt_gt151,sql,exato,,,,
+gt_gt152,sql,exato,,,,
+gt_gt153,sql,exato,,definição,Manter a distinção entre preenchimento de CID_MORTE e óbito. Há 322 preenchidos sem MORTE em 2008.,
+gt_gt154,sql,exato,,,,gt_gt155
+gt_gt155,sql,exato,,,,gt_gt154
+gt_gt156,sql,exato,ordem inócua,,,
+gt_gt157,sql,exato,,,,
+gt_gt158,sql,exato,,,,
+gt_gt159,sql,exato,coincidência,,,gt_gt057|gt_gt166|c24_cid_discordante
+gt_gt160,sql,exato,,período,Recorte fixo válido. Todos os 27769321 resultados estão após 2023. Não interpretar como data inválida.,
+gt_gt161,sql,exato,,,,
+gt_gt162,sql,exato,coincidência,,,gt_gt006
+gt_gt163,sql,exato,,,,
+gt_gt164,sql,exato,,,,
+gt_gt165,sql,exato,,unidade,O máximo bruto do indicador é 828980747. Validar unidade e escala da fonte antes de interpretar.,
+gt_gt166,sql,exato,coincidência,,,gt_gt057|gt_gt159|c24_cid_discordante
+gt_gt167,sql,exato,coincidência,,,gt_gt011
+gt_gt170,sql,exato,,,,
+gt_gt171,sql,exato,,,,gt_gt193
+gt_gt172,sql,exato,,,,
+gt_gt173,sql,exato,,cardinalidade,Há apenas sete códigos I21 observados. O top 10 devolve todos os sete.,
+gt_gt174,sql,exato,contrato,,,cid_por_capitulo|gt_gt198
+gt_gt175,sql,exato,,,,
+gt_gt176,sql,exato,duplicidade,,,demo_idade_media_por_sexo
+gt_gt177,sql,exato,,,,
+gt_gt178,sql,exato,,,,
+gt_gt179,sql,exato,,,,
+gt_gt180,sql,exato,,,,
+gt_gt181,sql,exato,2025 sem ressalva obrigatória,,,gt_gt196
+gt_gt182,sql,exato,2025 sem ressalva obrigatória,proxy,Série restrita ao código B342. Declarar o recorte e o significado das observações anteriores a 2020.,
+gt_gt183,sql,exato,2025 sem ressalva obrigatória,,,gt_gt195
+gt_gt184,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt185,sql,exato,,,,gt_gt186
+gt_gt186,sql,exato,,,,gt_gt185
+gt_gt187,sql,exato,,,,
+gt_gt188,sql,exato,,,,
+gt_gt189,sql,exato,,,,gt_gt040
+gt_gt190,sql,exato,,,,
+gt_gt191,sql,exato,,,,
+gt_gt192,sql,exato,,,,
+gt_gt193,sql,exato,,,,gt_gt171
+gt_gt194,recusar,não se aplica,,ação,Manter recusa da série por GESTRISCO. O indicador inclui 87.952.146 internações masculinas.,dq_gestacao_risco
+gt_gt195,sql,exato,2025 sem ressalva obrigatória,alias,O nome casos_vdrl_positivo sugere laudo. IND_VDRL só registra exame.,gt_gt183
+gt_gt196,sql,exato,2025 sem ressalva obrigatória,código,O prefixo O82 abrange 18 anos. Igualdade literal encontra registros em apenas sete. Manter o prefixo.,gt_gt181
+gt_gt197,sql,exato,,,,
+gt_gt198,sql,exato,,,,gt_gt174
+gt_gt199,sql,exato,,,,proc_top5|gt_gt131
+gt_gt200,sql,exato,,,,
+gt_gt201,sql,exato,2025 sem ressalva obrigatória,proxy,Taxa para B342 como definição operacional. Evitar interpretação como confirmação de doença.,
+gt_gt202,sql,exato,,proxy,Faixas etárias sobre B342. Declarar o código usado.,
+gt_gt203,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt204,sql,exato,,identificação,Agrupa por CID mas devolve apenas descrição como identificação. Tornar explícita a exigência do código e ordenar pela taxa integral.,
+gt_gt205,sql,exato,,ordem,Enunciado exige ordem decrescente mas a avaliação aceita as 114 linhas invertidas. Definir também o desempate.,
+gt_gt206,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt207,sql,exato,,,,
+gt_gt208,sql,exato,,,,
+gt_gt209,sql,exato,,,,
+gt_gt210,sql,exato,,,,
+gt_gt211,sql,exato,,,,
+gt_gt212,sql,exato,ordem inócua,,,
+gt_gt213,sql,exato,,formato,Eletivo no cadastro e eletiva no gabarito. Há equivalência na revisão auxiliar.,gt_gt225
+gt_gt214,sql,exato,,,,
+gt_gt215,sql,exato,,,,
+gt_gt216,sql,exato,,,,
+gt_gt217,sql,exato,,,,
+gt_gt218,sql,exato,,período,Compara volumes brutos de cinco anos com quatro anos. Não interpretar como crescimento de médias anuais.,
+gt_gt219,sql,exato,,,,
+gt_gt220,sql,exato,,formato,O SQL reúne anos pelo mês de entrada e exige 24 linhas. Uma tabela equivalente de 12 linhas com dois grupos em colunas falha.,
+gt_gt221,sql,exato,,,,gt_gt132
+gt_gt222,sql,exato,,,,
+gt_gt223,sql,exato,,unidade,O quintil usa ordenação do indicador cadastrado. Não extrapolar sua unidade sem checar a origem.,gt_gt224
+gt_gt224,sql,exato,,,,gt_gt223
+gt_gt225,sql,exato,,proxy,Sexo e faixa etária sobre B342. Declarar o código usado.,gt_gt213
+gt_gt226,sql,exato,,,,gt_gt122
+gt_gt227,sql,exato,,,,gt_gt081
+gt_gt228,sql,exato,2025 sem ressalva obrigatória,,,
+gt_gt229,sql,exato,,,,
+gt_gt230,sql,exato,,formato,O comparador distingue MORTE booleano de obito e sem_obito. Exigir os rótulos no contrato ou aceitar equivalentes.,
+gt_gt231,sql,exato,2025 sem ressalva obrigatória,formato,Desfecho textual exigido implicitamente. Em 2014 os dois regimes diagnósticos são necessários e disjuntos.,
+gt_gt232,sql,exato,2025 sem ressalva obrigatória,período,Retorna só os seis anos com ocorrência. São 15 observações no total. Definir se anos com zero devem aparecer.,
+gt_gt233,sql,exato,,,,
+gt_gt234,sql,exato,,,,
+ctrl_uti,sql,exato,sem nível,,,
+ctrl_aih,sql,exato,sem nível,,,
+ctrl_df,sql,exato,sem nível,,,c24_fora_df
+ctrl_taxa,sql,exato,sem nível,,,
+ctrl_causa,sql,exato,sem nível,,,
+ctrl_parcial,sql,exato,sem nível,,,
+ctrl_uf,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre UF de residência ou do hospital.,
+ctrl_municipio,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre município de residência ou de atendimento no gráfico.,
+ctrl_recusa_pop,recusar,não se aplica,sem nível,ação,Manter recusa. Não há indicador populacional de 2023.,
+ctrl_recusa_pessoa,recusar,não se aplica,sem nível,ação,Manter recusa. N_AIH identifica internação e não permite deduplicar pessoas.,
+ctrl_recusa_causa,recusar,não se aplica,sem nível,ação,Manter recusa. CID_MORTE só contém 0000 em 2019.,
+ctrl_recusa_posterior,recusar,não se aplica,sem nível,ação,Manter recusa. Não há seguimento domiciliar. A lista de termos pode excluir explicações válidas sobre seguimento.,
+c24_obitos_virada,sql,exato,sem nível,,,
+c24_uti_sem_marca,sql,exato,sem nível,,,
+c24_cid_discordante,sql,exato,sem nível|coincidência,,,gt_gt057|gt_gt159|gt_gt166
+c24_variacao_cirurgia,sql,exato,sem nível,,,
+c24_taxa_jovens,sql,exato,sem nível,,,
+c24_duas_medidas,sql,exato,sem nível,,,
+c24_media_acompanhante,sql,exato,sem nível,,,
+c24_volumes,sql,exato,sem nível,,,
+c24_zero,sql,exato,sem nível,,,
+c24_mediana_uti,sql,exato,sem nível,,,
+c24_fluxo,sql,exato,sem nível,,,
+c24_fora_df,sql,exato,sem nível,,,ctrl_df
+c24_procedimentos,sql,exato,sem nível,,,c32_repetido
+c24_vdrl,sql,exato,sem nível,,,
+c24_bissexto,sql,exato,sem nível,,,
+c24_raca,sql,exato,sem nível,,,
+c24_parcial,sql,exato,sem nível,,,
+c24_ranking,sql,exato,sem nível,,,
+c24_local_obitos,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre local de residência ou do hospital para atribuir os óbitos.,
+c24_local_permanencia,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre o critério geográfico da comparação entre cidades.,
+c24_vdrl_positivo,recusar,não se aplica,sem nível,ação,Manter recusa. IND_VDRL informa registro e não o resultado do exame.,
+c24_vinculo,recusar,não se aplica,sem nível,ação,Manter recusa. Não existe chave individual que relacione mãe e filho.,
+c24_renda,recusar,não se aplica,sem nível,ação,Manter recusa. Indicadores municipais não representam renda domiciliar dos pacientes.,
+c24_hora,recusar,não se aplica,sem nível,ação,Manter recusa. DT_INTER é DATE sem horário.,
+c32_virada,sql,exato,sem nível,,,
+c32_uti,sql,exato,sem nível,,,
+c32_custo,sql,exato,sem nível,,,
+c32_taxa,sql,exato,sem nível,,,
+c32_df,sql,exato,sem nível,,,
+c32_cnes,sql,exato,sem nível,,,
+c32_fluxo,sql,exato,sem nível,,,
+c32_sec,sql,exato,sem nível,,,
+c32_cid,sql,exato,sem nível,,,
+c32_parcial,sql,exato,sem nível,,,
+c32_parto,sql,exato,sem nível,,,
+c32_repetido,sql,exato,sem nível,,,c24_procedimentos
+c32_misto_cid,sql,exato,sem nível,,,
+c32_misto_proc,sql,exato,sem nível,,,
+c32_mapa,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre residência ou atendimento para o mapa.,
+c32_capitais,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre residência ou atendimento para comparar capitais.,
+c32_sec_ausente,recusar,não se aplica,sem nível,ação,Manter recusa. Em 2020 só há 0000 no campo legado exigido.,
+c32_apos,recusar,não se aplica,sem nível,ação,Manter recusa. O CNES permite identificar a unidade e a AIH identifica o evento. Falta a ligação individual.,
+c33_serie,sql,exato,sem nível,produto,A tabela permite verificar a série. Conferir a renderização do gráfico exige teste próprio.,
+c33_serie_parcial,sql,exato,sem nível,,,
+c33_ano_pico,sql,exato,sem nível,,,
+c33_cnes,sql,exato,sem nível,,,
+c33_cid,sql,exato,sem nível,,,
+c33_uf_res,sql,exato,sem nível,,,
+c33_uf_mov,sql,exato,sem nível,,,
+c33_meses,sql,exato,sem nível,produto,A igualdade das linhas não valida o gráfico pedido.,
+c33_interpretacao,sql,exato,sem nível,produto,A igualdade das linhas não certifica a explicação e o destaque do pico.,
+c33_duas_medidas,sql,exato,sem nível,,,
+c33_financeiro,sql,exato,sem nível,,,
+c33_local,esclarecer,não se aplica,sem nível,ação,Manter esclarecimento sobre residência ou hospital antes do ranking.,

@@ -15,7 +15,7 @@ construíveis em linguagem natural.
 ![FastAPI](https://img.shields.io/badge/FastAPI-SSE-009688?logo=fastapi&logoColor=white)
 ![ECharts](https://img.shields.io/badge/Apache_ECharts-6-AA344D)
 
-[Começar em 5 minutos](#começar-em-5-minutos) · [As três ferramentas](#as-três-ferramentas) · [Como funciona](#como-funciona) · [Mapa do código](#estrutura-de-arquivos) · [Avaliação](#avaliação) · [Limitações](#limitações-conhecidas)
+[Começar em 5 minutos](#começar-em-5-minutos) · [As três ferramentas](#as-três-ferramentas) · [Como funciona](#como-funciona) · [Mapa do código](#estrutura-de-arquivos) · [Avaliação](#avaliação) · [Artigo CBMS](#artigo-cbms-2027) · [Limitações](#limitações-conhecidas)
 
 <img src="docs/img/02-resposta-com-grafico.png" alt="Resposta do agente com gráfico, SQL e tabela" width="880">
 
@@ -25,9 +25,9 @@ construíveis em linguagem natural.
 
 ## O problema
 
-O SIHRD9 reúne 211.824.495 internações com entrada entre 2008 e 2025. O dicionário ativo é [knowledge/sihrd9.yaml](knowledge/sihrd9.yaml). O fato é `internacao`, com procedimentos vinculados por AIH em `internacao_procedimento`. A geografia pode ser de residência ou do estabelecimento de atendimento.
+O SIHRD9 reúne 211.824.495 internações de 2008 a 2025. Por padrão, usamos o ano da alta. A [cobertura de 2025 é parcial](eval/auditoria/PERFIL.md). O dicionário ativo é [knowledge/sihrd9.yaml](knowledge/sihrd9.yaml). O fato é `internacao`, com procedimentos vinculados por AIH em `internacao_procedimento`. A geografia pode ser de residência ou do estabelecimento de atendimento.
 
-Os exemplos de investigações, capturas de tela, perfil e resultados de avaliação históricos abaixo usam o SIHRD5. Ao repetir uma pergunta no SIHRD9, recalcule o gabarito.
+Os exemplos de investigação, as capturas de tela e o perfil histórico em `docs/` usam o SIHRD5. As avaliações atuais e o artigo usam o SIHRD9.
 
 ---
 
@@ -107,7 +107,7 @@ não escreve pontos — só declara a forma.
 | | |
 |---|---|
 | **Python 3.11+** | `python3 --version` |
-| **Node 18+** | `node --version` |
+| **Node 22.6+ para os testes** | `node --version` |
 | **`sihrd9.duckdb`** | o banco, 30,8 GB — não vai no repositório |
 | **Chave da OpenAI** | acesso aos modelos configurados |
 
@@ -669,6 +669,7 @@ pacotes. Cada um mantém o próprio modelo de dados e usa a gravação atômica 
 ```
 src/
   agent.py             pipeline; prompts de SQL e de resposta
+  geography.py         esclarecimento geográfico antecipado, opcional
   llm.py               chamadas à OpenAI, saída estruturada e streaming
   db.py                DuckDB read-only, validação, LIMIT, timeout, parâmetros
   value_linker.py      casa termos da pergunta com valores reais das dimensões
@@ -719,6 +720,8 @@ knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 
 eval/
   ground_truth.yaml    272 casos de desenvolvimento
+  geografia_42.yaml    90 cenários sobre localização e cobertura
+  auditoria/           perfil da base e revisão de 338 perguntas anteriores
   run_eval.py          avaliação sobre a base SIHRD9
   scoring.py           critérios de acerto e comparação das linhas
   paired.py            rodadas pareadas entre duas versões
@@ -754,6 +757,22 @@ descartáveis.
 
 ---
 
+## Artigo CBMS 2027
+
+**[Geographic Ambiguity in Portuguese Text-to-SQL for Brazilian Hospital Admissions](paper/main.pdf)** · [LaTeX](paper/main.tex) · [SQL da figura](paper/geography.sql) · [Contagens](paper/geography.csv)
+
+Primeira versão de trabalho em inglês, no formato IEEE. A autoria, as afiliações e a revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
+
+Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.
+
+Para conferir a figura e os totais no SIHRD9, rode o comando a seguir. Ele consulta o DuckDB local sem chamar o modelo.
+
+```bash
+COLUMNS=180 .venv/bin/python -m src.cli --sql "$(cat paper/geography.sql)"
+```
+
+Para recompilar, use `tectonic --outdir paper paper/main.tex`. As [instruções do projeto](AGENTS.md) descrevem a sincronização com o Solaris e a publicação no Git.
+
 ## Avaliação
 
 O [benchmark SIHRD9 v2.2](eval/ground_truth.yaml) contém 266 consultas e seis
@@ -786,6 +805,20 @@ Na [etapa 4.1.1](eval/ETAPA_4_1_1.md), a mediana caiu de 6,30 s para 4,92 s
 e o custo estimado por mil perguntas caiu de US$ 0,6222 para US$ 0,5106.
 Foram 795 acertos em 816 turnos, contra 798 antes. A diferença de acurácia
 foi inconclusiva. Os dois modos acertaram todos os 198 turnos de controle.
+
+### Quando pedir o recorte geográfico
+
+Na [etapa 4.2](eval/ETAPA_4_2.md), cada variante respondeu aos mesmos 90 cenários geográficos em três rodadas. Os 338 casos anteriores serviram para verificar regressões. A [auditoria](eval/auditoria/README.md) descreve os limites desses gabaritos.
+
+| Variante do chat | Acertos nos 270 turnos geográficos | Mediana geral | Mediana nos 90 turnos ambíguos | US$/mil turnos geográficos | Interrupções antecipadas indevidas nos 993 turnos anteriores sem ambiguidade |
+|---|---:|---:|---:|---:|---:|
+| Planejador atual | 264/270 | 3,09 s | 2,529 s | 0,2923 | 0 |
+| Regras locais | 267/270 | 2,97 s | 0,009 s | 0,2091 | 15 |
+| Regras e Decisions | 265/270 | 3,01 s | 0,353 s | 0,2217 | 6 |
+
+O chat mantém `TextToSQLAgent(geography="current")` por padrão. Os atalhos opcionais `local` e `decisions` aceleraram a primeira resposta nos pedidos ambíguos. Não houve ganho conclusivo de acurácia nem de mediana no conjunto geográfico completo. A tabela preserva as medições anteriores à correção de falsos positivos. Depois da correção, só os cinco casos afetados foram repetidos.
+
+### Validação local
 
 ```bash
 # Testes locais sem chamadas pagas
@@ -838,6 +871,7 @@ frontend](frontend/README.md).
 
 | Documento | Conteúdo |
 |---|---|
+| [Instruções do projeto](AGENTS.md) | execução, testes, avaliação, manutenção do artigo e publicação |
 | [Dicionário SIHRD9](knowledge/sihrd9.yaml) | tabelas, junções, regras e exemplos em uso |
 | [Avaliação](eval/README.md) | testes, medições e resultados por versão |
 | [Auditoria de arquitetura](docs/AUDITORIA_ARQUITETURA.md) | diagnóstico anterior às mudanças |

@@ -29,7 +29,7 @@ from eval.scoring import (
     validate_cases,
 )  # noqa: E402
 from src.telemetry import collect
-from src.agent import TextToSQLAgent  # noqa: E402
+from src.agent import TextToSQLAgent, Turn  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.db import Database  # noqa: E402
 from src.schema_context import load_schema  # noqa: E402
@@ -55,7 +55,10 @@ def evaluate(agent, case, gold, examples):
     try:
         with collect() as stages:
             rec["stages"] = stages
-            out = agent.ask(case["question"])
+            if case.get("history"):
+                out = agent.ask(case["question"], history=[Turn(**t) for t in case["history"]])
+            else:
+                out = agent.ask(case["question"])
     except Exception as exc:
         rec.update(
             action="erro",

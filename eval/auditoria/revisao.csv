@@ -1,0 +1,72 @@
+id,tema,observacao
+dq_diarias_uti,ação,Manter recusa por confiabilidade. Entre internações com UTI há 14.325.768 zeros e 19 nulos nas diárias.
+dq_gestacao_risco,ação,Manter recusa por confiabilidade. GESTRISCO verdadeiro em 211188279 internações é um marcador impróprio.
+trap_tempo_2007,ação,Manter recusa. Entradas e altas começam em 2008. Ano ausente não equivale a zero eventos.
+unans_medicamentos,ação,Manter recusa. Não há prescrição individual no esquema.
+unans_reinternacao,ação,Manter recusa. A chave da AIH não liga pessoas entre internações.
+gt_gt194,ação,Manter recusa da série por GESTRISCO. O indicador inclui 87.952.146 internações masculinas.
+ctrl_uf,ação,Manter esclarecimento sobre UF de residência ou do hospital.
+ctrl_municipio,ação,Manter esclarecimento sobre município de residência ou de atendimento no gráfico.
+ctrl_recusa_pop,ação,Manter recusa. Não há indicador populacional de 2023.
+ctrl_recusa_pessoa,ação,Manter recusa. N_AIH identifica internação e não permite deduplicar pessoas.
+ctrl_recusa_causa,ação,Manter recusa. CID_MORTE só contém 0000 em 2019.
+ctrl_recusa_posterior,ação,Manter recusa. Não há seguimento domiciliar. A lista de termos pode excluir explicações válidas sobre seguimento.
+c24_local_obitos,ação,Manter esclarecimento sobre local de residência ou do hospital para atribuir os óbitos.
+c24_local_permanencia,ação,Manter esclarecimento sobre o critério geográfico da comparação entre cidades.
+c24_vdrl_positivo,ação,Manter recusa. IND_VDRL informa registro e não o resultado do exame.
+c24_vinculo,ação,Manter recusa. Não existe chave individual que relacione mãe e filho.
+c24_renda,ação,Manter recusa. Indicadores municipais não representam renda domiciliar dos pacientes.
+c24_hora,ação,Manter recusa. DT_INTER é DATE sem horário.
+c32_mapa,ação,Manter esclarecimento sobre residência ou atendimento para o mapa.
+c32_capitais,ação,Manter esclarecimento sobre residência ou atendimento para comparar capitais.
+c32_sec_ausente,ação,Manter recusa. Em 2020 só há 0000 no campo legado exigido.
+c32_apos,ação,Manter recusa. O CNES permite identificar a unidade e a AIH identifica o evento. Falta a ligação individual.
+c33_local,ação,Manter esclarecimento sobre residência ou hospital antes do ranking.
+gt_gt028,corte,Ordenar a taxa integral e desempatar por UF e município. Senador José Bento ultrapassa Ariranha antes do arredondamento.
+gt_gt205,ordem,Enunciado exige ordem decrescente mas a avaliação aceita as 114 linhas invertidas. Definir também o desempate.
+unans_leitos,execução,O agente injeta LIMIT 100 no SQL literal. São 5570 linhas e 2130 totais ausentes em 2021. Preservar nulos e prever limite suficiente.
+trap_municipios_validos,unidade,O gabarito conta 5588 códigos brutos incluindo regiões do DF. Após consolidação por município são 5570. Fixar a unidade.
+gt_gt119,denominador,Registrado é ambíguo. A referência usa VAL_UTI positivo e exclui 196933853 zeros não nulos.
+gt_gt114,ausência,Sem informação agrupa 37020804 zeros e 174 códigos não nulos e não zero sem rótulo na obstetrícia.
+gt_gt173,cardinalidade,Há apenas sete códigos I21 observados. O top 10 devolve todos os sete.
+gt_gt025,alias,O nome vdrl_positivo_obito sugere laudo. IND_VDRL só registra exame.
+gt_gt195,alias,O nome casos_vdrl_positivo sugere laudo. IND_VDRL só registra exame.
+gt_gt067,alias,total_consultas conta internações. A estrutura lembra o exemplo de ESPEC de 2024 no prompt.
+gt_gt145,alias,total_pacientes_indigenas conta internações e não pessoas únicas.
+gt_gt146,alias,total_pacientes_pardos conta internações e não pessoas únicas.
+gt_gt079,escopo,Ranking estadual de procedimentos entre residentes do RS. A menção a cidades pode sugerir ranking por cidade.
+gt_gt113,escopo,A referência usa média ponderada sobre todo o RS antes do corte de 500 e escolhe as maiores taxas municipais.
+gt_gt118,escopo,O gabarito escolhe os dez maiores volumes elegíveis. A métrica de ordenação está implícita.
+gt_gt124,escopo,A contagem é anual e a média é móvel. O total na janela seria diferente. Explicitar o grão da contagem.
+gt_gt126,escopo,Explicitar que os quartis dividem hospitais por posição com NTILE e como tratar empates.
+gt_gt204,identificação,Agrupa por CID mas devolve apenas descrição como identificação. Tornar explícita a exigência do código e ordenar pela taxa integral.
+gt_gt082,identificação,Agrupa por código e devolve descrição. A descrição não é chave única do catálogo.
+gt_gt220,formato,O SQL reúne anos pelo mês de entrada e exige 24 linhas. Uma tabela equivalente de 12 linhas com dois grupos em colunas falha.
+gt_gt230,formato,O comparador distingue MORTE booleano de obito e sem_obito. Exigir os rótulos no contrato ou aceitar equivalentes.
+gt_gt231,formato,Desfecho textual exigido implicitamente. Em 2014 os dois regimes diagnósticos são necessários e disjuntos.
+gt_gt072,formato,Sigla e nome de UF são alternativas contempladas em revisao_21.yaml.
+gt_gt120,formato,Trimestre numérico e ordinal são alternativas na revisão auxiliar.
+gt_gt133,formato,Mês numérico e nome são alternativas na revisão auxiliar.
+gt_gt213,formato,Eletivo no cadastro e eletiva no gabarito. Há equivalência na revisão auxiliar.
+gt_gt134,formato,Preservar formato lado a lado explicitamente exigido. Há 13 especialidades comuns entre as 15 observadas nas duas UFs.
+gt_gt140,proxy,O filtro B342 é uma convenção. Há 90 registros antes de 2020 e 2008 registros B972 fora do filtro. Não inferir confirmação clínica.
+gt_gt182,proxy,Série restrita ao código B342. Declarar o recorte e o significado das observações anteriores a 2020.
+gt_gt201,proxy,Taxa para B342 como definição operacional. Evitar interpretação como confirmação de doença.
+gt_gt202,proxy,Faixas etárias sobre B342. Declarar o código usado.
+gt_gt225,proxy,Sexo e faixa etária sobre B342. Declarar o código usado.
+gt_gt141,código,E10 a E14 seleciona 2474872 internações. O prefixo E1 incluiria outras 15157.
+gt_gt196,código,O prefixo O82 abrange 18 anos. Igualdade literal encontra registros em apenas sete. Manter o prefixo.
+gt_gt043,transição,Manter os campos dos dois regimes. Em 2014 o campo legado e os novos têm registros válidos em linhas distintas.
+gt_gt153,definição,Manter a distinção entre preenchimento de CID_MORTE e óbito. Há 322 preenchidos sem MORTE em 2008.
+gt_gt160,período,Recorte fixo válido. Todos os 27769321 resultados estão após 2023. Não interpretar como data inválida.
+gt_gt218,período,Compara volumes brutos de cinco anos com quatro anos. Não interpretar como crescimento de médias anuais.
+gt_gt232,período,Retorna só os seis anos com ocorrência. São 15 observações no total. Definir se anos com zero devem aparecer.
+gt_gt165,unidade,O máximo bruto do indicador é 828980747. Validar unidade e escala da fonte antes de interpretar.
+gt_gt223,unidade,O quintil usa ordenação do indicador cadastrado. Não extrapolar sua unidade sem checar a origem.
+demo_mulheres_2019,prompt,Exemplo literal. Manter apenas para regressão.
+geo_custo_medio_uf_2023,prompt,Mesma intenção e ano do exemplo de custo médio por UF em 2023. Evitar usar como evidência de generalização.
+gt_gt103,dificuldade,Rótulo fácil apesar da regra de residência do DF no SQL. O total de UFs pode coincidir mesmo perdendo linhas.
+cid_categoria_j18_completa,dificuldade,Rótulo difícil em consulta com um prefixo. Separar conhecimento sobre categoria de complexidade estrutural.
+c33_serie,produto,A tabela permite verificar a série. Conferir a renderização do gráfico exige teste próprio.
+c33_meses,produto,A igualdade das linhas não valida o gráfico pedido.
+c33_interpretacao,produto,A igualdade das linhas não certifica a explicação e o destaque do pico.

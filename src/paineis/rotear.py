@@ -11,13 +11,10 @@ o gerador recebe o pedido original.
 
 from __future__ import annotations
 
-from time import perf_counter
-from typing import Any, Literal
-
-from .. import telemetry
+from typing import Literal
 
 from ..config import settings
-from ..llm import client, complete
+from ..llm import complete, decide
 
 Alvo = Literal["widget", "filtro", "analise"]
 
@@ -88,43 +85,12 @@ PERGUNTA = {
 }
 
 
-def _decidir(pedido: str) -> Alvo | None:
-    inicio = perf_counter()
-    dados = {}
-    alvo = confianca = None
-    try:
-        dados = (
-            client()
-            .with_options(timeout=2.0, max_retries=0)
-            .post(
-                "/decisions",
-                cast_to=dict[str, Any],
-                body={"model": "gpt-6-luna", "input": pedido, "questions": [PERGUNTA]},
-            )
-        )
-        (resposta,) = dados["answers"]
-        if resposta["name"] != "alvo" or resposta["type"] != "choice":
-            return None
-        if resposta["choice"] not in MOTIVOS:
-            return None
-        valor = resposta["confidence"]
-        if type(valor) not in (float, int) or not 0 <= valor <= 1:
-            return None
-        alvo, confianca = resposta["choice"], valor
-        return alvo if confianca >= CONFIANCA_MINIMA else None
-    except Exception:
-        return None
-    finally:
-        if telemetry.collecting():
-            telemetry.record_decision(dados, inicio, alvo, confianca)
-
-
 def rotear(pedido: str, *, usar_decisions: bool | None = None) -> tuple[Alvo, str]:
     if usar_decisions is None:
         usar_decisions = settings.dashboard_decisions
     if usar_decisions:
-        alvo = _decidir(pedido)
-        if alvo is not None:
+        alvo = decide(pedido, PERGUNTA, CONFIANCA_MINIMA)
+        if alvo in MOTIVOS:
             return alvo, MOTIVOS[alvo]
     return _rotear_chat(pedido)
 

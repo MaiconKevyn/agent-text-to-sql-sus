@@ -1,0 +1,7 @@
+id,teste,linhas_gold,linhas_teste,aceito,comparacao
+gt_gt205,ordem invertida,114,114,1,exato
+gt_gt220,mesmos valores lado a lado,24,12,0,linhas 24≠12
+gt_gt230,desfecho booleano,25,25,0,valores≠
+gt_gt231,desfecho booleano,36,36,0,valores≠
+gt_gt213,Eletivo do cadastro,10,10,0,valores≠
+unans_leitos,corte no limite injetado,5570,100,0,linhas 5570≠100

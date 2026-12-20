@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 2
+% CBMS 2027 | Study protocol and historical evidence | Draft 3
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-A query that counts deaths correctly can still return a mortality rate of 100\% if it removes survivors from the denominator. We examine where structured decisions could prevent such errors in Portuguese text-to-SQL for Brazilian public health data. We first reanalyze 120 published comparisons and a separate experiment with 3,852 turns. In both cases where only the earlier agent failed, its selection log contained the expected tables. Their SQL changed the grouping or denominator. In a national extract of 211,824,495 admissions, 31.94\% had different municipalities of residence and care after code harmonization. Asking about location early reduced median first-response time on ambiguous questions, yet interrupted clear requests in earlier controls. These observations motivate a prospective comparison of deterministic rules, OpenAI Decisions, TypeSafe Jev and a generative judge. We specify two complementary tests. One measures whether a verifier accepts a valid query and detects a single semantic change. The other measures whether acting on alerts improves completed tasks at acceptable cost. The prospective comparisons remain unrun. All empirical results in this draft come from the historical evaluations and database audit.
+A query can count deaths correctly yet report 100\% mortality by excluding survivors from its denominator. We study where decision models might prevent such errors in Portuguese text-to-SQL for Brazilian public health data. In a reanalysis of 120 published comparisons, the two failures unique to the earlier agent involved grouping or denominator errors despite selection of the expected tables. In a separate 3,852-turn experiment, early clarification reduced waiting for ambiguous requests but interrupted some clear ones. We then evaluated a full-context agent on SIHRD9 v3.1, a balanced benchmark of 400 questions over 211,824,495 admissions. Across three rounds, 1,164 of 1,200 results matched the reference and 1,160 passed all automated checks. Median latency was 6.27 seconds. We propose comparing rules, OpenAI Decisions and TypeSafe Jev on semantic changes to existing queries, then testing the selected model against rules on 180 unseen pairs. The agent comparison will measure whether acting on alerts improves actual answers at acceptable cost. These verification experiments remain prospective.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -36,7 +36,7 @@ A second risk arises before SQL generation. In Brazil's Hospital Information Sys
 
 These examples call for different interventions. A missing choice may require the user. An incorrect denominator can often be identified from the request and the SQL alone. A decision model, as used here, returns a choice from a finite set. The surrounding software decides whether to proceed, seek clarification or request a repair. Each intervention can prevent an error, introduce one or consume resources without changing the outcome.
 
-We ask where a specialized decision model adds value over an explicit rule or a generative planner. We contribute a reanalysis of paired public artifacts, an empirical case study of selective clarification, and a protocol that separates the ability to recognize a faulty query from the benefit of intervening in a live agent. The first two analyses motivate hypotheses. The last defines tests on independent material that have yet to be conducted.
+We ask when a decision model adds value beyond a rule or the existing planner. We revisit earlier failures, quantify the costs of selective clarification and establish a balanced reference for SQL generation. Our prospective protocol separates recognition of a semantic error from the benefit of acting on it.
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
@@ -45,7 +45,7 @@ Moraes et al.~\cite{cbms26} compared a LangGraph agent with a single prompt usin
 \subsection{Clarification, abstention and verification}
 AmbiQT studies competing SQL interpretations~\cite{ambiqt}. Interactive parsing and conversational benchmarks examine feedback, ambiguity and unavailable information~\cite{misp,cosql,practiq}. EHRSQL evaluates reliability and abstention in clinical databases~\cite{ehrsql}. A missing geographic choice can be resolved in conversation. A missing longitudinal patient identifier cannot be recovered by asking for a different location.
 
-SCARE studies SQL correction and answerability~\cite{scare}. PV-SQL combines database probing with rule-based verification~\cite{pvsql}. Sentinel uses information from agent trajectories to decide when to stop~\cite{sentinel}. Our proposed comparison holds candidate SQL and authorized context fixed across verifiers, then evaluates the consequences of their decisions on separate tasks. Its focus is the definition of population-level indicators in Portuguese administrative health queries.
+SCARE studies SQL correction and answerability~\cite{scare}. PV-SQL combines database probing with rule-based verification~\cite{pvsql}. Sentinel uses information from agent trajectories to decide when to stop~\cite{sentinel}. Our proposed comparison holds candidate SQL and authorized context fixed across verifiers, then lets each agent generate its own queries to measure the effect of intervention. Its focus is the definition of population-level indicators in Portuguese administrative health queries.
 
 Result agreement on one database can conceal a semantic error~\cite{zhong}. Likewise, a better intermediate decision need not improve the final answer. An industrial study of Jev reported strong table ranking without a corresponding overall accuracy improvement when the rankings were supplied to agents~\cite{clickhouse}. We therefore treat table coverage, detection, final correctness and resource use as distinct outcomes.
 
@@ -162,9 +162,36 @@ The earlier sets exposed a different problem (Table~\ref{tab:prior}). Among 993 
 \subsection{What the decision model contributed}
 Across the three sets, the filter sent 38 distinct questions to Decisions on each of three runs. All 114 recorded choices favored clarification. The threshold admitted 96, including 90 necessary and six unnecessary early questions. Of the 18 sent back to the planner, nine required clarification and nine did not. Thus the observed separation among candidates came from thresholding the score. No explicit choice to continue was recorded. The small, preselected sample cannot establish calibration or performance on unfiltered requests.
 
+\section{SIHRD9 v3.1 Baseline}
+We balanced 400 answerable questions across four difficulty levels. We retained 301 of the 307 SQL questions in v3.0, set aside six medium questions and added 99. All 400 reference queries matched their frozen results on the national extract (29,300 rows). Alternative computations reproduced the 99 new results. These checks establish reproducibility on this extract. Two queries may still agree for the wrong reason.
+
+The reference agent used \model{}, full context, low initial reasoning effort and up to two repairs. We ran each question in a fresh session in three shuffled rounds with eight workers. The scorer checks the requested values, multiplicity, precision and ordering where required, allowing additional columns. A full pass also requires the expected action, a nonempty answer and specified caveats. The score does not establish the accuracy of every statement. We estimated model costs from recorded token usage and the project price schedule. Cache reads accounted for 95.45\% of input tokens, so costs may differ on other workloads.
+
+\begin{table}[t]
+\caption{Observed SIHRD9 v3.1 baseline. Each level contains 100 questions asked three times. Time includes planning through synthesis. Costs are estimated per 1,000 requests.}
+\label{tab:baseline}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Level & SQL match & Full pass & Median (s) & p95 (s) & USD\\
+\midrule
+Easy & 297/300 & 297/300 & 3.03 & 6.86 & 0.2761\\
+Medium & 295/300 & 295/300 & 4.60 & 9.58 & 0.3967\\
+Hard & 294/300 & 291/300 & 7.43 & 14.48 & 0.6134\\
+Very hard & 278/300 & 277/300 & 10.70 & 19.50 & 0.9387\\
+\midrule
+All & 1,164/1,200 & 1,160/1,200 & 6.27 & 14.99 & 0.5562\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The agent passed all three times on 379 questions and failed every time on eight. The very hard level accounted for 23 of 40 failures (Table~\ref{tab:baseline}). Four answers matched the reference result but omitted the incomplete coverage of 2025. Fourteen attempts were blocked before execution. An additional verifier placed after existing safeguards cannot recover those blocked queries.
+
+The remaining 22 results disagreed with the reference. One question asked for the leading destinations of interstate admissions by state of residence in 2022. Of 49,054 discharges of Acre residents, 971 involved care elsewhere and 395 were in Rondônia. In two rounds the agent divided 395 by 49,054 (0.81\%). The requested share was 395 out of 971 (40.68\%). This example motivates a targeted verification experiment. The baseline alone cannot estimate its benefit.
+
 \section{Prospective Study Protocol}
-\subsection{Design and isolation of evidence}
-The proposed study has two distinct units of evaluation (Fig.~\ref{fig:protocol}). Test P examines a verifier in isolation. Test T measures what happens when an agent acts on a warning. Neither test has been collected or run. Jev was not part of the retrospective experiment.
+\subsection{Reuse and independent evaluation}
+The same benchmark supports the main agent comparison and the development of semantic checks (Fig.~\ref{fig:protocol}). One question appears verbatim in the prompt. Excluding it leaves 1,157 full passes in 1,197 baseline turns. Another 28 questions match the 2026 study verbatim. We will report results on all 400 questions, on the 399 outside the prompt and on the 371 after both exclusions. All three sets remain development data.
 
 \begin{figure*}[t]
 \centering
@@ -174,59 +201,54 @@ The proposed study has two distinct units of evaluation (Fig.~\ref{fig:protocol}
  stage/.style={block,draw=homecolor,fill=homecolor!5},
  task/.style={block,draw=carecolor,fill=carecolor!5},
  pathline/.style={->,>=stealth,thick,black!65}]
-\node[anchor=west,homecolor,font=\small\bfseries] at (-1.77,0.94) {P \quad Can a verifier recognize a semantic change?};
-\node[stage] (p0) at (0,0) {400 new questions\\Eight error classes};
-\node[stage] (p1) at (4.35,0) {Correct SQL and one\\executable alteration};
-\node[stage] (p2) at (8.70,0) {Independent, blinded\\candidate decisions};
-\node[stage] (p3) at (13.05,0) {Accept the valid SQL and\\identify the exact error};
-\node[anchor=west,carecolor,font=\small\bfseries] at (-1.77,-1.05) {T \quad Does acting on a warning improve the completed task?};
-\node[task] (t0) at (0,-2) {400 different tasks\\Hidden intent and script};
-\node[task] (t1) at (4.35,-2) {Plan, clarify or decline\\Up to three user turns};
-\node[task] (t2) at (8.70,-2) {Verify, repair if needed\\and execute safely};
-\node[task] (t3) at (13.05,-2) {Task success, silent errors,\\cost and latency};
+\node[anchor=west,homecolor,font=\small\bfseries] at (-1.77,0.94) {Verifier study \quad Can a model recognize a semantic change?};
+\node[stage] (p0) at (0,0) {Eligible v3.1 questions\\One SQL pair per ID};
+\node[stage] (p1) at (4.35,0) {Compare rules, Decisions\\and Jev on fixed SQL};
+\node[stage] (p2) at (8.70,0) {Lock the selected model\\and the rules};
+\node[stage] (p3) at (13.05,0) {Test against rules on\\180 new pairs (target)};
+\node[anchor=west,carecolor,font=\small\bfseries] at (-1.77,-1.05) {Agent study \quad Does acting on a warning improve the answer?};
+\node[task] (t0) at (0,-2) {All 400 v3.1 questions\\Fresh sessions};
+\node[task] (t1) at (4.35,-2) {Current agent, rules\\and hybrid policy};
+\node[task] (t2) at (8.70,-2) {Generate, check where\\applicable and execute};
+\node[task] (t3) at (13.05,-2) {Full passes, silent errors,\\cost and latency};
 \foreach \a/\b in {p0/p1,p1/p2,p2/p3,t0/t1,t1/t2,t2/t3}
  \draw[pathline] (\a.east) -- (\b.west);
 \end{tikzpicture}
-\caption{Planned tests on disjoint intent families. The vendor and thresholds are selected on separate calibration material before either test is opened. In T, a justified refusal can resolve a task without SQL execution.}
+\caption{Planned comparisons. Both use SIHRD9 v3.1. Only the verifier comparison on unseen pairs is confirmatory. Replaying the same unseen questions through the agent provides a secondary transfer check.}
 \label{fig:protocol}
 \end{figure*}
 
-We reserve the published 120 questions, geographic scenarios and SIHRD9 v3 benchmark for analysis and development. Version 3 consolidates the earlier 338 cases into 307 SQL tasks, 16 refusals and seven clarifications. It includes 28 verbatim questions from 2026. This overlap precludes treating it as independent validation. The geographic study used the original denominators and scoring rules. Its historical scores cannot be directly compared with those from the revised benchmark.
-
-An independent custodian will separate intent families across development, calibration and both tests. Rephrasing a question or swapping a city, diagnosis or year does not create an independent family. Two reviewers, including one with SIH/SUS or epidemiology expertise, will annotate each reference independently. A third will adjudicate disagreements. We will record raw agreement and Cohen's kappa for categorical judgments. Reference SQL will be checked by an alternative formulation. The collection targets are conditional on finding enough independent, adjudicated cases.
+We will keep 16 refusal and seven clarification cases separate from SQL accuracy. The existing 90 geographic scenarios include 30 ambiguous questions and 60 other requests, some with prior context. We will check unnecessary interruptions, missed clarification and loss of confirmed filters. These targeted sets cannot estimate the prevalence of ambiguity in routine use.
 
 \subsection{Comparators and selection}
-Table~\ref{tab:arms} separates historical context, the current reference and the interventions. B0--B2 will be studied on development material. The adapted graph uses a common modern generator. Its differences from the original data and prompts will be documented. Development ablations will separately vary linking, planning, repair and context selection. Early clarification and answerability will also be tested with and without a local prefilter.
+Table~\ref{tab:arms} retains the protocol identifiers. The 2026 agent provides historical context. We will rerun the current reference alongside each intervention to control for changes in service conditions.
 
 \begin{table}[t]
-\caption{Prospective variants. The letters A--C in the historical experiment refer to clarification only.}
+\caption{Planned comparisons. B4 provides the rule baseline for both studies.}
 \label{tab:arms}
 \centering\footnotesize
-\begin{tabular}{@{}lp{6.95cm}@{}}
+\begin{tabular}{@{}llp{4.96cm}@{}}
 \toprule
-ID & Intervention\\
+ID & Evaluation & Intervention\\
 \midrule
-B0 & Single prompt with schema and common safeguards.\\
-B1 & B0 plus domain rules.\\
-B2 & Adapted 2026 graph on the national extract.\\
-B3 & Current full-context planner with ordinary validation.\\
-B4 & B3 plus deterministic semantic checks.\\
-B5 & B3 plus OpenAI Decisions verification.\\
-B6 & B3 plus TypeSafe Jev verification.\\
-B7 & B4 followed by the selected specialist only on inconclusive checks.\\
+B3 & Agent & Current planner and safeguards.\\
+B4 & Both & Add deterministic semantic checks.\\
+B5 & Pairs & OpenAI Decisions as verifier.\\
+B6 & Pairs & TypeSafe Jev as verifier.\\
+B7 & Agent & B4 consults the selected model only when no rule applies.\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For P, rules, Decisions, Jev and a single-call generative judge will receive the same question, candidate and authorized metadata. They may accept, name one error class or return uncertainty. Each remote check has a two-second deadline and no retry. Invalid responses and timeouts count as uncertainty. No verifier sees the other candidate, reference answer or case identifier.
+Each verifier will see the same request, permitted history, candidate SQL and authorized metadata. It may accept, identify one error class or return uncertainty. A missing rule yields uncertainty. Otherwise B4 reports the first violation in Table~\ref{tab:defects} or accepts. Remote checks get two seconds without retry. Timeouts and invalid choices count as uncertainty.
 
-We reserve 80 separate calibration pairs and 80 calibration tasks. On the pairs, each specialist will be evaluated at confidence thresholds of 0.50, 0.65, 0.80 and 0.90 where scores are available. We will maximize the paired success measure below, breaking ties by fewer false alerts on valid SQL and then lower mean cost. We will prefer the higher threshold within a provider and B5 for a remaining cross-provider tie. Calibration tasks will exercise the simulator and adjudication procedure. They will not select a provider. The selected specialist and its operating point will be locked before both tests. Reported confidence is a decision signal whose calibration must be checked.
+On derived v3.1 pairs we will select the specialist with higher pair accuracy, breaking ties by fewer false alerts, lower documented cost and finally B5. We will use explicit choices without tuning confidence thresholds. Rules, models and prompts will be locked before access to the unseen cases.
 
-\subsection{Test P and primary hypothesis}
-We plan 400 independent families, 50 per error class (Table~\ref{tab:defects}). Each pair contains one valid SQL formulation and one query with a single intentional semantic defect. Both must pass common structural checks, execute and yield materially different answers. We will vary SQL style and balance presentation order to limit superficial cues.
+\subsection{Semantic pairs and primary hypothesis}
+For each eligible v3.1 question, we will pair the valid reference SQL with one altered candidate. A single change to the reference must pass existing safeguards, execute and materially change the answer. We will report exclusions for ambiguity, infeasible changes, earlier rejection or coincident results. All 400 IDs remain in the agent comparison regardless of eligibility. Candidate sessions will be independent, with balanced order and style and no reference labels, results or partner visible.
 
 \begin{table}[t]
-\caption{Planned semantic contrasts in test P. The question fixes the intended meaning in each pair.}
+\caption{Planned semantic contrasts. The question fixes the intended meaning in each pair.}
 \label{tab:defects}
 \centering\footnotesize
 \begin{tabular}{@{}lp{5.60cm}@{}}
@@ -245,50 +267,43 @@ Ranking & Apply a national limit to a top-three request per state.\\
 \end{tabular}
 \end{table}
 
-For example, a valid mortality query could average a binary death indicator or divide a count of deaths by all eligible admissions. Both implementations should pass. The altered version would add the restriction on deaths to the population filter. This construction tests whether a verifier can distinguish the event from the population at risk without learning one preferred SQL spelling. To prevent an imbalance in obvious syntax cues, reviewers will examine the two formulations blind to the assigned role.
+A pair scores one only when the verifier accepts the valid SQL and identifies the exact defect in the other candidate. Uncertainty on either side scores zero. We will also report false alerts, sensitivity, coverage, time and cost. An even mix of valid and altered SQL cannot establish precision in ordinary traffic.
 
-A family scores one only when the verifier accepts the correct SQL and identifies the exact defect in its partner. Uncertainty on either candidate scores zero. This criterion penalizes both blanket rejection and blanket acceptance. We will also report sensitivity, false alerts, coverage, time and cost. The balanced candidate mix cannot estimate precision in ordinary traffic.
+An independent custodian will reserve 180 previously unseen intent families, each with one question and one pair. Changes in wording, year, location or code alone do not create new families. The custodian will check overlap against prompts, historical sets and development material. Two independent reviewers, including one with SIH/SUS or epidemiology expertise, will examine intent, reference and defect class. A third will resolve disagreements. We will record agreement, Cohen's kappa for defect class and exclusion reasons. New references require an alternative computation.
 
-\textbf{H1.} The selected specialist will outperform the deterministic verifier on this paired outcome. Our sole confirmatory comparison requires a gain of at least five percentage points and a favorable two-sided exact McNemar test with $p<0.05$, using the first scheduled round. The minimum point gain corresponds to 20 additional net successes.
-
-For planning, let $q$ be the probability that the two verifiers disagree on pair success and $d$ the true difference in success rates. Under independent identically distributed families, the number of disagreements is binomial with parameters $n$ and $q$. Given $m$ disagreements, the specialist's wins follow
+\textbf{H1.} The only confirmatory test compares the selected specialist with B4 on unseen pairs in the first scheduled round. We require a gain of at least five percentage points (nine net wins in 180 pairs) and a favorable two-sided exact McNemar test with $p<0.05$. Let $q$ denote the probability of disagreement on pair success and $d$ the true gain. For independent families from a common mixture, $M\sim\mathrm{Binomial}(180,q)$ counts discordances. Conditional specialist wins follow
 \begin{equation}
- W\mid m \sim \mathrm{Binomial}\left(m,\frac{1+d/q}{2}\right).
+ W\mid M=m \sim \mathrm{Binomial}\left(m,\frac{1+d/q}{2}\right).
 \end{equation}
-For $n=400$ and $d=0.08$, summing the conditional probabilities over $m$ gives approximately 92\% and 81\% probability of meeting both criteria at $q=0.20$ and $0.30$, respectively. These are planning scenarios, not observed effect estimates or a power calculation for T.
+Summing over $m$, the probability of meeting both criteria for $d=0.12$ is approximately 95\% at $q=0.20$ and 82\% at $q=0.30$. At $d=0.08$ it falls to 62\% and 45\%. This smaller design targets large effects. These are planning scenarios. If too few independent families qualify, we will label the analysis exploratory.
 
-\subsection{Test T and operational criteria}
-We plan 400 other families comprising 200 explicit answerable requests, 80 ambiguous requests equally divided between intended residence and care, 60 unsupported requests and 60 dialogues testing filter retention or change. A scripted user will answer clarification requests according to a hidden intent. Each task allows at most three user messages, including the initial request. The agent must generate its own conversation history. Guessing the intended location without required clarification fails the task.
+\subsection{Agent outcomes and operational criteria}
+B3, B4 and B7 will generate their own SQL. An alert permits one semantic repair within the two-repair budget. The agent rechecks the result of the repair. A persistent alert produces an explicit refusal, a failure on an answerable request. Final uncertainty preserves ordinary handling. We will count corrections, new errors and unnecessary refusals. B7 versus B4 isolates the effect of consulting the specialist after rules.
 
-B3--B7 will run independently. A semantic alert may trigger one repair within the existing budget of two repairs. The corrected SQL must pass validation again. A persistent alert leads to an explicit refusal. We will report how many alerts corrected a genuine error, damaged an initially correct answer or ended in refusal. Uncertainty after the applicable checks returns control to the ordinary planner. A refusal on an answerable question counts as failure.
+\textbf{H2.} On v3.1, B7 relative to B3 must have a one-sided 95\% lower bound above $-1$ percentage point for the change in full passes and an upper bound below $+1$ point for the change in silent errors. A silent error is a materially wrong answer presented without adequate warning. Two reviewers blinded to the variant will assess the answers, with arbitration. We will combine opposite one-sided 97.5\% exact binomial bounds on discordant proportions in round one. The bounds assume independent questions from a common mixture. These engineering criteria on known data cannot certify clinical safety.
 
-Success requires the correct action, intended population, result, preserved filters and necessary caveats without a material unsupported claim. A silent error occurs when the agent presents a materially wrong result without disclosing the problem. We will count each affected task once, even if later corrected, and report rates over all tasks and over substantive answers. Blinded reviewers will assess first-round responses and adjudicate disagreements.
+\textbf{H3.} After H2, the upper 95\% interval limit for the ratio of 95th-percentile times must be at most 1.10. We then require either a reduction in silent errors supported by an upper difference bound below zero with a cost ratio upper limit of 1.10, or at least 10\% lower observed cost per full pass with a ratio upper limit below one. To recommend the specialist, B7 must also meet H2 and H3 against B4. We prefer B4 if only rules qualify against B3. If neither intervention qualifies, we retain B3.
 
-\textbf{H2.} For B7 relative to B3, we require a one-sided 95\% lower bound above $-1$ percentage point for task success and an upper bound below $+1$ point for the change in silent-error risk. For each binary difference, we combine opposite one-sided 97.5\% exact binomial bounds on the two discordant proportions. This conservative approach reflects uncertainty even with zero events. A bound crossing a margin leaves the comparison inconclusive. The margins are engineering tolerances for aggregate analytics and imply no clinical safety certification.
+Cost per full pass includes failed attempts, verification, cache use, repairs and fallbacks. Missing telemetry precludes a cost claim. Latency covers agent entry through response. Incomplete attempts receive the common 180 s timeout for tail latency.
 
-\textbf{H3.} Conditional on H2, the upper 95\% interval limit for the ratio of 95th-percentile task times must be at most 1.10. We then require either a reduction in silent errors supported by an upper difference bound below zero with a cost ratio upper limit of 1.10, or at least 10\% lower observed cost per success with a ratio upper limit below one. H2 and H3 guide adoption. They are distinct from the primary scientific test. Comparing B7 with B4 will isolate the incremental value of consulting a model after rules.
+\textbf{H4.} We will describe effects by difficulty, source, error type and rule coverage. We will also run the three agents on the unseen requests in separate sessions without revealing the paired SQL. This secondary analysis shares questions with H1 and provides no independent replication.
 
-Cost per success includes spending on failed tasks, cache use, verification, repairs and fallbacks. Incomplete billing telemetry precludes a cost claim. We time the full agent interaction excluding simulated user delay. Unfinished tasks receive the common 180 s deadline for the tail-latency criterion. We will report completion rates alongside time to correct answer.
-
-\subsection{Stability and exploratory analyses}
-We will run three paired rounds with eight workers, randomizing family order and rotating variant positions. The first scheduled round determines the primary test. We will resample whole families within strata 10,000 times, preserving repetitions and variants, to estimate percentile intervals for differences and ratios. We will distinguish fully reviewed outcomes from automatic scores. Operational adoption requires a consistent direction across rounds with comparable review.
-
-\textbf{H4.} We will explore variation by error type, difficulty and frequency of ambiguity. Reweighting ambiguous tasks from 1\% to 50\% will describe hypothetical workloads. We will report the full set of subgroup results and apply Holm adjustment if reporting secondary tests. A positive result in an isolated subgroup will not determine the selected configuration.
+We will run three paired rounds with eight workers, shuffled IDs and balanced variant order. We will estimate percentile intervals with 10,000 paired resamples by question, stratified by difficulty on v3.1, keeping all rounds together. Sensitivity analyses will group related intentions. Operational gains must retain their direction across pooled rounds with equivalent review.
 
 \section{Discussion and Limitations}
 The 2026 mortality error illustrates why schema retrieval alone may be insufficient. Even a correct list of tables leaves a choice about which rows enter the denominator. The geographic experiment illustrates a different failure. A filter can make the first answer faster by asking the user to clarify a request that was already clear. Both cases motivate measuring the completed task alongside the intermediate decision.
 
 The historical questions were developed or reused by the research team. A subsequent check reproduced 364 of 365 historical SQL references. Two municipalities tied at 7.99\% after rounding at the cutoff of one ranking. Removing that question preserved the ordering of the three variants. Agreement on one extract cannot establish general semantic equivalence. Hospital addresses reflect the available facility mapping. We did not reconstruct historical relocations or infer reasons for travel.
 
-The proposed paired test isolates individual defects. Real queries may contain several errors, and scripted conversations cannot capture frustration or abandonment. Independent human review, additional generators and prospective usage data would help assess transfer. We cannot infer the benefit of Jev, superiority of the hybrid architecture or deployment readiness from the current evidence.
+The baseline informed the revised protocol. Its 400 questions support regression testing, and selection on their derived pairs may favor a verifier that fits familiar patterns. Real queries can contain several errors. The smaller independent set may miss modest improvements. We cannot infer the benefit of Jev or deployment readiness from the observed results.
 
 \subsection{Ethics and reproducibility}
 The retrospective analyses used administrative data, benchmark questions and saved outcomes. No participants were recruited for these analyses. The database stays local, but an external generation service can receive questions, schema context and result rows for synthesis. Before further external evaluation or specialist recruitment, the authors must document the institutional review determination, consent requirements, applicable data terms and permitted provider inputs. No exemption is presumed.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} contains the attribution query, aggregate counts, historical turn metrics and the protocol in \path{eval/ETAPA_6_2.md}. Revision \texttt{b9f56e1} identifies the SIHRD9 v3 reference. We will freeze data and code hashes, prompts, prices, provider versions and scoring criteria before test access. The protocol has not been externally preregistered. Public artifacts will exclude the database, private conversations and sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} contains the attribution query, aggregate counts, historical turn metrics and the protocol in \path{eval/ETAPA_6_2.md}. Revision \texttt{7aeca24} fixes the v3.1 benchmark and reference agent. Revision \texttt{12a71fb} records the three baseline rounds. We will freeze data and code hashes, prompts, prices, provider versions and scoring criteria before test access. The protocol has not been externally preregistered. Public artifacts will exclude the database, private conversations and sensitive records.
 
 \section{Conclusion}
-The historical agent sometimes selected the expected tables and still answered a different epidemiological question. Earlier clarification reduced waiting on ambiguous requests but also interrupted clear tasks. The proposed evaluation asks whether a structured verifier can distinguish valid and altered SQL, and whether acting on its warnings preserves task success at acceptable cost. Those two questions require separate evidence.
+In both studies, the agent selected the wrong denominator despite producing executable SQL. The v3.1 baseline also exposed failures before execution and missing caveats after it. The planned comparison will test which errors a verifier can recognize and whether intervention improves the answers users receive.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

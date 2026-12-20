@@ -8,7 +8,7 @@ Execute os comandos na raiz do repositório, após [configurar o projeto](../REA
 
 O padrão de `eval.run_eval` é o [SIHRD9 v3.1](sihrd9_v31.yaml), com 400 consultas SQL e 100 por nível. A [etapa 5.4](ETAPA_5_4.md) preservou 301 consultas, reservou seis médias e acrescentou 99 inéditas. Os [gabaritos congelados](gold_v31.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.
 
-As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comportamento`) ficam fora dos 400. Para reproduzir os 330 casos da [etapa 5.3](ETAPA_5_3.md), use `--v3` com os [resultados originais](gold_v3.json). O protocolo da [etapa 6.2](ETAPA_6_2.md) referencia essa versão histórica. As 400 perguntas da etapa 5.4 são de desenvolvimento e devem ficar fora dos testes cegos planejados.
+As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comportamento`) ficam fora dos 400. Para reproduzir os 330 casos da [etapa 5.3](ETAPA_5_3.md), use `--v3` com os [resultados originais](gold_v3.json). O [protocolo da etapa 6.2](ETAPA_6_2.md) usa a v3.1 na comparação principal e prevê derivar pares de SQL das perguntas elegíveis. Somente o controle cego de 180 famílias planejadas avaliará o verificador em perguntas inéditas.
 
 A [baseline da etapa 5.5](ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL equivalentes em 1.200 turnos. A mediana foi de 6,27 s e o custo estimado de US$ 0,5562 por mil perguntas. O relatório detalha os quatro níveis e os 40 erros.
 

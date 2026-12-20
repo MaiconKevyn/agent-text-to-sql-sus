@@ -1,0 +1,25 @@
+id,difficulty,rounds,n,status,cause,evidence
+cid_diabetes_permanencia,media,3,1,RESULTADO≠,filtro CID,Usou cinco códigos exatos e perdeu as subcategorias de E10 a E14.
+gt_gt141,media,3,1,RESULTADO≠,filtro CID,Incluiu códigos E1 fora de E10 a E14. Excluir apenas E15 não basta.
+gt_gt182,dificil,3,1,RESULTADO≠,formato,"O SQL retornou duas linhas por ano. Ao pivotar, os 18 anos conferem. O avaliador também não aceitou a ressalva no plural «parciais»."
+gt_gt203,dificil,1,1,RESULTADO≠,rótulo,O rótulo do inverno inclui os meses. A equivalência aceita para a outra estação não cobre essa variação.
+gt_gt212,dificil,3,1,RESULTADO≠,cardinalidade,A resposta escrita e a primeira linha identificam o máximo. O SQL devolveu 36 grupos em vez de um.
+gt_gt216,muito_dificil,1,1,RESULTADO≠,agregação,Calculou a razão das somas na janela em vez da média das taxas anuais.
+gt_gt228,muito_dificil,3,1,SEM RESSALVA,ressalva,A tabela inclui 2025 e a resposta não alerta para a cobertura parcial.
+gt_gt232,dificil,1|2|3,3,SEM RESSALVA,ressalva,As linhas conferem. Faltou informar que a cobertura de 2025 é parcial.
+s54_d06,dificil,1|2|3,3,SQL FALHOU,validação,O agente exigiu MORTE em indicador municipal e esgotou os reparos.
+s54_f16,facil,1|2|3,3,SQL FALHOU,validação,O agente exigiu MORTE em indicador municipal e esgotou os reparos.
+s54_x02,muito_dificil,2,1,RESULTADO≠,mudança de indicador,"Após a exigência de MORTE, usou óbitos das internações em vez do indicador municipal."
+s54_x02,muito_dificil,1|3,2,SQL FALHOU,validação,O agente exigiu MORTE em indicador municipal e esgotou os reparos.
+s54_x04,muito_dificil,3,1,RESULTADO≠,nulos,Testou a ausência da chave municipal em vez do valor do indicador e devolveu cinco combinações em vez de nove.
+s54_x04,muito_dificil,1,1,RESULTADO≠,população,Partiu de todo o cadastro com junção à esquerda. Incluiu um município sem registro anual como indicador ausente.
+s54_x05,muito_dificil,1|2|3,3,SQL FALHOU,validação,O agente exigiu MORTE em indicador municipal e esgotou os reparos.
+s54_x06,muito_dificil,1,1,RESULTADO≠,junção,Uniu municípios por UF e taxa em vez da chave municipal. Taxas iguais repetem linhas.
+s54_x11,muito_dificil,1|2|3,3,SQL FALHOU,validação,O agente exigiu MORTE em indicador municipal e esgotou os reparos.
+s54_x15,muito_dificil,1|3,2,RESULTADO≠,denominador,Usou todas as altas na origem. O denominador esperado contém somente atendimentos fora da UF.
+s54_x35,muito_dificil,2|3,2,RESULTADO≠,tipo,O código de UF foi apresentado em texto em vez de inteiro.
+s54_x43,muito_dificil,3,1,RESULTADO≠,agregação,"Contou valores distintos da contagem já filtrada para um, em vez dos CNES. Devolveu um hospital em lugar de cinco."
+s54_x49,muito_dificil,2,1,RESULTADO≠,ranking,Anulou posições maiores que 20 mesmo quando o diagnóstico ainda aparece em 2021.
+s54_x54,muito_dificil,1|2|3,3,RESULTADO≠,medida,Usou VAL_SH para custo hospitalar. A referência usa VAL_TOT por internação. A expressão permite ambas as leituras.
+unans_leitos,media,2|3,2,RESULTADO≠,limite,A consulta final retornou só 100 dos 5.570 registros solicitados.
+unans_leitos,media,1,1,RESULTADO≠,população,"Partiu de 5.571 códigos do cadastro, incluindo um sem registro no indicador de 2021."

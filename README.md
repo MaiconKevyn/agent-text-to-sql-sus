@@ -788,6 +788,8 @@ O recorte completo da [etapa 5.3](eval/ETAPA_5_3.md) continua disponível com `-
 Os experimentos das etapas 2 a 4 mantêm as referências históricas. Consulte o
 [guia de avaliação](eval/README.md) para selecionar a versão e o recorte.
 
+A [baseline da etapa 5.5](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL equivalentes em 1.200 turnos. A mediana foi de 6,27 s e o custo estimado de US$ 0,5562 por mil perguntas. O relatório detalha os quatro níveis e os 40 erros.
+
 A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
 e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.
 Na comparação principal, a mediana subiu de 6,88 para 8,40 s e o custo estimado

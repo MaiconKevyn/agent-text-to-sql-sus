@@ -12,6 +12,8 @@ As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comp
 
 A [baseline da etapa 5.5](ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL equivalentes em 1.200 turnos. A mediana foi de 6,27 s e o custo estimado de US$ 0,5562 por mil perguntas. O relatório detalha os quatro níveis e os 40 erros.
 
+A [etapa 5.6](ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
+
 ## Referências históricas
 
 Os experimentos anteriores preservam as cinco fontes abaixo. Os 66 controles já estão incluídos na v3.0. Somá-los novamente duplicaria casos.

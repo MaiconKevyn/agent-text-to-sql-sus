@@ -1,0 +1,37 @@
+{
+  "baseline": "7aeca24c6ee7e45741a75f45ffc72e6067db8b2a",
+  "baseline_config_sha256": "638e5a679bdca5a7bab983882f72d9de45ea5085988c78544d6bb1825a94a0e4",
+  "baseline_turns_sha256": "d9bffdfd7603f13c0fc272e74456eae7860569dd539e86e256829356906f6d64",
+  "agent_sha256": {
+    "A": "38d597bdf716762671bce30098f41ad65597a26d9e25e07d1b31c3885f3b2573",
+    "B": "be3a2cccc4181088d6307f141e0c1c36f6cadf1e982e778320262f2e6a02dd6e"
+  },
+  "changed_requirements": [
+    "s54_f16",
+    "s54_d06",
+    "s54_x02",
+    "s54_x05",
+    "s54_x11"
+  ],
+  "benchmark": "sihrd9-v3.1",
+  "base": [
+    211824495,
+    "2008-01-01",
+    "2025-12-31"
+  ],
+  "workers": 8,
+  "seeds": [
+    5501,
+    5502,
+    5503
+  ],
+  "python": "3.14.6",
+  "openai": "2.48.0",
+  "duckdb": "1.5.5",
+  "sql_model": "gpt-6-luna",
+  "answer_model": "gpt-6-luna",
+  "max_rows_to_llm": 50,
+  "default_limit": 100,
+  "query_timeout_s": 120,
+  "max_repair_attempts": 2
+}

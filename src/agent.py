@@ -188,7 +188,14 @@ def _indicadores_pedidos(question: str) -> set[str]:
     q = re.sub(r"\bcid (?:de|do) [oó]bito\b", "cid_morte", question.casefold())
     columns = set()
     if re.search(r"\b([oó]bitos?|mortes|letalidade|mortalidade(?!\s+infantil))\b", q):
-        columns.add("MORTE")
+        # MORTE registra o desfecho da AIH. Os indicadores municipais têm fonte própria.
+        hospitalar = re.search(r"\b(?:interna(?:[cç]\w+|d[oa]s?)|hospita\w*|aihs?|uti)\b", q)
+        municipal = re.search(
+            r"\b(?:[oó]bitos?|mortes?|mortalidade)\s+"
+            r"(?:infanti(?:l|s)|(?:de|no|em|do)\s+tr[âa]nsito)\b", q
+        )
+        if hospitalar or not municipal:
+            columns.add("MORTE")
     if re.search(r"\b(uso de|passagem (?:por|pela)|usaram|utilizaram|interna[cç][oõ]es (?:com|em)) uti\b", q):
         columns.add("MARCA_UTI")
     return columns

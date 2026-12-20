@@ -54,6 +54,34 @@ class ExecucaoTest(TestCase):
         self.assertEqual(out.result.rows, [(1,)])
         self.assertEqual(out.assumptions, [])
 
+    def test_obitos_municipais_nao_exigem_morte_hospitalar(self):
+        self.agente.repair_sql = Mock(side_effect=AssertionError("Reparo indevido"))
+        for pergunta, coluna in (
+            ("Some os óbitos infantis por UF.", "QT_OBITOS_INFANTIS"),
+            ("Quantos obitos no transito por município?", "QT_OBITOS_TRANSITO"),
+            ("Taxa de óbitos de trânsito. Use óbitos e população.", "QT_OBITOS_TRANSITO"),
+            ("Qual a taxa de mortes no trânsito cadastrada?", "VL_MORT_TRANSITO_100K"),
+        ):
+            with self.subTest(pergunta=pergunta):
+                sql = f"SELECT sum({coluna}) FROM (VALUES (1), (2)) s({coluna})"
+                out = self.agente.execute_plan(pergunta, {"sql": sql}, "")
+                self.assertEqual(out.result.rows, [(3,)])
+                self.assertEqual(out.attempts, 1)
+
+    def test_obitos_em_internacoes_continuam_exigindo_morte(self):
+        plano = {"sql": "select sum(qt_obitos_infantis) from (values (3)) s(qt_obitos_infantis)"}
+        self.agente.repair_sql = Mock(return_value=plano)
+        for pergunta in (
+            "Quantos óbitos infantis nas internações de 2021?",
+            "Quantos óbitos no trânsito ocorreram no hospital?",
+            "Compare óbitos hospitalares e óbitos infantis do cadastro municipal.",
+            "Quantos óbitos por município de residência?",
+        ):
+            with self.subTest(pergunta=pergunta):
+                out = self.agente.execute_plan(pergunta, plano, "")
+                self.assertIsNone(out.result)
+                self.assertIn("MORTE", out.errors[0])
+
     def test_indicadores_distintos(self):
         for question in (
             "Quantas internações com CID de óbito preenchido?",

@@ -35,9 +35,14 @@ from src.db import Database  # noqa: E402
 from src.schema_context import load_schema  # noqa: E402
 
 V3 = Path(__file__).with_name("sihrd9_v3.yaml")
-BENCHMARK = V3.with_name("sihrd9_v31.yaml")
-SNAPSHOT = BENCHMARK.with_name("gold_v31.json")
-SNAPSHOTS = {V3: V3.with_name("gold_v3.json"), BENCHMARK: SNAPSHOT}
+V31 = V3.with_name("sihrd9_v31.yaml")
+BENCHMARK = V3.with_name("sihrd9_v32.yaml")
+SNAPSHOT = BENCHMARK.with_name("gold_v32.json")
+SNAPSHOTS = {
+    V3: V3.with_name("gold_v3.json"),
+    V31: V31.with_name("gold_v31.json"),
+    BENCHMARK: SNAPSHOT,
+}
 LEVELS = ("facil", "media", "dificil", "muito_dificil")
 CONTROL = Path(__file__).with_name("controle.yaml")
 
@@ -199,6 +204,7 @@ def main():
     group.add_argument(
         "--v3", action="store_true", help="versão 3.0 histórica (330 casos)"
     )
+    group.add_argument("--v31", action="store_true", help="versão 3.1 histórica (400 casos)")
     group.add_argument(
         "--reserva", action="store_true", help="seis consultas médias da reserva"
     )
@@ -214,6 +220,8 @@ def main():
     path = BENCHMARK
     if args.controle:
         path = CONTROL
+    elif args.v31:
+        path = V31
     elif args.v2:
         path = settings.ground_truth_file
     elif (

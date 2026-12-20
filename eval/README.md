@@ -6,7 +6,7 @@ Execute os comandos na raiz do repositório, após [configurar o projeto](../REA
 
 ## Conjunto ativo
 
-O padrão de `eval.run_eval` é o [SIHRD9 v3.1](sihrd9_v31.yaml), com 400 consultas SQL e 100 por nível. A [etapa 5.4](ETAPA_5_4.md) preservou 301 consultas, reservou seis médias e acrescentou 99 inéditas. Os [gabaritos congelados](gold_v31.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.
+O padrão de `eval.run_eval` é o [SIHRD9 v3.2](sihrd9_v32.yaml), com 400 consultas SQL e 100 por nível. A [etapa 5.4](ETAPA_5_4.md) preservou 301 consultas, reservou seis médias e acrescentou 99 inéditas. Os [gabaritos congelados](gold_v32.json) são conferidos antes da inferência. Os relatórios separam o resultado das consultas e a resposta com requisitos de texto por dificuldade.
 
 As seis médias (`--reserva`) e os 23 casos de recusa ou esclarecimento (`--comportamento`) ficam fora dos 400. Para reproduzir os 330 casos da [etapa 5.3](ETAPA_5_3.md), use `--v3` com os [resultados originais](gold_v3.json). O [protocolo da etapa 6.2](ETAPA_6_2.md) usa a v3.1 na comparação principal e reserva 180 famílias inéditas para um controle cego futuro. A [etapa 6.3](ETAPA_6_3.md) reúne [372 pares para desenvolvimento](pares_63.yaml), 28 exclusões justificadas e a [conferência de execução por ID](auditoria/pares_63.csv).
 
@@ -15,6 +15,8 @@ A [baseline da etapa 5.5](ETAPA_5_5.md) registrou 1.160 acertos completos e 1.16
 A [etapa 5.6](ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
 
 A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com contraprovas no banco, revisão das três falhas persistentes e propostas de correção. A nota da 5.6 permanece inalterada.
+
+A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
 ## Referências históricas
 
@@ -45,6 +47,7 @@ O gabarito histórico de `gt_gt028` ordena as taxas já arredondadas. Ariranha e
 .venv/bin/python -m eval.run_eval --comportamento --validar
 
 # Conjuntos históricos
+.venv/bin/python -m eval.run_eval --v31 --validar
 .venv/bin/python -m eval.run_eval --v3 --validar
 .venv/bin/python -m eval.run_eval --v2 --validar
 .venv/bin/python -m eval.run_eval --controle --validar
@@ -58,7 +61,7 @@ Os próximos comandos fazem **chamadas pagas**. Escolha o teste da área modific
 
 ```bash
 .venv/bin/python -m eval.run_eval --controle --workers 4
-.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.1"
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.2"
 .venv/bin/python eval/testa_reflexao.py
 .venv/bin/python eval/testa_continuidade.py --completo
 .venv/bin/python eval/testa_investigacao.py
@@ -71,7 +74,7 @@ Os próximos comandos fazem **chamadas pagas**. Escolha o teste da área modific
 
 [run_eval.py](run_eval.py) valida os casos e executa os gabaritos antes da inferência. O modelo recebe somente a pergunta. [scoring.py](scoring.py) verifica a ação, as colunas exigidas, a associação entre valores, a multiplicidade das linhas e as ressalvas especificadas. A nota automática não substitui a revisão do texto.
 
-O [índice](results/indice.md) aponta para os resumos. Os relatórios completos com perguntas, consultas e respostas ficam locais. Com esses arquivos, `.venv/bin/python -m eval.rescore` recalcula a última medição sem chamadas pagas. [build_gold.py](build_gold.py) regrava somente o snapshot da v3.1 após uma mudança deliberada no conjunto. Investigue qualquer divergência antes de regenerar os resultados.
+O [índice](results/indice.md) aponta para os resumos. Os relatórios completos com perguntas, consultas e respostas ficam locais. Com esses arquivos, `.venv/bin/python -m eval.rescore` recalcula a última medição sem chamadas pagas. [build_gold.py](build_gold.py) regrava somente o snapshot da v3.2 após uma mudança deliberada no conjunto. Investigue qualquer divergência antes de regenerar os resultados.
 
 ## Comparações pareadas
 

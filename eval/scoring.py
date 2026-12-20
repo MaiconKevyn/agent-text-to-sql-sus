@@ -1,8 +1,9 @@
 """Contrato de avaliação do SIHRD9. Nenhuma função aqui chama o agente."""
 
-from collections import Counter
-from decimal import Decimal, ROUND_HALF_UP
+import re
 import unicodedata
+from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 
 
 def normalize(text):
@@ -42,7 +43,9 @@ def cells_equal(a, b, *, decimal_places=None):
     return cell(a, places) == cell(b, places)
 
 
-def results_match(gold_rows, pred_rows, ordered, *, decimal_places=None):
+def results_match(
+    gold_rows, pred_rows, ordered, *, decimal_places=None, uf_code_column=None
+):
     """Compara projeções completas, preservando associação e multiplicidade.
 
     Colunas extras são identificadas separadamente. As únicas permutações
@@ -67,7 +70,7 @@ def results_match(gold_rows, pred_rows, ordered, *, decimal_places=None):
     gold, pred = list(zip(*gold_rows)), list(zip(*pred_rows))
     options = []
     target = []
-    for col in gold:
+    for index, col in enumerate(gold):
         places = (
             decimal_places
             if any(isinstance(v, (float, Decimal)) for v in col)
@@ -78,6 +81,14 @@ def results_match(gold_rows, pred_rows, ordered, *, decimal_places=None):
         wanted = signature(expected)
         matches = {}
         for j, candidate in enumerate(pred):
+            if index == uf_code_column:
+                # Apenas a coluna de UF indicada na referência, nunca CNES ou procedimento.
+                candidate = [
+                    int(v)
+                    if isinstance(v, str) and re.fullmatch(r"[1-5][0-9]", v)
+                    else v
+                    for v in candidate
+                ]
             values = tuple(cell(v, places) for v in candidate)
             if signature(values) == wanted:
                 matches[j] = values
@@ -97,6 +108,58 @@ def results_match(gold_rows, pred_rows, ordered, *, decimal_places=None):
     if not align(0, set(), []):
         return False, "associação≠"
     return True, "exato" if ng == np else "superset"
+
+
+def _wide_series(rows, series):
+    """Ano, rótulo, valor → uma linha por ano. Não agregar nem preencher lacunas."""
+    labels = {normalize(name): i for i, group in enumerate(series) for name in group}
+    years = {}
+    for row in rows:
+        if len(row) != 3:
+            return []
+        year, label, value = row
+        if (
+            type(year) is not int
+            or not isinstance(label, str)
+            or type(value) is not int
+        ):
+            return []
+        key = labels.get(normalize(label))
+        values = years.setdefault(year, {})
+        if key is None or key in values:
+            return []
+        values[key] = value
+    if any(len(values) != len(series) for values in years.values()):
+        return []
+    return [
+        [year, *(values[i] for i in range(len(series)))]
+        for year, values in years.items()
+    ]
+
+
+def _partial_coverage(answer, year):
+    """Exigir ano e aviso na mesma frase, sem separar pontos de milhares."""
+    warning = (
+        r"\b(?:parcial|parciais|incomplet[oa]s?|cobertura limitada|dados limitados|"
+        r"nao (?:e|sao|esta|estao) complet[oa]s?)\b"
+    )
+    for phrase in re.split(r"\n|[!?]|\.(?!\d)", answer):
+        text = normalize(phrase).replace("*", "")
+        for match in re.finditer(warning, text):
+            before, after = text[: match.start()], text[match.end() :]
+            if re.search(r"\bnao (?:e|sao|esta|estao) $", before):
+                continue
+            subject = re.split(r"[,;:]", before)[-1]
+            if re.search(r"\b(?:campos?|diagnosticos?|cids?|preenchimento)\b", subject):
+                continue
+            explicit = re.match(r" (?:em|de|para) (20\d{2})\b", after)
+            years = re.findall(r"\b20\d{2}\b", before)
+            if explicit:
+                if explicit[1] == str(year):
+                    return True
+            elif years and years[-1] == str(year):
+                return True
+    return False
 
 
 def expected_action(case):
@@ -140,7 +203,12 @@ def score(case, rec, gold_rows=None, predicted=None):
             compared,
             case.get("ordered", False),
             decimal_places=case.get("decimal_places"),
+            uf_code_column=case.get("uf_code_column"),
         )
+        if not ok and case.get("long_series"):
+            wide = _wide_series(compared, case["long_series"])
+            if wide and Counter(map(tuple, wide)) == Counter(map(tuple, gold_rows)):
+                ok, mode = True, "series"
         rec.update(
             match_mode=mode,
             result_ok=ok,
@@ -158,6 +226,10 @@ def score(case, rec, gold_rows=None, predicted=None):
         for alts in case.get("answer_must_mention", [])
         if not any(normalize(alt) in text for alt in alts)
     ]
+    if (year := case.get("partial_year")) and not _partial_coverage(
+        rec.get("answer") or "", year
+    ):
+        missing.append([f"cobertura parcial de {year}"])
     rec["missing_caveats"] = missing
     if rec["correct"] and (missing or not text):
         rec.update(correct=False, status="SEM RESSALVA" if text else "SEM TEXTO")
@@ -175,8 +247,31 @@ def validate_cases(cases):
             raise ValueError(f"Ação incompatível com SQL em {key}")
         if c.get("clarify_geography") and c.get("answerable") is False:
             raise ValueError(f"Recusa e esclarecimento simultâneos em {key}")
-        if "decimal_places" in c and c["decimal_places"] not in range(0, 10):
+        if "decimal_places" in c and c["decimal_places"] not in range(10):
             raise ValueError(f"Precisão inválida em {key}")
+        if "partial_year" in c and type(c["partial_year"]) is not int:
+            raise ValueError(f"Ano de cobertura inválido em {key}")
+        if "uf_code_column" in c and (
+            type(c["uf_code_column"]) is not int or c["uf_code_column"] < 0
+        ):
+            raise ValueError(f"Coluna de UF inválida em {key}")
+        if "long_series" in c:
+            groups = c["long_series"]
+            if (
+                c.get("ordered")
+                or not isinstance(groups, list)
+                or not groups
+                or not all(
+                    isinstance(group, list)
+                    and group
+                    and all(isinstance(v, str) and v.strip() for v in group)
+                    for group in groups
+                )
+            ):
+                raise ValueError(f"Séries inválidas em {key}")
+            labels = [normalize(v) for group in groups for v in group]
+            if len(set(labels)) != len(labels):
+                raise ValueError(f"Rótulos de séries repetidos em {key}")
         aliases = c.get("label_aliases", {})
         if not isinstance(aliases, dict) or not all(
             isinstance(label, str)

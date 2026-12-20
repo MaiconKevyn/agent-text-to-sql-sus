@@ -12,11 +12,10 @@ from eval.auditoria.auditar import inputs
 from eval.auditoria.validar_54 import contraprovas
 from eval.rescore import replay
 from eval.run_eval import (
-    BENCHMARK,
     LEVELS,
-    SNAPSHOT,
     SNAPSHOTS,
     V3,
+    V31,
     check_snapshot,
     decode,
     sha,
@@ -37,12 +36,12 @@ def sql_key(case):
 class BenchmarkV31(TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.spec = yaml.safe_load(BENCHMARK.read_text())
+        cls.spec = yaml.safe_load(V31.read_text())
         validate_cases(cls.spec["cases"])
         cls.active = {c["id"]: c for c in cls.spec["cases"]}
         cls.previous = yaml.safe_load(V3.read_text())["cases"]
         cls.new = [c for c in cls.active.values() if c["source"] == "etapa_54"]
-        cls.gold = json.loads(SNAPSHOT.read_text(), object_hook=decode)["cases"]
+        cls.gold = json.loads(SNAPSHOTS[V31].read_text(), object_hook=decode)["cases"]
 
     def test_balance_and_reserve(self):
         previous = {c["id"]: c for c in self.previous if c.get("gold_sql")}
@@ -68,11 +67,11 @@ class BenchmarkV31(TestCase):
         for k in self.active.keys() & previous.keys():
             self.assertEqual(previous[k], self.active[k])
             inherited[k] = frozen[k]["rows"]
-        check_snapshot(self.spec, 211824495, inherited)
+        check_snapshot(self.spec, 211824495, inherited, V31)
 
     def test_unique_questions_and_queries(self):
         old, _ = inputs()
-        root = BENCHMARK.parent
+        root = V31.parent
         history = [
             *old,
             *self.previous,
@@ -89,7 +88,7 @@ class BenchmarkV31(TestCase):
     def test_replay_new_cases(self):
         rows = {c["id"]: self.gold[c["id"]]["rows"] for c in self.new}
         report = {
-            "hashes": {"eval/" + BENCHMARK.name: sha(BENCHMARK)},
+            "hashes": {"eval/" + V31.name: sha(V31)},
             "n_cases": len(rows),
             "gold_rows": rows,
             "results": [

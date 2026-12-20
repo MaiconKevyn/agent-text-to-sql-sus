@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from eval.run_eval import BENCHMARK, SNAPSHOT, check_snapshot, decode, sha
+from eval.run_eval import SNAPSHOTS, V31, check_snapshot, decode, sha
 from eval.scoring import score, validate_cases
 from src.agent import _indicadores_pedidos
 from src.db import Database, validate_sql
@@ -27,11 +27,11 @@ EXCLUSOES = {"ambiguidade", "sem_alteracao", "bloqueio_previo", "indistinguivel"
 
 
 def carregar():
-    spec = yaml.safe_load(BENCHMARK.read_text(encoding="utf-8"))
+    spec = yaml.safe_load(V31.read_text(encoding="utf-8"))
     validate_cases(spec["cases"])
     dados = yaml.safe_load(ARQUIVO.read_text(encoding="utf-8"))
-    if dados["benchmark_sha256"] != sha(BENCHMARK) or dados["gold_sha256"] != sha(
-        SNAPSHOT
+    if dados["benchmark_sha256"] != sha(V31) or dados["gold_sha256"] != sha(
+        SNAPSHOTS[V31]
     ):
         raise ValueError("A v3.1 ou os resultados congelados mudaram")
     ids = {c["id"] for c in spec["cases"]}
@@ -68,8 +68,8 @@ def contraste(caso, gold, alterado):
 
 def validar(db, spec, pares):
     total = db.run("SELECT count(*) FROM internacao").rows[0][0]
-    check_snapshot(spec, total, {})
-    frozen = json.loads(SNAPSHOT.read_text(encoding="utf-8"), object_hook=decode)[
+    check_snapshot(spec, total, {}, V31)
+    frozen = json.loads(SNAPSHOTS[V31].read_text(encoding="utf-8"), object_hook=decode)[
         "cases"
     ]
     for caso in spec["cases"]:

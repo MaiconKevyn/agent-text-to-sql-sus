@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from eval.auditoria.validar_63 import CLASSES, EXCLUSOES, carregar, contraste
-from eval.run_eval import SNAPSHOT
+from eval.run_eval import SNAPSHOTS, V31
 
 
 class ParesSemanticos(TestCase):
@@ -30,7 +30,7 @@ class ParesSemanticos(TestCase):
         arquivo = Path(__file__).parent / "auditoria" / "pares_63.csv"
         with arquivo.open(encoding="utf-8", newline="") as f:
             linhas = list(csv.DictReader(f))
-        gold = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["cases"]
+        gold = json.loads(SNAPSHOTS[V31].read_text(encoding="utf-8"))["cases"]
         self.assertEqual(len(linhas), len(self.pares))
         for c, r in zip(self.spec["cases"], linhas, strict=True):
             k = c["id"]

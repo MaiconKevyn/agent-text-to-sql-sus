@@ -719,8 +719,9 @@ src/
 knowledge/sihrd9.yaml  o dicionário ativo do SIHRD9
 
 eval/
-  sihrd9_v31.yaml      400 perguntas SQL, 100 por nível
-  gold_v31.json        resultados congelados da versão ativa
+  sihrd9_v32.yaml      400 perguntas SQL, 100 por nível
+  gold_v32.json        resultados congelados da versão ativa
+  sihrd9_v31.yaml      versão da etapa 5.6, preservada com gold_v31.json
   sihrd9_v3.yaml       330 casos históricos, incluindo a reserva e o comportamento
   ground_truth.yaml    272 casos históricos de desenvolvimento da v2.2
   geografia_42.yaml    90 cenários sobre localização e cobertura
@@ -782,10 +783,11 @@ A cada mudança, revise este artigo no Solaris e atualize as seções afetadas. 
 
 ## Avaliação
 
-O [benchmark SIHRD9 v3.1](eval/sihrd9_v31.yaml) reúne 400 perguntas SQL, 100
+O [benchmark SIHRD9 v3.2](eval/sihrd9_v32.yaml) reúne 400 perguntas SQL, 100
 por nível de dificuldade. A [etapa 5.4](eval/ETAPA_5_4.md) documenta as 99 perguntas
 novas, a reserva de seis médias e a validação dos gabaritos no banco.
 As 16 recusas e os sete esclarecimentos podem ser avaliados com `--comportamento`.
+Para reproduzir a [v3.1](eval/sihrd9_v31.yaml) da etapa 5.6, use `--v31`.
 O recorte completo da [etapa 5.3](eval/ETAPA_5_3.md) continua disponível com `--v3`.
 Os experimentos das etapas 2 a 4 mantêm as referências históricas. Consulte o
 [guia de avaliação](eval/README.md) para selecionar a versão e o recorte.
@@ -793,6 +795,8 @@ Os experimentos das etapas 2 a 4 mantêm as referências históricas. Consulte o
 A [baseline da etapa 5.5](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.164 resultados SQL equivalentes em 1.200 turnos. A mediana foi de 6,27 s e o custo estimado de US$ 0,5562 por mil perguntas. O relatório detalha os quatro níveis e os 40 erros.
 
 A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
+
+A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
 A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal
 e 72/72 no controle novo. A vantagem de acurácia sobre a 2.3 foi inconclusiva.

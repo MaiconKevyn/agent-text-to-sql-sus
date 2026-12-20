@@ -1,0 +1,19 @@
+id,round,order,side,difficulty,origin,action,sql_executed,result_ok,correct,match,status,exception,elapsed_s,repairs,synthesis,calls,missing_cost,input_tokens,cached_tokens,cache_write_tokens,write_12h_tokens,output_tokens,reasoning_tokens,cost_usd,previous_status,previous_correct,previous_result_ok,previous_match
+gt_gt182,2,BA,B,dificil,reavaliacao,sql,1,1,1,series,OK,,10.7547,0,1,2,0,14160,12944,1210,0,1084,363,0.00082329,RESULTADO≠,0,0,linhas 18≠36
+gt_gt203,2,BA,B,dificil,reavaliacao,sql,1,1,1,exato,OK,,12.9197,0,1,2,0,14712,13187,1519,0,1886,556,0.001265345,RESULTADO≠,0,0,valores≠
+gt_gt231,3,AB,B,muito_dificil,reavaliacao,sql,1,1,1,exato,OK,,17.2221,0,1,2,0,14929,13078,1845,0,2356,481,0.001540005,SEM RESSALVA,0,1,exato
+s54_x35,1,AB,B,muito_dificil,reavaliacao,sql,1,1,1,exato,OK,,30.265,0,1,2,0,14555,13202,1347,0,1721,526,0.001161495,RESULTADO≠,0,0,valores≠
+s54_x35,2,BA,A,muito_dificil,reavaliacao,sql,1,1,1,exato,OK,,12.3228,0,1,2,0,14341,13202,1133,0,1441,501,0.000994745,RESULTADO≠,0,0,valores≠
+s54_x35,3,AB,B,muito_dificil,reavaliacao,sql,1,1,1,exato,OK,,15.5792,0,1,2,0,14700,13202,1492,0,1817,524,0.00122762,RESULTADO≠,0,0,valores≠
+s54_x42,1,AB,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,8.3832,0,1,2,0,13844,0,13062,0,781,214,0.00210145,OK,1,1,exato
+s54_x42,1,AB,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,7.4306,0,1,2,0,13873,13062,0,0,795,203,0.00060922,OK,1,1,exato
+s54_x42,2,BA,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,7.0072,0,1,2,0,13782,13062,0,0,730,242,0.00056762,OK,1,1,exato
+s54_x42,2,BA,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,7.4799,0,1,2,0,13895,13062,0,0,886,243,0.00065692,OK,1,1,exato
+s54_x42,3,AB,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,7.2007,0,1,2,0,13846,13062,0,0,777,232,0.00059752,OK,1,1,exato
+s54_x42,3,AB,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,7.8119,0,1,2,0,13894,13062,0,0,874,209,0.00065082,RESULTADO≠,0,0,linhas 8≠20
+s54_x54,1,BA,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,15.2452,0,1,2,0,14947,13211,1730,0,2185,750,0.00144146,RESULTADO≠,0,0,valores≠
+s54_x54,1,BA,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,14.5183,0,1,2,0,14784,12709,2069,0,2161,620,0.001466815,RESULTADO≠,0,0,valores≠
+s54_x54,2,AB,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,17.936,0,1,2,0,14907,13211,1690,0,2585,1136,0.00163646,RESULTADO≠,0,0,valores≠
+s54_x54,2,AB,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,14.6858,0,1,2,0,14943,13211,1726,0,1996,544,0.00134646,RESULTADO≠,0,0,valores≠
+s54_x54,3,BA,A,muito_dificil,reteste,sql,1,1,1,exato,OK,,16.1396,0,1,2,0,14883,13211,1666,0,2304,868,0.00149296,RESULTADO≠,0,0,valores≠
+s54_x54,3,BA,B,muito_dificil,reteste,sql,1,1,1,exato,OK,,16.8934,0,1,2,0,14904,13211,1687,0,2269,830,0.001478085,RESULTADO≠,0,0,valores≠

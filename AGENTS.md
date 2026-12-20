@@ -51,7 +51,7 @@ Rode os testes locais antes de publicar. Com o banco configurado, valide também
 .venv/bin/python -m eval.auditoria.validar
 ```
 
-O conjunto padrão é o [SIHRD9 v3.1](eval/ETAPA_5_4.md), com 400 consultas SQL e 100 por nível. O comando `.venv/bin/python -m eval.auditoria.validar_54` confere os 99 cálculos alternativos. Use `--reserva` para seis médias, `--comportamento` para 16 recusas e sete esclarecimentos ou `--v3` para os 330 casos da etapa 5.3. Para reproduzir a validação histórica, use `--v2 --validar` para o desenvolvimento (272 casos) e `--controle --validar` para o controle inicial (12). O último comando do bloco confere os arquivos da [auditoria histórica](eval/auditoria/README.md).
+O conjunto padrão é o [SIHRD9 v3.2](eval/ETAPA_5_8.md), com 400 consultas SQL e 100 por nível. Para reproduzir a etapa 5.6 ou seguir o protocolo 6.2, use `--v31`. O comando `.venv/bin/python -m eval.auditoria.validar_54` confere os 99 cálculos alternativos. Use `--reserva` para seis médias, `--comportamento` para 16 recusas e sete esclarecimentos ou `--v3` para os 330 casos da etapa 5.3. Para reproduzir a validação histórica, use `--v2 --validar` para o desenvolvimento (272 casos) e `--controle --validar` para o controle inicial (12). O último comando do bloco confere os arquivos da [auditoria histórica](eval/auditoria/README.md).
 
 ## Avaliar o agente
 
@@ -59,7 +59,7 @@ Para medir uma mudança de comportamento, selecione o experimento pertinente. Os
 
 ```bash
 .venv/bin/python -m eval.run_eval --controle --workers 4
-.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.1 $(git rev-parse --short HEAD)"
+.venv/bin/python -m eval.run_eval --workers 8 --nota "SIHRD9 v3.2 $(git rev-parse --short HEAD)"
 
 # Geografia, três variantes e três rodadas pareadas
 out="eval/results/geo_$(date +%Y%m%d_%H%M%S)"

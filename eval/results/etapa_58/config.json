@@ -1,0 +1,38 @@
+{
+  "benchmark": "sihrd9-v3.2",
+  "source": "28ddb03",
+  "v31_sha256": "2562f800031b07a9a7f0500ba682422ccce894e8905031a98d1f13caa70bc612",
+  "v31_results_sha256": "6e94f672f33f24144709b57e1862d56f2df3bbd0192bb5e2cfb601aae6087715",
+  "agent_sha256": {
+    "A": "38d597bdf716762671bce30098f41ad65597a26d9e25e07d1b31c3885f3b2573",
+    "B": "be3a2cccc4181088d6307f141e0c1c36f6cadf1e982e778320262f2e6a02dd6e"
+  },
+  "hashes": {
+    "eval/sihrd9_v32.yaml": "dd470ffce4b25f70fa3da6600f75d9426ab5acc0097ecbe26f8e098b22b0a593",
+    "eval/gold_v32.json": "21cb13f5b125db77a9c22b8ea93e99781a40a86a275a75e1e8948a2f6fdb299f",
+    "eval/scoring.py": "b47308c94782dcd83202a02946a1ed5e371a7a657432cb11e4c9ad53c6e41360",
+    "eval/run_eval.py": "b0c93964f58a240763a62fedb62f845dc16b99fc164b64a9ea947b45df7bbbe5"
+  },
+  "new_inference": [
+    "s54_x42",
+    "s54_x54"
+  ],
+  "new_workers": 1,
+  "source_workers": 8,
+  "source_config_sha256": "4a2ce4069bc1acce6fcc507419d499bed4978b334642d4f15d5dfc70f9ebdad8",
+  "base": [
+    211824495,
+    "2008-01-01",
+    "2025-12-31"
+  ],
+  "python": "3.14.6",
+  "openai": "2.48.0",
+  "duckdb": "1.5.5",
+  "sql_model": "gpt-6-luna",
+  "answer_model": "gpt-6-luna",
+  "max_rows_to_llm": 50,
+  "default_limit": 100,
+  "query_timeout_s": 120,
+  "max_repair_attempts": 2,
+  "scorer_at_retest_sha256": "7820d42d400795e12019b08be12686428f0296a6a6bafd0f4f41538b961e8b50"
+}

@@ -1,10 +1,10 @@
-"""Compara os 99 cálculos alternativos da etapa 5.4 com o snapshot ativo."""
+"""Compara os 99 cálculos alternativos da etapa 5.4 com o snapshot da v3.1."""
 
 from pathlib import Path
 
 import yaml
 
-from eval.run_eval import BENCHMARK, check_snapshot
+from eval.run_eval import V31, check_snapshot
 from eval.scoring import references
 from src.db import Database
 
@@ -25,7 +25,7 @@ def contraprovas(cases):
 
 
 def main():
-    spec = yaml.safe_load(BENCHMARK.read_text(encoding="utf-8"))
+    spec = yaml.safe_load(V31.read_text(encoding="utf-8"))
     cases = contraprovas(spec["cases"])
     db = Database(threads=4)
     try:
@@ -33,7 +33,7 @@ def main():
         rows = references(db, cases)
     finally:
         db.close()
-    check_snapshot(spec, population, rows)
+    check_snapshot(spec, population, rows, V31)
     print(f"{len(rows)} contraprovas conferidas em {population} internações.")
 
 

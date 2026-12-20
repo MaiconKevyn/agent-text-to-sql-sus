@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-A query can count deaths correctly yet report 100\% mortality by excluding survivors from its denominator. We study where decision models might prevent such errors in Portuguese text-to-SQL for Brazilian public health data. In a reanalysis of 120 published comparisons, the two failures unique to the earlier agent involved grouping or denominator errors despite selection of the expected tables. In a separate 3,852-turn experiment, early clarification reduced waiting for ambiguous requests but interrupted some clear ones. We then evaluated a full-context agent on SIHRD9 v3.1, a balanced benchmark of 400 questions over 211,824,495 admissions. Across three rounds, 1,164 of 1,200 results matched the reference and 1,160 passed all automated checks. Median latency was 6.27 seconds. A subsequent rule change resolved all 15 attempts on five known municipal indicators. The overall accuracy difference remained inconclusive. On all 400 v3.2 questions, GPT-6.1 Terra passed 1,175/1,200 trials versus 1,173 for GPT-6 Luna at 7.1 times the cost. We derived 372 executable SQL pairs covering eight proposed error classes. Values differed at equal row counts in 328 pairs. Two models agreed on 658 of 734 comparable verdicts but jointly confirmed only 217 pairs. Both accepted three altered queries that counted missing codes as observations. Human review is pending. We plan to compare rules, OpenAI Decisions and TypeSafe Jev on these pairs, then evaluate the selected specialist against rules on 180 unseen pairs and measure the effect of intervention on answers, cost and latency.
+A mortality query can count deaths correctly yet report 100\% mortality by excluding survivors. We study when decision models can help Portuguese text-to-SQL agents query Brazilian public health data. In 3,852 historical turns, early clarification shortened waits for ambiguous requests but interrupted some clear ones. On a national extract of 211,824,495 admissions, GPT-6 Luna passed 1,173 of 1,200 automated checks across three rounds of 400 questions. In a blinded replay, OpenAI Decisions flagged seven of 27 failures and 223 passing turns. Four failures concerned text unavailable to the verifier. Even among SQL result mismatches, it flagged only seven of 23. With 3.0\% precision, these alerts offer little support for automatic intervention. To study specific errors, we constructed 372 executable query pairs. Two reviewers based on language models jointly confirmed 217 pairs and shared errors on missing codes. Human review is pending. We plan to compare rules and specialist verifiers on controlled pairs and evaluate the effect of repair separately.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -34,9 +34,7 @@ A public health analyst asks for annual hospital mortality by state. A query gro
 
 A second risk arises before SQL generation. In Brazil's Hospital Information System (SIH/SUS), a city can refer to a patient's residence or the hospital providing care. DATASUS offers both tabulations~\cite{datasus}. The difference matters for studies of referral networks~\cite{oliveira}. When a user leaves the population unspecified, either interpretation can yield an entirely plausible answer. When the user has already specified it, an unnecessary question delays the analysis.
 
-These examples call for different interventions. A missing choice may require the user. An incorrect denominator can often be identified from the request and the SQL alone. A decision model, as used here, returns a choice from a finite set. The surrounding software decides whether to proceed, seek clarification or request a repair. Each intervention can prevent an error, introduce one or consume resources without changing the outcome.
-
-We ask when a decision model adds value beyond a rule or the existing planner. We revisit earlier failures, quantify the costs of selective clarification and establish a balanced reference for SQL generation. Our prospective protocol separates recognition of a semantic error from the benefit of acting on it.
+A decision model returns a choice from a finite set. We ask when this helps an agent clarify requests or detect errors. We measure delays and false alarms, then propose separate tests for error recognition and repair.
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
@@ -196,7 +194,12 @@ Passes rose from 1,157 to 1,169 out of 1,200 (31 gains, 19 losses). Resampling b
 
 \textit{Scoring audit.} In v3.2, accepting equivalent state codes, labels, series layouts and plural warnings recovered one original and five revised passes on 398 unchanged questions. Each agent passed six fresh trials on two clarified questions about admission costs and procedures. Combined totals were 1,161 and 1,178 of 1,200. The protocol keeps v3.1 because this audit used observed errors.
 
-\textit{Model choice.} A Standard pilot targeted 17 prior failures and 23 controls on v3.2. GPT-6.1 Terra passed 116/120 trials versus 108 for GPT-6 Luna. We then reran all 400 questions in three paired Flex rounds, alternating model order. Terra gained ten passes on the 40 pilot questions but lost eight on the remaining 360. Overall, Terra passed 1,175/1,200 versus 1,173 for Luna ($+0.17$ percentage points, 95\% interval $-1.33$ to $+1.75$ from 10,000 question resamples stratified by difficulty). Median latency was 5.36 versus 5.87 seconds. Sixteen capacity delays raised Terra's mean by four seconds. Estimated costs per 1,000 turns were \$1.91 and \$0.27, respectively. Scoring rejected three numerically equivalent Terra tables with seasons in columns.
+\textit{Model choice.} In a v3.2 Standard pilot on 17 prior failures and 23 controls, GPT-6.1 Terra passed 116/120 turns versus 108 for GPT-6 Luna. Three paired Flex rounds on all 400 questions alternated model order. Terra gained ten passes on pilot items but lost eight elsewhere (1,175 versus 1,173 of 1,200, $+0.17$ percentage points, 95\% interval $-1.33$ to $+1.75$ from 10,000 question resamples stratified by difficulty). Median latency was 5.36 versus 5.87 seconds and estimated cost per 1,000 turns was \$1.91 versus \$0.27. Scoring rejected three equivalent Terra tables with seasons in columns.
+
+\subsection{Would an alert identify a failed turn?}
+After inspecting Luna's errors, we froze a rubric and shuffled all 1,200 final queries (940 distinct question--SQL pairs). Decisions used \model{} with only the question, SQL and common schema notes. Any explicit error class triggered an alert. Two abstentions and four timeouts (two seconds, no retries) produced none. We linked scores only after recording all decisions.
+
+Alerts identified 7/27 failures across six questions and flagged 223/1,173 passes (19.0\%). Precision was 7/230 (3.0\%, 95\% interval 0.9--5.9\% using the same question resampling). Four missing coverage notices were invisible to the verifier, leaving 7/23 SQL mismatches flagged. It caught an incorrect denominator for interstate transfers twice in three attempts, yet flagged all three correct counts of deaths. No repair followed.
 
 \section{Semantic Pairs and Study Protocol}
 \subsection{Reuse and independent evaluation}
@@ -312,19 +315,17 @@ Cost per full pass includes failed attempts, verification, cache use, repairs an
 We will run three paired rounds with eight workers, shuffled IDs and balanced variant order. We will estimate percentile intervals with 10,000 paired resamples by question, stratified by difficulty on v3.1, keeping all rounds together. Sensitivity analyses will group related intentions. Operational gains must retain their direction across pooled rounds with equivalent review.
 
 \section{Discussion and Limitations}
-Correct tables still allow a wrong denominator. Early clarification can shorten a turn while interrupting a clear request. Both failures motivate measuring completed tasks alongside intermediate decisions.
+The replay measures agreement with automated checks on familiar questions. A shared generator and verifier model may overlook the same errors. Matching results on one extract cannot establish semantic equivalence.
 
-The team developed or reused the historical questions. We reproduced 364 of 365 references. Two municipalities tied at 7.99\% after rounding at a ranking cutoff. Excluding this question preserved the ordering of all variants. One extract cannot establish semantic equivalence. Facility codes reflect the available mapping, without historical relocation data.
-
-Eligibility and time dominate (183/372). Familiar patterns may bias estimates. Real queries can contain multiple errors. Jev remains unevaluated.
+We reproduced 364/365 historical references. A tie at 7.99\% affected one ranking. Excluding it preserved variant order. Facility codes lack relocation histories. Eligibility and time dominate the pairs (183/372). Jev remains unevaluated.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), paired comparisons (including \path{eval/TERRA_LUNA_400.md}), scoring audit, protocol and review (\path{eval/ETAPA_6_5.md}). The execution audit used safeguards from \texttt{31c3f9a}. We will freeze hashes, prompts, prices, models and scoring before test access. External preregistration is pending. Public artifacts exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} links the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), comparisons, replay (\path{eval/DECISIONS_LUNA.md}), scoring audit, protocol and review (\path{eval/ETAPA_6_5.md}). The execution audit used safeguards from \texttt{31c3f9a}. Preregistration and the final protocol freeze are pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Executable queries used wrong denominators in both studies. The municipal rule correction resolved five known cases, with uncertain overall gain. The targeted pilot overstated Terra’s overall advantage. The full comparison favors Luna on cost with uncertain accuracy differences. Shared errors on missing codes limit automated review. Whether verification improves answers remains open.
+Early clarification saved time for ambiguous questions. On saved SQL, each flagged failure came with about 32 false alarms. Before triggering repair, measure false alarms at the observed failure rate and test whether repairs preserve correct answers.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

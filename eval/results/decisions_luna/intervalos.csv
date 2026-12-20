@@ -1,0 +1,7 @@
+metric,n,low,high
+correct_precision,10000,0.008511,0.058824
+correct_recall,10000,0.083333,0.478261
+correct_fpr,10000,0.157983,0.223932
+result_ok_precision,10000,0.008511,0.058824
+result_ok_recall,10000,0.103448,0.555556
+result_ok_fpr,10000,0.157313,0.223171

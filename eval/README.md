@@ -14,6 +14,8 @@ A [baseline da etapa 5.5](ETAPA_5_5.md) registrou 1.160 acertos completos e 1.16
 
 A [etapa 5.6](ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
 
+A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com contraprovas no banco, revisão das três falhas persistentes e propostas de correção. A nota da 5.6 permanece inalterada.
+
 ## Referências históricas
 
 Os experimentos anteriores preservam as cinco fontes abaixo. Os 66 controles já estão incluídos na v3.0. Somá-los novamente duplicaria casos.

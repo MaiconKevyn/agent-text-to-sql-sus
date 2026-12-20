@@ -1,0 +1,11 @@
+group,delta,low,high
+total,accuracy_pp,-1.333333,1.75
+total,result_pp,-1.0,1.75
+total,median_s,-0.769951,-0.222393
+total,p95_s,-2.454827,0.971723
+total,usd_per_1000,1.575697,1.717315
+fora_piloto,accuracy_pp,-1.944444,0.37037
+fora_piloto,result_pp,-1.666667,0.555556
+fora_piloto,median_s,-0.755206,-0.187593
+fora_piloto,p95_s,-1.903229,1.7628
+fora_piloto,usd_per_1000,1.541873,1.693806

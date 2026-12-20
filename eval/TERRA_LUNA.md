@@ -1,5 +1,7 @@
 # GPT-6.1 Terra e GPT-6 Luna no SIHRD9 v3.2
 
+A [avaliação posterior das 400 perguntas](TERRA_LUNA_400.md) mediu a diferença no conjunto completo em Flex. Os resultados abaixo são os do piloto Standard.
+
 [Seleção](results/terra_luna/amostra.csv) · [Configuração](results/terra_luna/config.json) · [Turnos](results/terra_luna/turnos.csv) · [Rodadas](results/terra_luna/rodadas.csv) · [Intervalos](results/terra_luna/intervalos.csv)
 
 **Manter o Luna como padrão.** O Terra acertou mais nas três rodadas, mas a diferença de **+6,67 pontos percentuais** tem intervalo de 95% de **−1,67 a +15,00**. A seleção favorece a detecção de correções em casos problemáticos e não permite projetar esse ganho para o conjunto completo. O Terra custou 7,09 vezes o valor do Luna e acrescentou 1,46 s à mediana. O custo estimado do piloto inteiro foi **US$ 0,6503**.

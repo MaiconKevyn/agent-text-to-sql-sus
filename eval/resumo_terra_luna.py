@@ -13,7 +13,7 @@ from eval import summarize_pairs as pairs
 from eval.terra_luna import LUNA, ROOT, SAMPLE, TERRA, price
 
 
-def turns(folder):
+def turns(folder, *, full=False):
     config = pairs.read(folder / "config.json")
     for name, digest in config["hashes"].items():
         if ev.sha(ROOT / name) != digest:
@@ -28,10 +28,25 @@ def turns(folder):
     sample = {
         r["id"]: r["grupo"] for r in csv.DictReader(SAMPLE.read_text().splitlines())
     }
+    cost = price
+    if full:
+        from eval.terra_luna_400 import flex_price, schedule
+
+        if config.get("tier") != "flex" or len(cases) != 400:
+            raise ValueError("Esperado conjunto completo em Flex")
+        cost = flex_price
+        sample = {i: c["difficulty"] for i, c in cases.items()}
+        expected = {
+            (i, n, m): p
+            for n, i, models in schedule(cases)
+            for p, m in enumerate(models, 1)
+        }
     data = {}
     for line in (folder / "relatorio.jsonl").read_text().splitlines():
         r = json.loads(line, object_hook=ev.decode)
         key = (r["id"], r["round"], r["model"])
+        if full and expected.get(key) != r["position"]:
+            raise ValueError(f"Par fora do plano: {key}")
         if key in data:
             raise ValueError(f"Turno duplicado: {key}")
         data[key] = r
@@ -58,7 +73,7 @@ def turns(folder):
                     )
                 ):
                     raise ValueError(f"Condição inválida: {i} {rnd} {model}")
-                with patch.object(pairs, "cost", price):
+                with patch.object(pairs, "cost", cost):
                     usage = pairs.measure(calls)
                 rows.append(
                     {
@@ -83,17 +98,28 @@ def turns(folder):
                         "elapsed_s": r["elapsed_s"],
                         "repairs": sum(e["stage"] == "reparo" for e in calls),
                         "synthesis": sum(e["stage"] == "sintese" for e in calls),
+                        **(
+                            {
+                                "in_prompt": int(r["in_prompt"]),
+                                "retries": len(r["retries"]),
+                                "retry_sleep_s": sum(
+                                    delay for _, delay in r["retries"]
+                                ),
+                            }
+                            if full
+                            else {}
+                        ),
                         **usage,
                     }
                 )
     return rows
 
 
-def summarize(rows):
+def summarize(rows, groups=("total", "erro", "controle"), *, bootstrap=True):
     summaries, intervals = [], []
-    for group in ("total", "erro", "controle"):
+    for group in groups:
         subset = [r for r in rows if group == "total" or r["group"] == group]
-        for metric in ("correct", "result_ok"):
+        for metric in ("correct", "result_ok") if bootstrap else ():
             for ci in pairs.intervals([r | {"correct": r[metric]} for r in subset]):
                 if metric == "result_ok" and ci["delta"] != "accuracy_pp":
                     continue
@@ -129,7 +155,9 @@ def summarize(rows):
                         "exact": sum(r["match"] == "exato" for r in selection),
                         **s,
                         "mean_s": round(s["total_s"] / s["n"], 5),
-                        "usd_per_1000": round(s["cost_usd"] * 1000 / s["n"], 6),
+                        "usd_per_1000": round(s["cost_usd"] * 1000 / s["n"], 6)
+                        if s["cost_usd"] is not None
+                        else None,
                     }
                 )
     return summaries, intervals

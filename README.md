@@ -800,6 +800,8 @@ A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadore
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
+A [avaliação completa em Flex](eval/TERRA_LUNA_400.md) registrou 1.173/1.200 acertos do Luna e 1.175/1.200 do Terra. O ganho de acurácia é incerto e o Terra custou 7,10 vezes mais. O Luna continua como padrão.
+
 O [piloto Terra e Luna](eval/TERRA_LUNA.md) compara os modelos em três rodadas com 17 perguntas que tiveram erros na etapa 5.8 e 23 controles. A seleção dirigida permite examinar correções e regressões sem extrapolar para as 400 perguntas.
 
 A [etapa 2.4](eval/ETAPA_2_4.md) registrou 801/816 acertos no conjunto principal

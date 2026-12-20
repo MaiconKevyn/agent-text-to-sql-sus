@@ -69,3 +69,8 @@ data/paineis/
 eval/results/*/rodada_*/
 eval/results/*/snapshot_*/
 eval/results/etapa_23/isolados/
+
+# Revisão humana — cópias de trabalho, chaves e devoluções privadas
+/outputs/*/coordenacao/
+/outputs/*/Revisor_*.xlsx
+/eval/revisao_67/~$*

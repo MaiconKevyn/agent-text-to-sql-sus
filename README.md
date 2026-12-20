@@ -771,6 +771,8 @@ A [baseline da v3.1](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e 1.16
 
 No [piloto 6.4.1](eval/ETAPA_6_4_1.md), Helium e Sonnet 5.5 concordaram nos 64 vereditos e confirmaram integralmente 30 de 32 pares sintéticos adicionais. Na [revisão em lote 6.5](eval/ETAPA_6_5.md), os mesmos juízes concordaram em 658/734 vereditos comparáveis e confirmaram integralmente 217/372 pares da v3.1. Dez SQLs ficaram sem dois pareceres válidos. Na [etapa 6.6](eval/ETAPA_6_6.md), com glossário ampliado e critérios de classe revisados, a confirmação passou para 283/372 (94 ganhos e 28 perdas). Os modelos identificaram os três desvios de preenchimento antes aceitos por ambos. A meta de 80% continua pendente. Os rótulos seguem provisórios até a revisão humana.
 
+Na [etapa 6.7](eval/ETAPA_6_7.md), preparamos o [manual](eval/revisao_67/MANUAL.pdf) e duas planilhas independentes. Cada pessoa começa com 16 exercícios externos e depois avalia 744 consultas em dois blocos. A coleta humana ainda não começou. Distribua apenas o manual e a planilha individual por canal privado.
+
 Autoria, afiliações e revisão ética e de uso dos dados estão pendentes. O trabalho ainda não foi submetido ao [CBMS 2027](https://2027.cbms-conference.org/call-for-papers).
 
 Em 67.653.575 das 211.824.495 internações (31,94%), o município do hospital difere do município de residência após consolidar os códigos do Distrito Federal. Para a pergunta “Quantas internações com diagnóstico principal J189 em Salvador em 2021?”, contar por residência dá **414** e contar por hospital dá **438**. Apenas **304** internações pertencem aos dois grupos.

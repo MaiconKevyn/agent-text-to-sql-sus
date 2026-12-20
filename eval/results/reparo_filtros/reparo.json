@@ -1,0 +1,13 @@
+{
+  "config": "6d6ca20c43c8b6d5a909cdf689487a0cfbadc33968cfc71088422345ab4fa7d8",
+  "decisoes": "200f64761d07f88668e1fe922b9dc292912b0d9b2dd45df744a1c47bf0b0af49",
+  "script": "7f8f8ec9f257615d839c7c452c8b1e83fc8eb252fc4d67fbce87b4c928b77218",
+  "regras": {
+    "idade": "Verifique se o recorte etário pede idade do paciente ou outro conceito.",
+    "intervalo_cid": "Confira se o limite final inclui as subcategorias pedidas da CID."
+  },
+  "schema": "correcao_sql",
+  "repeticao_decisions": 0,
+  "repeticao_sdk_gerador": 1,
+  "esforco": "padrão do Luna para correcao_sql"
+}

@@ -808,6 +808,8 @@ A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadore
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
 
+No [teste de reparo de filtros](eval/REPARO_FILTROS.md), o Luna revisou os alertas do Decisions e recuperou dois acertos em 1.200 turnos e três em 662 continuações geográficas. Nenhum acerto foi perdido na revisão. Recusar após alerta persistente bloquearia 55 e 44 respostas antes corretas, respectivamente. O chat permanece sem essa intervenção.
+
 O [teste condicional](eval/REGRAS_LUNA.md) nos mesmos 1.200 SQLs do Luna detectou 1 de 27 erros e gerou 57 falsos positivos. Nos 529 turnos sem cobertura das regras, o Decisions acrescentou 54 falsos positivos e nenhuma detecção. Os [objetivos do CBMS 2027](eval/OBJETIVOS_CBMS.md) separam o efeito no roteamento, no esclarecimento e na resposta final.
 
 O [teste cego do Decisions](eval/DECISIONS_LUNA.md) sinalizou 7 dos 27 erros e 223 dos 1.173 acertos do Luna. Com precisão de 3,04%, o alerta não aciona reparos no chat.

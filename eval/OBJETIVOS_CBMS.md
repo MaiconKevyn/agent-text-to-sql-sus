@@ -24,7 +24,9 @@ As três linhas têm perguntas, populações e desfechos diferentes. O roteament
 
 ## Próximo experimento com o agente
 
-**Prioridade após a [revisão pareada](REVISAO_PAREADA.md)** · Separar a seleção dos casos do conteúdo do parecer. Nos 123 alertas anteriores, a revisão neutra recuperou cinco acertos e a revisão com parecer recuperou quatro, ambas sem perdas. A seleção deixou a maior parte das correções de fora. Comparar critérios locais e alertas com o mesmo orçamento de revisão em perguntas inéditas. Medir também as perdas da síntese sobre a cobertura de 2025.
+**Seleção com orçamento igual** · Na [reanálise das revisões neutras](SELECAO_REVISAO.md), o Decisions selecionou seis erros recuperados em 124 revisões e as regras com preenchimento selecionaram três. Nenhum dos dois perdeu acertos. Somente um ganho local veio de um alerta, também recuperado pelo Decisions. A diferença de +0,16 p.p. teve IC de 95% de −0,16 a +0,54. Com quatro revisões os dois recuperaram um erro cada.
+
+**Próximo teste** · Fixar cotas e critérios de desempate antes de avaliar perguntas inéditas. Separar a utilidade da triagem do custo de consultar o modelo para todos os SQLs. Medir também as perdas da síntese sobre a cobertura de 2025.
 
 **Decisão de entrega** · Manter o chat atual. As duas revisões perderam acertos e o diagnóstico não mostrou benefício incremental claro. Preservar o teste de recusa do protocolo 6.2 para a comparação planejada.
 

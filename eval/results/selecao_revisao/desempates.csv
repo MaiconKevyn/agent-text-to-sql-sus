@@ -1,0 +1,13 @@
+budget,arm,metric,draws,mean,p025,p975
+4,rules,gains,1,1,1,1
+4,rules,losses,1,0,0,0
+4,rules,net,1,1,1,1
+4,decisions,gains,1,1,1,1
+4,decisions,losses,1,0,0,0
+4,decisions,net,1,1,1,1
+124,rules,gains,10000,2.3791,1,5
+124,rules,losses,10000,0.2295,0,1
+124,rules,net,10000,2.1496,0,5
+124,decisions,gains,1,6,6,6
+124,decisions,losses,1,0,0,0
+124,decisions,net,1,6,6,6

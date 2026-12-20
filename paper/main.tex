@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 15
+% CBMS 2027 | Study protocol and historical evidence | Draft 16
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-When should a public health query agent consult a decision model? We evaluated routing, geographic clarification and SQL review in Portuguese on Brazilian hospital data. In 180 dashboard trials, routing with fallback preserved accuracy and reduced median time from 1.314 to 0.269 seconds. After we revised local rules, neither early clarification policy interrupted any of 993 unambiguous turns. When we simulated both location choices, 538 of 662 responses passed automated checks. For SQL review, we paired 372 reference queries with single alterations and tested each pair three times. Under provisional labels, Jev accepted the reference and identified the intended defect in 818 of 1,116 trials, OpenAI Decisions in 591 and local rules in 264. Jev raised 49 false alarms versus 276 for Decisions. Yet each model flagged only seven of 23 result mismatches among 1,200 generated queries. We then compared two review prompts on these queries and 661 follow-up queries without automatic refusal. Relative to the original answers, Luna alone recorded 21 gains and 4 losses. Adding the Decisions assessment yielded 19 gains and 4 losses. The assessment added no clear benefit over review alone.
+We evaluated decision models for routing, geographic clarification and SQL review in Portuguese on Brazilian hospital data. In 180 dashboard trials, routing with fallback preserved accuracy and reduced median time from 1.314 to 0.269 seconds. After we revised local rules, neither early clarification policy interrupted any of 993 unambiguous turns. After clarification, 538 of 662 simulated follow-ups passed. For SQL review, we paired 372 reference queries with single alterations and tested each pair three times. Under provisional labels, Jev accepted the reference and identified the intended defect in 818 of 1,116 trials, OpenAI Decisions in 591 and local rules in 264. Jev raised 49 false alarms versus 276 for Decisions. Yet each model flagged only seven of 23 result mismatches among 1,200 generated queries. Across these queries and 661 follow-ups, Luna alone recovered 21 answers and lost four. Providing the Decisions diagnosis recovered 19 and lost four. In a replay with 124 reviews per policy, Decisions recovered six answers and local rules with tie breaking recovered three. Neither lost a pass. The difference was inconclusive.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -224,9 +224,10 @@ Local checks on questions and DuckDB syntax trees caught a range excluding diabe
 In an exploratory replay, Decisions checked eligibility, denominators and filter scope on SQL without a local violation. It flagged five failures and 57 passes among 1,196 v3.2 queries, and 14 failures and 47 passes among 661 follow-ups. Luna reviewed flagged SQL once without references, gaining two and three passes respectively with no losses. Refusal on repeated alerts would retain one and three gains and lose 55 and 44 passes. SQL was unchanged in 98 of these 99 losses.
 
 \subsection{Did the diagnosis improve on a second reading?}
-We kept the same 1,200 original turns and 662 follow-ups. One follow-up had no SQL and remained a refusal. Luna reviewed each SQL twice in separate calls, alternating order across rounds. Both prompts checked the same three properties. One included the Decisions label and description when available, even for queries it approved. Two service failures left both prompts identical. No reviewer saw the reference. We executed changes and rescored answers, retaining originals on unchanged SQL or technical failure. No alert forced refusal.
+Luna reviewed each of 1,861 queries twice without references or forced refusal, alternating order across rounds. Both prompts checked the same properties. One added the Decisions label and description when available (two service failures). We executed changes, retaining originals on unchanged SQL or technical failure. One refusal stood. Across 1,862 turns, the diagnosis gained seven passes and lost nine relative to review alone ($-0.11$ percentage points, 95\% interval $[-0.54,0.27]$, 10,000 paired question resamples within sets).
 
-On v3.2, review alone recovered ten answers and review with Decisions recovered 11. Both lost three. On follow-ups they recovered 11 and eight, respectively, and each lost one. Two losses without the assessment and three with it failed only the partial-year caveat check. Both reviews recovered the dengue count of 157. Across 1,862 turns, the assessment improved seven answers and worsened nine relative to review alone. The change was $-0.11$ percentage points (95\% interval $[-0.54,0.27]$, 10,000 paired question resamples within sets).
+\subsection{Which queries should Luna review?}
+We reused unaided reviews with equal quotas per set and round. Decisions flagged 124 queries including one of four local alerts. Local selection took all four, 59 uncovered queries and 61 passing partial checks, breaking ties by a fixed hash. Decisions recovered six answers and local selection three, with no losses ($+0.16$ points, interval $[-0.16,0.54]$ conditional on selection). Local gains averaged 2.38 over 10,000 random tie breaks. With four reviews, local alerts and the highest confidence Decisions alerts recovered the same diabetes query.
 
 \section{Semantic Pairs and Study Protocol}
 \subsection{Reuse and independent evaluation}
@@ -345,17 +346,17 @@ Cost per full pass includes failed attempts, verification, cache use, repairs an
 Three paired rounds will use eight workers, shuffled IDs and balanced order. We will resample questions 10,000 times within difficulty on v3.1, keeping rounds together, and check sensitivity to related intentions. Gains must persist across pooled rounds with equivalent review.
 
 \section{Discussion and Limitations}
-We designed rules and focused checks after inspecting failures and revised instructions on familiar pairs. We cannot isolate glossary effects or establish reviewer accuracy. Luna both generated SQL and verified it through Decisions. Network conditions may vary. Agreement on one extract cannot establish semantic equivalence.
+We developed checks on known failures. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Network conditions vary. Agreement on one extract cannot establish semantic equivalence.
 
 Rechecking a ranking with ties raised agreement from 364 to 365 of 365 historical queries. Facility codes lack relocation histories. Eligibility and time account for 183/372 provisional pairs. On the same referral question, Jev caught a denominator that pooled states but missed three generated queries that included local admissions.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis also used aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), experiments and paired review (\path{eval/REVISAO_PAREADA.md}). Preregistration and protocol freeze are pending. Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), experiments and selection (\path{eval/SELECAO_REVISAO.md}). Preregistration and protocol freeze are pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Fallback preserved routing accuracy. Confirmation added time after the geographic rules changed. Jev led on constructed pairs. Both models missed most generated errors. A second reading recovered some answers. We found no clear additional benefit from the Decisions assessment. Refusal on repeated alerts would have discarded 99 passes.
+Fallback preserved routing accuracy. Geographic confirmation added time. Both models missed most generated errors. Refusing on repeated alerts would have lost 99 passes. The benefit of Decisions for selecting or guiding reviews remains uncertain.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

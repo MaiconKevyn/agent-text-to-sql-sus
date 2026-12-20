@@ -20,6 +20,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+Na [seleção com orçamento igual](SELECAO_REVISAO.md), o Luna corrigiu seis erros com 124 SQLs selecionados pelo Decisions e três com regras e preenchimento de vagas. Nenhum acerto piorou. Com quatro revisões por seletor, ambos recuperaram o mesmo erro. A comparação reutiliza revisões neutras já executadas.
+
 Na [revisão pareada dos 1.862 turnos](REVISAO_PAREADA.md), sem recusa automática, o Luna corrigiu 21 erros e perdeu quatro acertos. Com o diagnóstico do Decisions, corrigiu 19 e perdeu quatro. O parecer não mostrou ganho adicional sobre a segunda leitura (−0,11 p.p., IC de 95% de −0,54 a +0,27).
 
 No [teste de reparo de filtros](REPARO_FILTROS.md), o Luna revisou os alertas do Decisions e recuperou dois acertos em 1.200 turnos e três em 662 continuações geográficas. Nenhum acerto foi perdido na revisão. Recusar após alerta persistente bloquearia 55 e 44 respostas antes corretas, respectivamente. O chat permanece sem essa intervenção.

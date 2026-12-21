@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 22
+% CBMS 2027 | Study protocol and historical evidence | Draft 23
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We studied whether a Portuguese text-to-SQL agent preserved the requested population in Brazilian hospital data. After clarification, 538 of 662 simulated follow-ups passed. On $n=400$ unique questions over $K=3$ rounds (1,200 runs per model), full pass rates averaged 97.75\% for Luna and 97.92\% for Terra. Jev and Decisions each detected seven of Luna's 23 SQL mismatches. On 372 constructed pairs tested three times, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591 under provisional labels. Six fixed policies each selected 124 of 540 turns on 180 synthetic questions. Structural review corrected eight of 42 errors. Adding Decisions corrected 16 without losses, raising estimated cost from USD 0.281 to 0.358. All eight extra gains involved two diagnosis filters. Later revisions recovered 38 errors on the same plans. Performance on new questions remains unknown.
+We tested whether a Portuguese text-to-SQL agent preserved the requested population in Brazilian hospital data. After clarification, 538 of 662 simulated follow-ups passed. On $n=400$ unique questions over $K=3$ rounds (1,200 runs per model), Luna and Terra averaged 97.75\% and 97.92\% full passes. In a separate local evaluation, Qwen3.5 4B averaged 44.17\%. Jev and Decisions each detected seven of Luna's 23 SQL mismatches. On 372 constructed pairs tested three times, Jev distinguished the reference from the altered query in 818 of 1,116 trials and Decisions in 591 under provisional labels. Six fixed policies each selected 124 of 540 turns on 180 synthetic questions. Structural review corrected eight of 42 errors. Adding Decisions corrected 16 without losses, raising estimated cost from USD 0.281 to 0.358. All eight extra gains involved two diagnosis filters. Later revisions recovered 38 errors on the same plans. Performance on new questions remains unknown.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -41,14 +41,14 @@ To improve the 2026 agent, we ask where a fixed-choice model adds value beyond l
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
-Moraes et al.~\cite{cbms26} compared a LangGraph agent with a single prompt using GPT-4o-mini and shared domain guidance for SIH-RD. We revisit their recorded table selections and SQL to distinguish missing context from misuse of available information. Changing the schema and agent together would prevent such attribution.
+Moraes et al.~\cite{cbms26} compared a LangGraph agent with a single prompt using GPT-4o-mini and shared SIH-RD guidance. We revisit their table selections and SQL to distinguish missing context from misuse of available information.
 
 \subsection{Clarification, abstention and verification}
-AmbiQT studies competing SQL interpretations~\cite{ambiqt}. Interactive parsing and conversational benchmarks examine feedback, ambiguity and unavailable information~\cite{misp,cosql,practiq}. EHRSQL evaluates reliability and abstention in clinical databases~\cite{ehrsql}. A missing geographic choice can be resolved in conversation. A missing longitudinal patient identifier cannot be recovered by asking for a different location.
+AmbiQT examines competing SQL interpretations~\cite{ambiqt}. Interactive systems study feedback, ambiguity and missing information~\cite{misp,cosql,practiq}. EHRSQL tests clinical querying and abstention~\cite{ehrsql}. Users can clarify geography but cannot restore missing patient identifiers.
 
-SCARE studies SQL correction and answerability~\cite{scare}. PV-SQL combines database probing with rule-based verification~\cite{pvsql}. Sentinel uses information from agent trajectories to decide when to stop~\cite{sentinel}. We focus on population definitions in administrative health data. Because models can share errors across providers~\cite{correlated}, we also check whether both reviewers accept the same altered query.
+SCARE examines SQL correction and answerability~\cite{scare}, PV-SQL probes databases and applies rules~\cite{pvsql}, and Sentinel uses agent trajectories to guide stopping~\cite{sentinel}. We test population definitions and check for shared reviewer errors across providers~\cite{correlated}.
 
-Result agreement on one database can conceal a semantic error~\cite{zhong}. Likewise, a better intermediate decision need not improve the final answer. An industrial study of Jev reported strong table ranking without a corresponding overall accuracy improvement when the rankings were supplied to agents~\cite{clickhouse}. We therefore treat table coverage, detection, final correctness and resource use as distinct outcomes.
+Matching results can mask semantic errors~\cite{zhong}. Jev ranked tables well without improving overall agent accuracy in an industrial study~\cite{clickhouse}. We therefore measure coverage, detection, final correctness and resource use separately.
 
 \section{Retrospective Evidence}
 \subsection{Revisiting the 2026 benchmark}
@@ -139,7 +139,7 @@ B interrupted 15/993 prior turns requiring SQL or refusal and C interrupted six.
 Neither shortcut interrupted prematurely in the full repeat. All 99 candidates needed clarification. Decisions favored asking in all 99, deferring nine to the planner, which also asked. Early prompts shortened ambiguous turns (Table~\ref{tab:geo}). Intervals for differences in overall accuracy and median time versus A included zero. The planner still interrupted all nine Natal trials. Load and software varied between studies.
 
 \subsection{What happened after clarification?}
-For the 30 ambiguous requests and seven controls requiring clarification, we branched each observed question into two separate replies choosing residence or hospital. The agent retained the original request. B missed two clarifications outside the filter, losing four branches. Each result had to reference the chosen field exclusively, match frozen grouped values and return nonempty text. We checked each of 74 references by a second calculation. Elapsed time sums both agent turns and excludes user delay.
+We simulated residence and hospital replies to each clarification on 30 ambiguous requests and seven controls. B missed two clarifications outside the filter, losing four branches. Passing required exclusive use of the chosen field, matching grouped values and nonempty text. A second calculation verified all 74 references. Timing excludes user delay.
 
 \begin{table}[t]
 \caption{Two replies per request per round. Missed clarifications count as failures. Medians cover observed dialogues.}
@@ -161,7 +161,7 @@ One reply led to refusal. All 661 queries used the requested field (Table~\ref{t
 \section{Agent Performance and SQL Verification}
 For SIHRD9 v3.1, we kept 301 of 307 SQL questions, reserved six medium items and added 99. All 400 references reproduced the frozen results (29,300 rows). Alternative calculations confirmed the 99 additions.
 
-\textit{Repeated measures.} We tested $n=400$ unique questions over $K=3$ shuffled rounds in fresh sessions ($nK=1{,}200$ runs per model). Three rounds, as in prior studies~\cite{blaskovic,divideprompt,cscsql}, let us assess variability at limited cost. If scores per question are independent with equal variance, averaging three reduces generation variance by two thirds~\cite{miller}. We report mean accuracy across rounds $\pm$ sample SD (divisor $K-1$). Paired resampling kept all runs together by question.
+\textit{Repeated measures.} Each model answered $n=400$ unique questions in fresh sessions over $K=3$ shuffled rounds ($nK=1{,}200$ runs). Following prior work~\cite{blaskovic,divideprompt,cscsql}, we used three rounds to measure variability at limited cost. Averaging three independent, equal-variance scores per question cuts generation variance by two thirds~\cite{miller}. We report mean accuracy $\pm$ sample SD across rounds (divisor $K-1$) and resample paired runs by question.
 
 Eight workers ran \model{} with full context, low initial effort and up to two repairs. SQL scoring checks values, multiplicity, precision and requested order but allows extra columns. Full passes also require the correct action, text and specified caveats. We priced recorded tokens at project rates (95.45\% of input cached).
 
@@ -195,10 +195,12 @@ Passes rose from 1,157 to 1,169 out of 1,200 (31 gains, 19 losses). Resampling b
 
 \textit{Scoring audit.} On 398 unchanged questions, v3.2 accepted equivalent state codes, labels, layouts and plural warnings, restoring one original and five revised passes. Both agents passed all six fresh trials on two reworded cost and procedure questions (combined totals 1,161 and 1,178 of 1,200). The protocol retains v3.1 because observed errors informed v3.2.
 
-\textit{Generator.} GPT-6.1 Terra passed 116/120 v3.2 pilot runs versus Luna's 108 (17 prior failures, 23 controls). On all 400 questions, Terra gained ten passes on pilot items but lost eight elsewhere (Table~\ref{tab:models}), a net gain of 0.17 percentage points (paired 95\% interval $-1.33$ to $+1.75$). Estimated costs per 1,000 runs were \$1.91 and \$0.27, respectively.
+\textit{Paired generators.} GPT-6.1 Terra passed 116/120 v3.2 pilot runs versus Luna's 108 (17 prior failures, 23 controls). On all 400 questions, Terra gained ten passes on pilot items but lost eight elsewhere (Table~\ref{tab:models}), a net gain of 0.17 percentage points (paired 95\% interval $-1.33$ to $+1.75$). Estimated costs per 1,000 runs were \$1.91 and \$0.27, respectively.
+
+\textit{Local generation.} In separate runs, Qwen3.5 4B~\cite{qwen35} generated SQL, repairs and non-template answers on an M4 Pro (Ollama 0.40.24, NVFP4, one worker, temperature 0.2, thinking off). The agent and scorer were unchanged. None of these runs invoked Decisions. Of 921 executed queries, 362 returned mismatched results. In all three rounds, Qwen confused age in days at admission with length of stay on the same question.
 
 \begin{table}[t]
-\caption{Paired Flex evaluation, v3.2 ($n=400$, $K=3$). Round rates and mean $\pm$ SD in \%. Totals count successes in 1,200 runs.}
+\caption{SIHRD9 v3.2 ($n=400$, $K=3$). Paired Flex trials for Luna and Terra, separate local trials for Qwen. Rates in \%, totals per 1,200 runs.}
 \label{tab:models}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -208,9 +210,11 @@ Passes rose from 1,157 to 1,169 out of 1,200 (31 gains, 19 losses). Resampling b
 \midrule
 Luna & Full pass & 97.25 & 97.50 & 98.50 & $97.75\pm0.66$ & 1,173\\
 Terra & Full pass & 97.75 & 97.75 & 98.25 & $97.92\pm0.29$ & 1,175\\
+Qwen & Full pass & 43.25 & 44.75 & 44.50 & $44.17\pm0.80$ & 530\\
 \midrule
 Luna & SQL match & 97.50 & 97.75 & 99.00 & $98.08\pm0.80$ & 1,177\\
 Terra & SQL match & 98.25 & 98.25 & 98.75 & $98.42\pm0.29$ & 1,181\\
+Qwen & SQL match & 45.50 & 47.25 & 47.00 & $46.58\pm0.95$ & 559\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -245,7 +249,7 @@ Across 1,200 runs and 662 follow-ups, refusing after repeated population or filt
 
 With 124 reviews, local selection recovered three answers. Screening 887 queries with Decisions recovered four and screening all recovered six, without losses.
 
-Before inference we froze six policies and dual references (\texttt{7693a4d}). Thirty tasks across six populations yielded 120 direct questions and 60 scripted follow-ups. Over three rounds each policy selected 63 direct and 61 follow-up runs. Policies shared generations, decisions and unaided reviews. Both structural policies prioritized violations, then branching, division, windows, filtered aggregates or nested queries. One ranked Decisions alerts first within this subset. A fixed hash broke ties. Passing required the scalar, correct perspective and text. Three nonfinite results failed.
+We froze six policies and dual references before inference (\texttt{7693a4d}). Thirty tasks across six populations yielded 120 direct questions and 60 scripted follow-ups. Over three rounds each policy selected 63 direct and 61 follow-up runs from shared generations, decisions and reviews. Both structural policies prioritized violations, then branching, division, windows, filtered aggregates or nested queries. One prioritized Decisions alerts within this subset. A fixed hash broke ties. Passing required the scalar, perspective and text. Three nonfinite results failed.
 
 Luna passed 498/540 turns. Structural selection recovered eight errors alone and 16 with Decisions, with no losses ($+1.48$ percentage points, 95\% interval $[0.37,2.59]$ from 10,000 resamples by task within sets). Six extra gains involved diagnoses starting with I or J and two involved ranges of K or N codes. Screening all queries recovered 11. The hybrid policy used 470 calls. Of 26 remaining failures, 25 followed geographic clarification.
 
@@ -253,7 +257,7 @@ Luna passed 498/540 turns. Structural selection recovered eight errors alone and
 
 \section{Semantic Pairs and Study Protocol}
 \subsection{Reuse and independent evaluation}
-We use v3.1 for development (Fig.~\ref{fig:protocol}). Excluding one prompt example leaves 1,157/1,197 baseline passes. Another 28 questions match the 2026 study verbatim. We will report all 400 questions, the 399 outside the prompt and the 371 outside both sources.
+On v3.1 (Fig.~\ref{fig:protocol}), excluding one prompt example leaves 1,157/1,197 baseline passes. We will report all 400 questions, the 399 outside the prompt and the 371 also excluding 28 verbatim matches to the 2026 study.
 
 \begin{figure*}[t]
 \centering
@@ -331,10 +335,10 @@ Total & 372 & 744 executable candidates.\\
 \end{tabular*}
 \end{table}
 
-Both queries passed safeguards with nonempty DuckDB results of equal width. Row counts differed in 44 pairs and values in 328. Unspecified pneumonia (J18.9) yielded 4,719,124 admissions versus 7,583,145 for category J18. We grouped these inverse pairs for resampling.
+Both candidates returned nonempty DuckDB results of equal width. Row counts differed in 44 pairs and values in 328. Unspecified pneumonia (J18.9) yielded 4,719,124 admissions versus 7,583,145 for J18. We grouped these inverse pairs for resampling.
 
 \subsection{Review of development pairs}
-After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently reviewed each SQL, question and glossary offline, blind to results, labels and partner SQL. We revised missing-code definitions and class boundaries together and repeated batch review (medium effort, 2,048 output tokens, one technical retry).
+After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently reviewed each query, question and glossary offline, blind to results, labels and partner SQL. We revised missing-code definitions and class boundaries together and repeated review (medium effort, 2,048 output tokens, one technical retry).
 
 Agreement on verdicts (correct, single error, multiple errors, uncertain) rose from 658/734 to 699/731 ($\kappa=0.816$ to 0.913), from 647 to 691 on 722 common items. Both models accepted the reference and confirmed error class and plausibility on 217 then 283 of 372 pairs (94 gains, 28 losses, $+17.7$ points, 95\% interval 12.1--23.4 across 10,000 paired resamples of 362 approximate SQL families). Missing judgments failed confirmation. Costs including 80 retests per model rose from USD 7.05 to 8.32.
 
@@ -368,7 +372,7 @@ Costs include failures, verification, caching, repairs and fallbacks. Missing te
 Three paired rounds will use eight workers, shuffled IDs and balanced order. We will bootstrap questions within difficulty 10,000 times on v3.1, preserving rounds, and check sensitivity to related intents. Gains must persist under equivalent review across pooled rounds.
 
 \section{Discussion and Limitations}
-Three rounds can miss rare failures and add no new questions. We developed checks on known errors. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Network load varies. Matching results on one extract cannot establish semantic equivalence.
+Three rounds can miss rare failures and add no new questions. We developed checks on known errors. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Runtime and decoding differences limit comparisons with Qwen. Its five timeouts counted as failures. Matching results on one extract cannot establish semantic equivalence.
 
 Resolving ties raised historical agreement from 364/365 to 365/365. Facility codes lack relocation histories. Eligibility and time explain 183/372 labels. Jev caught a pooled-state denominator but missed three queries including local admissions on the same referral question.
 
@@ -378,7 +382,7 @@ We recruited no participants. Review used questions, SQL and schema descriptions
 The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), selection and replay (\path{eval/README.md}). H1 preregistration is pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Baseline outcomes varied on 13 of 400 questions. The generator comparison was inconclusive. Decisions improved review in two diagnosis cohorts. After local revisions recovered 38 errors, assessing its value requires new questions.
+Luna and Terra had similar pass rates. Local Qwen passed 272/300 easy runs and 15/300 very hard runs. Decisions improved review in two diagnosis cohorts. Its value after local revisions remains untested on new questions.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

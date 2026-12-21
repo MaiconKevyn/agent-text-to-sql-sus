@@ -36,6 +36,8 @@ O [teste condicional](REGRAS_LUNA.md) nos mesmos 1.200 SQLs do Luna detectou 1 d
 
 O [teste cego do Decisions](DECISIONS_LUNA.md) sinalizou 7 dos 27 erros e 223 dos 1.173 acertos do Luna. Com precisão de 3,04%, o alerta não aciona reparos no chat.
 
+Na [avaliação local do Qwen3.5 4B](QWEN35_400.md) com 400 perguntas e três rodadas, o agente teve 530/1.200 acertos completos (44,17 ± 0,80%) e 559 resultados SQL aceitos (46,58 ± 0,95%). O Qwen gerou SQL, reparos e respostas quando necessário. O uso de Decisions permaneceu inalterado. A coleta foi separada da comparação em Flex.
+
 A [avaliação completa em Flex](TERRA_LUNA_400.md) registrou 1.173/1.200 acertos do Luna e 1.175/1.200 do Terra. O ganho de acurácia é incerto e o Terra custou 7,10 vezes mais. O Luna continua como padrão.
 
 O [piloto Terra e Luna](TERRA_LUNA.md) compara os modelos em três rodadas com 17 perguntas que tiveram erros na etapa 5.8 e 23 controles. A seleção dirigida permite examinar correções e regressões sem extrapolar para as 400 perguntas.

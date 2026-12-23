@@ -112,3 +112,44 @@ class TestPlano(TestCase):
         self.assertEqual(row["correct_sd_pp"], 1)
         with self.assertRaises(ValueError):
             list(rates(rounds[:-1]))
+
+    def test_retomada_preserva_inclusive_excecao(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from eval.terra_luna_400 import LUNA, completed
+
+        cases = {"id": {"question": "Total?"}}
+        rnd, key, arms = next(schedule(cases, PLAN_ARMS))
+        rec = {
+            "question": "Total?",
+            "id": key,
+            "round": rnd,
+            "position": 1,
+            "arm": arms[0],
+            "model": LUNA,
+            "status": "EXCEÇÃO",
+            "stages": [{"model": LUNA, "cost_usd": None}],
+            "retries": [],
+        }
+        config = {"hashes": {"agent": "abc"}, "commit": "origem"}
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "config.json").write_text(json.dumps(config))
+            path = folder / "relatorio.jsonl"
+            line = json.dumps(rec) + "\n"
+            path.write_text(line)
+            done, totals = completed(folder, config, cases)
+            self.assertEqual(done, {(1, key, arms[0])})
+            self.assertEqual(totals["missing"], 1)
+            with self.assertRaises(ValueError):
+                completed(folder, {**config, "hashes": {}}, cases)
+            for bad in (
+                line * 2,
+                line.strip(),
+                json.dumps({**rec, "position": 2}) + "\n",
+            ):
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    completed(folder, config, cases)

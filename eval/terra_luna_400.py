@@ -119,7 +119,46 @@ def validate(db, spec, *, prevalidated=False):
     return cases, gold, population
 
 
-def run(db, output, *, prevalidated=False, planning=False):
+def completed(output, config, cases):
+    """Cada posição registrada, inclusive uma falha, consome uma tentativa."""
+    previous = json.loads((output / "config.json").read_text())
+    if previous != {**config, "commit": previous["commit"]}:
+        raise ValueError("Configuração ou fontes divergentes na retomada")
+    expected = {
+        (rnd, i, arm): pos
+        for rnd, i, arms in schedule(cases, PLAN_ARMS)
+        for pos, arm in enumerate(arms, 1)
+    }
+    done = set()
+    totals = Counter()
+    with (output / "relatorio.jsonl").open() as f:
+        for line in f:
+            if not line.endswith("\n"):
+                raise ValueError("Registro incompleto")
+            rec = json.loads(line)
+            key = (rec["round"], rec["id"], rec["arm"])
+            if (
+                key in done
+                or expected.get(key) != rec["position"]
+                or rec["model"] != LUNA
+                or rec["question"] != cases[rec["id"]]["question"]
+            ):
+                raise ValueError(f"Registro incompatível ou duplicado: {key}")
+            done.add(key)
+            account(totals, rec)
+    return done, totals
+
+
+def account(totals, rec):
+    calls = [s for s in rec["stages"] if "model" in s]
+    totals["turns"] += 1
+    totals["usd"] += sum(s["cost_usd"] for s in calls if s["cost_usd"] is not None)
+    totals["missing"] += sum(s["cost_usd"] is None for s in calls)
+    totals["retries"] += len(rec["retries"])
+    return calls
+
+
+def run(db, output, *, prevalidated=False, planning=False, resume=False):
     hashes = sources()
     cases, gold, population = validate(
         db, yaml.safe_load(ev.BENCHMARK.read_text()), prevalidated=prevalidated
@@ -159,8 +198,15 @@ def run(db, output, *, prevalidated=False, planning=False):
             default_limit=ev.settings.default_limit,
             max_rows=ev.settings.max_rows_to_llm,
         )
-    output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
+    if resume:
+        if not planning:
+            raise ValueError("Retomada apenas para a comparação de planejamento")
+        done, totals = completed(output, config, cases)
+        print("Preservando", dict(totals), flush=True)
+    else:
+        done, totals = set(), Counter()
+        output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     agents = {
         arm: ev.TextToSQLAgent(db=db, semantic_planning=(arm == "plano"))
         for arm in arms
@@ -168,7 +214,6 @@ def run(db, output, *, prevalidated=False, planning=False):
     client = llm.client().with_options(max_retries=0, timeout=900)
     measured = telemetry.measured_create
     lock = Lock()
-    totals = Counter()
     stop = Event()
 
     def call(create, **kwargs):
@@ -183,6 +228,8 @@ def run(db, output, *, prevalidated=False, planning=False):
         for position, arm in enumerate(order, 1):
             if stop.is_set():
                 return
+            if (rnd, i, arm) in done:
+                continue
             model = LUNA if planning else arm
             MODEL.set(model)
             RETRIES.set([])
@@ -190,18 +237,12 @@ def run(db, output, *, prevalidated=False, planning=False):
             if planning:
                 rec["arm"] = arm
             rec.update(model=model, position=position, round=rnd, retries=RETRIES.get())
-            calls = [s for s in rec["stages"] if "model" in s]
             with lock:
                 with (output / "relatorio.jsonl").open("a") as f:
                     print(
                         json.dumps(rec, default=ev.encode, ensure_ascii=False), file=f
                     )
-                totals["turns"] += 1
-                totals["usd"] += sum(
-                    s["cost_usd"] for s in calls if s["cost_usd"] is not None
-                )
-                totals["missing"] += sum(s["cost_usd"] is None for s in calls)
-                totals["retries"] += len(rec["retries"])
+                calls = account(totals, rec)
                 print(
                     totals["turns"],
                     rnd,
@@ -254,9 +295,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Comparar Luna com e sem plano semântico, sem chamar Terra",
     )
+    parser.add_argument(
+        "--retomar",
+        action="store_true",
+        help="Preservar posições já gravadas em --executar com --planejamento",
+    )
     args = parser.parse_args()
+    if args.retomar and not (args.planejamento and args.executar):
+        parser.error("--retomar requer --planejamento e --executar")
     database = ev.Database()
     try:
-        run(database, args.executar, planning=args.planejamento)
+        run(database, args.executar, planning=args.planejamento, resume=args.retomar)
     finally:
         database.close()

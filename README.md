@@ -142,6 +142,7 @@ OPENAI_API_KEY=sk-...
 # opcionais — estes são os valores padrão
 SQL_MODEL=gpt-6-luna
 ANSWER_MODEL=gpt-6-luna
+SQL_SEMANTIC_PLAN=0
 QUERY_TIMEOUT_S=120
 MAX_REPAIR_ATTEMPTS=2
 
@@ -153,6 +154,8 @@ TAVILY_API_KEY=tvly-...
 [`Database`](src/db.py) abre o arquivo com `read_only=True`. Conversas, temas e
 painéis são gravados à parte, por padrão em `data/chats`, `data/temas` e
 `data/paineis`. Esses diretórios ficam fora do Git.
+
+Com `SQL_SEMANTIC_PLAN=1`, o agente explicita população, período, território, medida, numerador, denominador e granularidade antes do SQL na mesma chamada. O [experimento com o Luna](eval/PLANO_SEMANTICO.md) mantém o roteamento por Decisions e a política geográfica do chat. O plano inicial fica em `AgentResult.initial_plan` e pode divergir do SQL após um reparo.
 
 ### 4. Subir os dois processos
 
@@ -814,6 +817,8 @@ A [baseline da etapa 5.5](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e
 A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
+
+O [planejamento semântico com o Luna](eval/PLANO_SEMANTICO.md) teve 1.171/1.200 acertos completos (97,58 ± 0,63%) frente a 1.177/1.200 no controle contemporâneo (98,08 ± 0,95%). A diferença foi de −0,50 p.p. (IC de 95% de −1,58 a +0,58). O recurso permanece opcional.
 
 Com [180 perguntas sintéticas novas](eval/TRIAGEM_NOVA.md) e 124 revisões por política, a triagem estrutural com Decisions corrigiu 16 erros em 540 turnos, preservando os 498 acertos. Sem Decisions, recuperou oito. Os oito ganhos adicionais concentraram-se em dois perfis com filtros de CID. O custo estimado total foi de US$ 0,3584 com Decisions e US$ 0,2812 sem ele.
 

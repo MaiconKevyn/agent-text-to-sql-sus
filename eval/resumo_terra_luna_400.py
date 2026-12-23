@@ -102,7 +102,20 @@ def main(folder, output):
         ("total", rows),
         ("sem_exemplo", [r for r in rows if not r["in_prompt"]]),
     ]
-    if not planning:
+    if planning:
+        from eval.resumo_ollama_400 import CBMS_2026
+
+        subsets.append(
+            (
+                "sem_exemplo_e_2026",
+                [r for r in rows if not r["in_prompt"] and r["id"] not in CBMS_2026],
+            )
+        )
+        for group, new in (("etapa_54", True), ("herdadas", False)):
+            subsets.append(
+                (group, [r for r in rows if (r["source"] == "etapa_54") == new])
+            )
+    else:
         pilot = {r["id"] for r in csv.DictReader(SAMPLE.read_text().splitlines())}
         subsets.extend(
             [

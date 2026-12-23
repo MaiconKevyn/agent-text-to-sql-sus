@@ -1,0 +1,5 @@
+group,delta,low,high
+total,accuracy_pp,-1.583333,0.583333
+total,result_pp,-1.583333,0.5
+total,median_s,5.578094,8.219101
+total,p95_s,260.00748,280.188846

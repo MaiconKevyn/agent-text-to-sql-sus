@@ -86,6 +86,27 @@ def turns(folder, *, full=False):
                     raise ValueError(f"Condição inválida: {i} {rnd} {model}")
                 with patch.object(pairs, "cost", cost):
                     usage = pairs.measure(calls)
+                if planning:
+                    usage.update(
+                        arm=arm,
+                        source=cases[i]["source"],
+                        has_plan=int(bool(r.get("initial_plan"))),
+                        known_usd=round(
+                            sum(
+                                e["cost_usd"]
+                                for e in calls
+                                if e["cost_usd"] is not None
+                            ),
+                            10,
+                        ),
+                        error=r.get("error", ""),
+                        **{
+                            f"known_{key}": sum(
+                                e[key] for e in calls if e[key] is not None
+                            )
+                            for key in ("input_tokens", "output_tokens")
+                        },
+                    )
                 rows.append(
                     {
                         "id": i,
@@ -94,11 +115,6 @@ def turns(folder, *, full=False):
                         "side": side,
                         "position": position,
                         "model": model,
-                        **(
-                            {"arm": arm, "has_plan": int(bool(r.get("initial_plan")))}
-                            if planning
-                            else {}
-                        ),
                         "action": r["action"],
                         "status": r["status"],
                         "match": r.get("match_mode", ""),
@@ -152,6 +168,25 @@ def summarize(rows, groups=("total", "erro", "controle"), *, bootstrap=True):
                     r for r in subset if r["side"] == side and rnd in (0, r["round"])
                 ]
                 s = pairs.summarize(selection)
+                if "arm" in selection[0]:
+                    s.update(
+                        arm=selection[0]["arm"],
+                        has_plan=sum(r["has_plan"] for r in selection),
+                        known_usd=round(sum(r["known_usd"] for r in selection), 10),
+                        known_input_tokens=sum(
+                            r["known_input_tokens"] for r in selection
+                        ),
+                        known_output_tokens=sum(
+                            r["known_output_tokens"] for r in selection
+                        ),
+                        retries=sum(r["retries"] for r in selection),
+                        retry_sleep_s=sum(r["retry_sleep_s"] for r in selection),
+                        refusals=sum(r["action"] == "recusar" for r in selection),
+                        clarifications=sum(
+                            r["action"] == "esclarecer" for r in selection
+                        ),
+                        exceptions=sum(r["action"] == "erro" for r in selection),
+                    )
                 summaries.append(
                     {
                         "group": group,

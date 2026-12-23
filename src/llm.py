@@ -185,6 +185,36 @@ def complete_streaming(
 
 
 # JSON Schema da etapa de geração de SQL.
+PLAN_FIELDS = {
+    "populacao": "Conjunto elegível, unidade contada, filtros comuns e exclusões.",
+    "periodo": "Campo de data, janela, extremos e cobertura aplicável.",
+    "territorio": "Perspectiva, chave geográfica e nível territorial pedidos.",
+    "medida": "Medidas, operações, unidades e critérios de ordenação ou desempate.",
+    "numerador": "Para cada razão, subconjunto e medida no numerador.",
+    "denominador": "Para cada razão, população de referência e partição antes do ranking.",
+    "granularidade": "Unidade de cada linha, chaves de junção e controle de duplicação.",
+}
+
+
+def with_semantic_plan(schema: dict) -> dict:
+    """Insere o plano antes do SQL na resposta estruturada, preservando o contrato base."""
+    fields = {
+        key: {"type": ["string", "null"], "description": description}
+        for key, description in PLAN_FIELDS.items()
+    }
+    properties = {}
+    for key, spec in schema["properties"].items():
+        if key == "reasoning":
+            properties["plano_semantico"] = {
+                "type": ["object", "null"],
+                "additionalProperties": False,
+                "properties": fields,
+                "required": list(fields),
+            }
+        properties[key] = spec
+    return {**schema, "properties": properties, "required": list(properties)}
+
+
 SQL_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,

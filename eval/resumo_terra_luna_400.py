@@ -5,7 +5,7 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 from random import Random
-from statistics import median, quantiles
+from statistics import mean, median, quantiles, stdev
 
 from eval import summarize_pairs as pairs
 from eval.resumo_terra_luna import summarize, turns
@@ -52,7 +52,7 @@ def intervals(rows, draws=10000):
     return result
 
 
-def compare(rows):
+def compare(rows, labels=("luna", "terra")):
     by_key = {(r["id"], r["round"], r["side"]): r for r in rows}
     result = []
     for i in sorted({r["id"] for r in rows}):
@@ -60,7 +60,7 @@ def compare(rows):
         b = [by_key[i, n, "B"] for n in (1, 2, 3)]
         entry = {"id": i, "group": a[0]["group"]}
         for field in ("correct", "result_ok"):
-            for label, left, right in [("luna", a, b), ("terra", b, a)]:
+            for label, left, right in [(labels[0], a, b), (labels[1], b, a)]:
                 entry[f"{label}_{field}"] = sum(x[field] for x in left)
                 entry[f"only_{label}_{field}"] = sum(
                     x[field] and not y[field] for x, y in zip(left, right)
@@ -72,28 +72,57 @@ def compare(rows):
     return result
 
 
+def rates(summaries):
+    groups = defaultdict(list)
+    for r in summaries:
+        if r["round"]:
+            groups[r["group"], r["side"]].append(r)
+    for (group, side), rounds in groups.items():
+        if (
+            sorted(r["round"] for r in rounds) != [1, 2, 3]
+            or len({r["n"] for r in rounds}) != 1
+        ):
+            raise ValueError("Rodadas incompletas ou denominadores divergentes")
+        result = {"group": group, "side": side, "n": rounds[0]["n"], "K": len(rounds)}
+        for metric in ("correct", "result_ok"):
+            values = [100 * r[metric] / r["n"] for r in rounds]
+            result[metric + "_mean_pct"] = round(mean(values), 6)
+            result[metric + "_sd_pp"] = round(stdev(values), 6)
+        yield result
+
+
 def main(folder, output):
     rows = turns(folder, full=True)
-    pilot = {r["id"] for r in csv.DictReader(SAMPLE.read_text().splitlines())}
+    planning = "arm" in rows[0]
+    labels = ("baseline", "plano") if planning else ("luna", "terra")
     groups = ["total", "facil", "media", "dificil", "muito_dificil"]
     summaries, _ = summarize(rows, groups, bootstrap=False)
     cis = []
-    for label, subset in [
+    subsets = [
         ("total", rows),
         ("sem_exemplo", [r for r in rows if not r["in_prompt"]]),
-        ("piloto", [r for r in rows if r["id"] in pilot]),
-        ("fora_piloto", [r for r in rows if r["id"] not in pilot]),
-    ]:
+    ]
+    if not planning:
+        pilot = {r["id"] for r in csv.DictReader(SAMPLE.read_text().splitlines())}
+        subsets.extend(
+            [
+                ("piloto", [r for r in rows if r["id"] in pilot]),
+                ("fora_piloto", [r for r in rows if r["id"] not in pilot]),
+            ]
+        )
+    for label, subset in subsets:
         if label != "total":
             extra, _ = summarize(subset, ["total"], bootstrap=False)
             summaries.extend(r | {"group": label} for r in extra)
         if label in ("total", "fora_piloto"):
             cis.extend({"group": label, **v} for v in intervals(subset))
     output.mkdir(exist_ok=True, parents=True)
+    if planning:
+        pairs.save(output / "taxas.csv", list(rates(summaries)))
     for name, values in [
         ("turnos", rows),
         ("rodadas", summaries),
-        ("pares", compare(rows)),
+        ("pares", compare(rows, labels)),
         ("intervalos", cis),
     ]:
         pairs.save(output / f"{name}.csv", values)

@@ -19,6 +19,7 @@ class Settings:
     sql_model: str = os.getenv("SQL_MODEL", "gpt-6-luna")
     # Modelo para redigir a resposta final — tarefa mais leve.
     answer_model: str = os.getenv("ANSWER_MODEL", "gpt-6-luna")
+    semantic_planning: bool = os.getenv("SQL_SEMANTIC_PLAN", "0") == "1"
 
     # Só o roteador de pedidos em linguagem natural dos painéis.
     dashboard_decisions: bool = os.getenv("DASHBOARD_DECISIONS", "1") == "1"

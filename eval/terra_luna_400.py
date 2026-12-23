@@ -23,6 +23,7 @@ from src import llm, telemetry
 
 RETRIES = ContextVar("retries")
 SEEDS = [6201, 6202, 6203]
+PLAN_ARMS = ("baseline", "plano")
 
 
 def flex_price(model, tier, *usage):
@@ -72,8 +73,8 @@ def flex_request(create, **params):
             time.sleep(delay)
 
 
-def schedule(ids):
-    # Mantém o mesmo primeiro modelo em R1 e R3 e inverte em R2.
+def schedule(ids, arms=(LUNA, TERRA)):
+    # Mantém o mesmo primeiro braço em R1 e R3 e inverte em R2.
     order = sorted(ids)
     random.Random(6200).shuffle(order)
     first = {i: n % 2 for n, i in enumerate(order)}
@@ -81,8 +82,7 @@ def schedule(ids):
         order = sorted(ids)
         random.Random(seed).shuffle(order)
         for i in order:
-            models = (LUNA, TERRA) if (first[i] + rnd) % 2 else (TERRA, LUNA)
-            yield rnd, i, models
+            yield rnd, i, arms if (first[i] + rnd) % 2 else arms[::-1]
 
 
 def sources():
@@ -119,7 +119,7 @@ def validate(db, spec, *, prevalidated=False):
     return cases, gold, population
 
 
-def run(db, output, *, prevalidated=False):
+def run(db, output, *, prevalidated=False, planning=False):
     hashes = sources()
     cases, gold, population = validate(
         db, yaml.safe_load(ev.BENCHMARK.read_text()), prevalidated=prevalidated
@@ -134,6 +134,7 @@ def run(db, output, *, prevalidated=False):
         LUNA,
     ) or hashes != sources():
         raise ValueError("Fontes ou configuração divergentes")
+    arms = PLAN_ARMS if planning else (LUNA, TERRA)
     config = {
         "commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
@@ -142,16 +143,28 @@ def run(db, output, *, prevalidated=False):
         "workers": WORKERS,
         "openai": openai.__version__,
         "duckdb": ev.duckdb.__version__,
-        "models": [LUNA, TERRA],
+        "models": [LUNA] if planning else [LUNA, TERRA],
         "tier": "flex",
         "seeds": SEEDS,
         "max_output": MAX_OUTPUT,
         "overlap": overlap,
         "hashes": hashes,
     }
+    if planning:
+        config.update(
+            arms=list(arms),
+            geography="current",
+            max_repairs=ev.settings.max_repair_attempts,
+            timeout_s=ev.settings.query_timeout_s,
+            default_limit=ev.settings.default_limit,
+            max_rows=ev.settings.max_rows_to_llm,
+        )
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-    agent = ev.TextToSQLAgent(db=db)
+    agents = {
+        arm: ev.TextToSQLAgent(db=db, semantic_planning=(arm == "plano"))
+        for arm in arms
+    }
     client = llm.client().with_options(max_retries=0, timeout=900)
     measured = telemetry.measured_create
     lock = Lock()
@@ -166,13 +179,16 @@ def run(db, output, *, prevalidated=False):
         return measured(send, **kwargs)
 
     def pair(item):
-        rnd, i, models = item
-        for position, model in enumerate(models, 1):
+        rnd, i, order = item
+        for position, arm in enumerate(order, 1):
             if stop.is_set():
                 return
+            model = LUNA if planning else arm
             MODEL.set(model)
             RETRIES.set([])
-            rec = ev.evaluate(agent, cases[i], gold[i], examples)
+            rec = ev.evaluate(agents[arm], cases[i], gold[i], examples)
+            if planning:
+                rec["arm"] = arm
             rec.update(model=model, position=position, round=rnd, retries=RETRIES.get())
             calls = [s for s in rec["stages"] if "model" in s]
             with lock:
@@ -190,7 +206,7 @@ def run(db, output, *, prevalidated=False):
                     totals["turns"],
                     rnd,
                     i,
-                    model,
+                    arm,
                     rec["status"],
                     rec.get("error", ""),
                     round(totals["usd"], 6),
@@ -218,7 +234,7 @@ def run(db, output, *, prevalidated=False):
                         "Coleta interrompida por falha na API ou na telemetria"
                     )
 
-    plan = list(schedule(cases))
+    plan = list(schedule(cases, arms))
     with (
         patch.object(llm, "client", return_value=client),
         patch.object(telemetry, "cost", flex_price),
@@ -233,9 +249,14 @@ def run(db, output, *, prevalidated=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executar", type=Path, metavar="DIRETORIO_NOVO")
+    parser.add_argument(
+        "--planejamento",
+        action="store_true",
+        help="Comparar Luna com e sem plano semântico, sem chamar Terra",
+    )
     args = parser.parse_args()
     database = ev.Database()
     try:
-        run(database, args.executar)
+        run(database, args.executar, planning=args.planejamento)
     finally:
         database.close()

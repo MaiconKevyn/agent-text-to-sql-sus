@@ -25,7 +25,13 @@ from .geography import (
     resolve_geography,
     should_clarify,
 )
-from .llm import SQL_SCHEMA, SQL_SCHEMA_COM_HISTORICO, complete, complete_streaming
+from .llm import (
+    SQL_SCHEMA,
+    SQL_SCHEMA_COM_HISTORICO,
+    complete,
+    complete_streaming,
+    with_semantic_plan,
+)
 from .schema_context import build_schema_prompt, capability_notes
 from .telemetry import timed
 from .value_linker import _terms as _termos_da_pergunta
@@ -129,6 +135,16 @@ pedido explícito. Em séries, preserve uma linha por período com as medidas
 pedidas em colunas. Diferencie o total anual do acumulado da janela.
 """
 
+PLAN_INSTRUCTIONS = """
+Antes do SQL, preencha plano_semantico com a definição operacional do pedido.
+Use frases curtas com os campos do dicionário e os filtros confirmados no
+histórico. Use null para itens inaplicáveis ou para o plano inteiro ao
+esclarecer ou recusar. Não antecipe resultados. Traduza o plano em SQL,
+aplicando os filtros comuns a toda a população elegível e os específicos
+apenas à medida correspondente. Confira as partições de cada denominador
+e a unidade de cada linha antes de limitar ou ordenar os grupos.
+"""
+
 ANSWER_SYSTEM_PROMPT = """\
 Você é um analista de dados de saúde pública. Escreva, em português do Brasil, \
 a resposta para a pergunta do usuário a partir do resultado da query.
@@ -183,6 +199,8 @@ class AgentResult:
     clarify_geography: bool = False
     chart: dict | None = None
     chart_discard: str = ""
+    # Descreve a proposta inicial. Reparos podem mudar o SQL executado.
+    initial_plan: dict | None = None
 
 
 def _clean_sql(sql: str) -> str:
@@ -405,8 +423,15 @@ def _format_rows(res: QueryResult, max_rows: int) -> str:
 
 
 class TextToSQLAgent:
-    def __init__(self, db: Database | None = None, *, geography: str = "current"):
+    def __init__(
+        self,
+        db: Database | None = None,
+        *,
+        geography: str = "current",
+        semantic_planning: bool = settings.semantic_planning,
+    ):
         self.geography = geography
+        self.semantic_planning = semantic_planning
         self.db = db or Database()
         self._system = SQL_SYSTEM_PROMPT.format(
             schema=build_schema_prompt(), capabilities=capability_notes()
@@ -477,9 +502,13 @@ class TextToSQLAgent:
         # `ask(question)` sem `history`, então cada caso continua isolado e o
         # campo `continuidade` nem é pedido ao modelo — a isolação é estrutural.
         schema = SQL_SCHEMA_COM_HISTORICO if bloco_historico else SQL_SCHEMA
+        system = self._system
+        if self.semantic_planning:
+            system += PLAN_INSTRUCTIONS
+            schema = with_semantic_plan(schema)
         return complete(
             model=settings.sql_model,
-            system=self._system,
+            system=system,
             messages=[{"role": "user", "content": user}],
             schema=schema,
             schema_name="geracao_sql",
@@ -526,6 +555,7 @@ class TextToSQLAgent:
         base, geography = resolve_geography(question, history)
         question = contextual_question(question, history)
         out = AgentResult(question, "", attempts=0, value_hints=hints)
+        out.initial_plan = plan.get("plano_semantico")
         while True:
             out.reasoning = plan.get("reasoning", "")
             out.assumptions = plan.get("assumptions", [])

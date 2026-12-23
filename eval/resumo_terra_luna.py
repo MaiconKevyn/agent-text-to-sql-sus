@@ -29,22 +29,28 @@ def turns(folder, *, full=False):
         r["id"]: r["grupo"] for r in csv.DictReader(SAMPLE.read_text().splitlines())
     }
     cost = price
+    arms = (LUNA, TERRA)
+    planning = "arms" in config
     if full:
-        from eval.terra_luna_400 import flex_price, schedule
+        from eval.terra_luna_400 import PLAN_ARMS, flex_price, schedule
 
         if config.get("tier") != "flex" or len(cases) != 400:
             raise ValueError("Esperado conjunto completo em Flex")
+        if planning:
+            if tuple(config["arms"]) != PLAN_ARMS or config["models"] != [LUNA]:
+                raise ValueError("Braços ou modelos inesperados")
+            arms = PLAN_ARMS
         cost = flex_price
         sample = {i: c["difficulty"] for i, c in cases.items()}
         expected = {
             (i, n, m): p
-            for n, i, models in schedule(cases)
+            for n, i, models in schedule(cases, arms)
             for p, m in enumerate(models, 1)
         }
     data = {}
     for line in (folder / "relatorio.jsonl").read_text().splitlines():
         r = json.loads(line, object_hook=ev.decode)
-        key = (r["id"], r["round"], r["model"])
+        key = (r["id"], r["round"], r["arm"] if planning else r["model"])
         if full and expected.get(key) != r["position"]:
             raise ValueError(f"Par fora do plano: {key}")
         if key in data:
@@ -54,11 +60,16 @@ def turns(folder, *, full=False):
         raise ValueError("Coleta incompleta")
     rows = []
     for i, group in sorted(sample.items()):
-        first = data[i, 1, LUNA]["position"]
+        first = data[i, 1, arms[0]]["position"]
         for rnd in range(1, 4):
             pos = first if rnd != 2 else 3 - first
-            for side, model, position in [("A", LUNA, pos), ("B", TERRA, 3 - pos)]:
-                r = data[i, rnd, model]
+            for side, arm, position in [("A", arms[0], pos), ("B", arms[1], 3 - pos)]:
+                r = data[i, rnd, arm]
+                model = LUNA if planning else arm
+                if r["model"] != model or (
+                    planning and arm == "baseline" and "initial_plan" in r
+                ):
+                    raise ValueError(f"Intervenção divergente: {i} {rnd} {arm}")
                 pairs.verify(cases[i], r, gold, {}, gold)
                 calls = [e for e in r["stages"] if "model" in e]
                 if (
@@ -83,6 +94,11 @@ def turns(folder, *, full=False):
                         "side": side,
                         "position": position,
                         "model": model,
+                        **(
+                            {"arm": arm, "has_plan": int(bool(r.get("initial_plan")))}
+                            if planning
+                            else {}
+                        ),
                         "action": r["action"],
                         "status": r["status"],
                         "match": r.get("match_mode", ""),

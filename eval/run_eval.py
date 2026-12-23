@@ -132,6 +132,8 @@ def evaluate(agent, case, gold, examples):
         attempts=out.attempts,
         errors=out.errors,
     )
+    if out.initial_plan is not None:
+        rec["initial_plan"] = out.initial_plan
     if out.result is not None:
         rec["pred_columns"] = out.result.columns
         rec["pred_rows"] = out.result.rows
@@ -329,6 +331,7 @@ def main():
     data = dict(
         model=settings.sql_model,
         answer_model=settings.answer_model,
+        semantic_planning=settings.semantic_planning,
         workers=args.workers,
         benchmark=benchmark,
         hashes=hashes,

@@ -1,4 +1,4 @@
-"""Reavalia e resume as três rodadas Flex sem enviar dados à API."""
+"""Reavalia e resume as três rodadas pareadas sem enviar dados à API."""
 
 import argparse
 import csv
@@ -93,8 +93,12 @@ def rates(summaries):
 
 def main(folder, output):
     rows = turns(folder, full=True)
-    planning = "arm" in rows[0]
-    labels = ("baseline", "plano") if planning else ("luna", "terra")
+    experiment = "arm" in rows[0]
+    labels = ("luna", "terra")
+    if experiment:
+        labels = tuple(
+            next(r["arm"] for r in rows if r["side"] == side) for side in "AB"
+        )
     groups = ["total", "facil", "media", "dificil", "muito_dificil"]
     summaries, _ = summarize(rows, groups, bootstrap=False)
     cis = []
@@ -102,7 +106,7 @@ def main(folder, output):
         ("total", rows),
         ("sem_exemplo", [r for r in rows if not r["in_prompt"]]),
     ]
-    if planning:
+    if experiment:
         from eval.resumo_ollama_400 import CBMS_2026
 
         subsets.append(
@@ -130,7 +134,7 @@ def main(folder, output):
         if label in ("total", "fora_piloto"):
             cis.extend({"group": label, **v} for v in intervals(subset))
     output.mkdir(exist_ok=True, parents=True)
-    if planning:
+    if experiment:
         pairs.save(output / "taxas.csv", list(rates(summaries)))
     for name, values in [
         ("turnos", rows),

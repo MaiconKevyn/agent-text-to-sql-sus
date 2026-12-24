@@ -30,17 +30,24 @@ def turns(folder, *, full=False):
     }
     cost = price
     arms = (LUNA, TERRA)
-    planning = "arms" in config
+    experiment = "arms" in config
+    checking = False
     if full:
-        from eval.terra_luna_400 import PLAN_ARMS, flex_price, schedule
+        from eval.terra_luna_400 import CHECK_ARMS, PLAN_ARMS, flex_price, schedule
+        from src import telemetry
 
-        if config.get("tier") != "flex" or len(cases) != 400:
-            raise ValueError("Esperado conjunto completo em Flex")
-        if planning:
-            if tuple(config["arms"]) != PLAN_ARMS or config["models"] != [LUNA]:
+        checking = tuple(config.get("arms", ())) == CHECK_ARMS
+
+        if (
+            config.get("tier") != ("default" if checking else "flex")
+            or len(cases) != 400
+        ):
+            raise ValueError("Esperado conjunto completo na tarifa prevista")
+        if experiment:
+            arms = CHECK_ARMS if checking else PLAN_ARMS
+            if tuple(config["arms"]) != arms or config["models"] != [LUNA]:
                 raise ValueError("Braços ou modelos inesperados")
-            arms = PLAN_ARMS
-        cost = flex_price
+        cost = telemetry.cost if checking else flex_price
         sample = {i: c["difficulty"] for i, c in cases.items()}
         expected = {
             (i, n, m): p
@@ -50,7 +57,7 @@ def turns(folder, *, full=False):
     data = {}
     for line in (folder / "relatorio.jsonl").read_text().splitlines():
         r = json.loads(line, object_hook=ev.decode)
-        key = (r["id"], r["round"], r["arm"] if planning else r["model"])
+        key = (r["id"], r["round"], r["arm"] if experiment else r["model"])
         if full and expected.get(key) != r["position"]:
             raise ValueError(f"Par fora do plano: {key}")
         if key in data:
@@ -65,9 +72,9 @@ def turns(folder, *, full=False):
             pos = first if rnd != 2 else 3 - first
             for side, arm, position in [("A", arms[0], pos), ("B", arms[1], 3 - pos)]:
                 r = data[i, rnd, arm]
-                model = LUNA if planning else arm
+                model = LUNA if experiment else arm
                 if r["model"] != model or (
-                    planning and arm == "baseline" and "initial_plan" in r
+                    experiment and arm != "plano" and "initial_plan" in r
                 ):
                     raise ValueError(f"Intervenção divergente: {i} {rnd} {arm}")
                 pairs.verify(cases[i], r, gold, {}, gold)
@@ -86,7 +93,23 @@ def turns(folder, *, full=False):
                     raise ValueError(f"Condição inválida: {i} {rnd} {model}")
                 with patch.object(pairs, "cost", cost):
                     usage = pairs.measure(calls)
-                if planning:
+                if checking:
+                    verdict = r.get("semantic_review", "")
+                    reviews = sum(c["stage"] == "consistencia" for c in calls)
+                    if (
+                        reviews > 1
+                        or (side == "A" and (reviews or verdict))
+                        or (
+                            side == "B"
+                            and r["action"] == "sql"
+                            and r["sql_executed"]
+                            and not verdict
+                        )
+                        or any(c["tier"] not in (None, "default") for c in calls)
+                    ):
+                        raise ValueError(f"Revisão incompatível: {key}")
+                    usage.update(reviews=reviews, verdict=verdict)
+                if experiment:
                     usage.update(
                         arm=arm,
                         source=cases[i]["source"],
@@ -168,6 +191,16 @@ def summarize(rows, groups=("total", "erro", "controle"), *, bootstrap=True):
                     r for r in subset if r["side"] == side and rnd in (0, r["round"])
                 ]
                 s = pairs.summarize(selection)
+                if "reviews" in selection[0]:
+                    from src.consistency import ISSUES
+
+                    s.update(
+                        reviews=sum(r["reviews"] for r in selection),
+                        changes=sum(r["verdict"] in ISSUES for r in selection),
+                        fallbacks=sum(
+                            r["verdict"].startswith("fallback_") for r in selection
+                        ),
+                    )
                 if "arm" in selection[0]:
                     s.update(
                         arm=selection[0]["arm"],

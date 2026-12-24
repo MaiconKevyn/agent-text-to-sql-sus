@@ -1,0 +1,9 @@
+id,round,issue,before_ok,after_ok,delta
+gt_gt212,1,granularidade,0,1,1
+s54_x01,1,denominador,1,1,0
+s54_x15,1,denominador,1,0,-1
+s54_x15,3,denominador,1,0,-1
+s54_x35,2,denominador,1,1,0
+s54_x39,1,multiplicacao,1,1,0
+s54_x39,3,granularidade,0,1,1
+s54_x49,3,granularidade,0,1,1

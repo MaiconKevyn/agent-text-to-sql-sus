@@ -1,4 +1,4 @@
-% CBMS 2027 | Study protocol and historical evidence | Draft 24
+% CBMS 2027 | Study protocol and historical evidence | Draft 25
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We tested whether a Portuguese text-to-SQL agent preserved the requested population in Brazilian hospital data. After clarification, 538/662 simulated follow-ups passed. Across $n=400$ questions and $K=3$ rounds (1,200 runs per model), Luna, Terra and local Qwen3.5 4B averaged 97.75\%, 97.92\% and 44.17\% full passes. In a new paired trial, Luna passed 98.08\% without an explicit plan and 97.58\% with one. Jev and Decisions each detected seven of Luna's 23 original SQL mismatches. Under provisional labels, Jev distinguished altered queries from references in 818/1,116 trials and Decisions in 591. On 180 synthetic questions, six policies each selected 124/540 turns. Structural review corrected eight of 42 errors. Adding Decisions corrected 16 without losses, raising estimated cost from USD 0.281 to 0.358. Two diagnosis filters accounted for all eight extra gains. Later revisions recovered 38 errors on the same plans. Performance on new questions remains unknown.
+We tested a Portuguese text-to-SQL agent on Brazilian hospital data. After geographic clarification, 538/662 simulated follow-ups passed. Across $n=400$ questions and $K=3$ rounds, Luna, Terra and local Qwen3.5 4B averaged 97.75\%, 97.92\% and 44.17\% full passes. In paired trials, planning changed Luna's pass rate by $-0.50$ percentage points and selective SQL review by $+0.17$. Both intervals included zero. Jev and Decisions each detected seven of Luna's 23 original SQL mismatches. On provisionally labeled pairs, Jev passed 818/1,116 trials and Decisions 591. Six policies each selected 124/540 turns on 180 synthetic questions. Structural review corrected eight of 42 errors. Adding Decisions corrected 16 without losses, raising estimated cost from USD 0.281 to 0.358. Two diagnosis filters accounted for all eight extra gains. Later revisions recovered 38 errors on the same plans. Performance on new questions remains unknown.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -161,7 +161,7 @@ One reply led to refusal. All 661 queries used the requested field (Table~\ref{t
 \section{Agent Performance and SQL Verification}
 For SIHRD9 v3.1, we kept 301 of 307 SQL questions, reserved six medium items and added 99. All 400 references reproduced the frozen results (29,300 rows). Alternative calculations confirmed the 99 additions.
 
-\textit{Repeated measures.} Each model answered $n=400$ unique questions in fresh sessions over $K=3$ shuffled rounds ($nK=1{,}200$ runs). Following prior work~\cite{blaskovic,divideprompt,cscsql}, we used three rounds to measure variability at limited cost. Averaging three independent, equal-variance scores per question cuts generation variance by two thirds~\cite{miller}. We report mean accuracy $\pm$ sample SD across rounds (divisor $K-1$) and resample paired runs by question.
+\textit{Repeated measures.} We used fresh sessions and $K=3$ shuffled rounds per model and condition ($n=400$ questions, 1,200 runs) to estimate variability at limited cost~\cite{blaskovic,divideprompt,cscsql}. Averaging three independent equal-variance scores per question cuts generation variance by two thirds~\cite{miller}. We report mean accuracy $\pm$ sample SD across rounds and resample by question.
 
 Eight workers ran \model{} with full context, low initial effort and up to two repairs. SQL scoring checks values, multiplicity, precision and requested order but allows extra columns. Full passes also require the correct action, text and specified caveats. We priced recorded tokens at project rates (95.45\% of input cached).
 
@@ -197,37 +197,36 @@ Passes rose from 1,157 to 1,169 out of 1,200 (31 gains, 19 losses). Resampling b
 
 \textit{Paired generators.} GPT-6.1 Terra passed 116/120 v3.2 pilot runs versus Luna's 108 (17 prior failures, 23 controls). On all 400 questions, Terra gained ten passes on pilot items but lost eight elsewhere (Table~\ref{tab:models}), a net gain of 0.17 percentage points (paired 95\% interval $-1.33$ to $+1.75$). Estimated costs per 1,000 runs were \$1.91 and \$0.27, respectively.
 
-\textit{Local generation.} In separate runs, Qwen3.5 4B~\cite{qwen35} generated SQL, repairs and non-template answers on an M4 Pro (Ollama 0.40.24, NVFP4, one worker, temperature 0.2, thinking off). The agent and scorer were unchanged. None of these runs invoked Decisions. Of 921 executed queries, 362 returned mismatched results. In all three rounds, Qwen confused age in days at admission with length of stay on the same question.
+\textit{Local generation.} Qwen3.5 4B~\cite{qwen35} generated SQL, repairs and free text on an M4 Pro (Ollama 0.40.24, NVFP4, one worker, temperature 0.2, thinking off). We kept the agent and scorer fixed. No run invoked Decisions. Of 921 executed queries, 362 mismatched. Qwen confused age in days with length of stay on one question in every round.
 
 \begin{table}[t]
-\caption{SIHRD9 v3.2 ($n=400$, $K=3$). Luna and Terra ran in pairs, Qwen locally. Base and Plan form a new Luna pair. Rates in \%, totals per 1,200 runs.}
+\caption{SIHRD9 v3.2 ($n=400$, $K=3$). Mean $\pm$ SD in \% and totals per 1,200 runs. Each Luna intervention has its own paired control. Qwen ran separately.}
 \label{tab:models}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-\textbf{Agent} & \textbf{Outcome} & \textbf{R1} & \textbf{R2} & \textbf{R3} & \textbf{Mean $\pm$ SD} & \textbf{Total}\\
+\textbf{Agent} & \textbf{Full pass} & \textbf{Total} & \textbf{SQL match} & \textbf{Total}\\
 \midrule
-Luna & Full pass & 97.25 & 97.50 & 98.50 & $97.75\pm0.66$ & 1,173\\
-Terra & Full pass & 97.75 & 97.75 & 98.25 & $97.92\pm0.29$ & 1,175\\
-Qwen & Full pass & 43.25 & 44.75 & 44.50 & $44.17\pm0.80$ & 530\\
+Luna & $97.75\pm0.66$ & 1,173 & $98.08\pm0.80$ & 1,177\\
+Terra & $97.92\pm0.29$ & 1,175 & $98.42\pm0.29$ & 1,181\\
+Qwen & $44.17\pm0.80$ & 530 & $46.58\pm0.95$ & 559\\
 \midrule
-Luna & SQL match & 97.50 & 97.75 & 99.00 & $98.08\pm0.80$ & 1,177\\
-Terra & SQL match & 98.25 & 98.25 & 98.75 & $98.42\pm0.29$ & 1,181\\
-Qwen & SQL match & 45.50 & 47.25 & 47.00 & $46.58\pm0.95$ & 559\\
+Luna (Flex) & $98.08\pm0.95$ & 1,177 & $98.58\pm0.72$ & 1,183\\
+With plan & $97.58\pm0.63$ & 1,171 & $98.08\pm0.38$ & 1,177\\
 \midrule
-Base & Full pass & 97.00 & 98.50 & 98.75 & $98.08\pm0.95$ & 1,177\\
-Plan & Full pass & 97.50 & 97.00 & 98.25 & $97.58\pm0.63$ & 1,171\\
-Base & SQL match & 97.75 & 99.00 & 99.00 & $98.58\pm0.72$ & 1,183\\
-Plan & SQL match & 98.00 & 97.75 & 98.50 & $98.08\pm0.38$ & 1,177\\
+Luna (Standard) & $97.83\pm0.29$ & 1,174 & $98.33\pm0.52$ & 1,180\\
+With review & $98.00\pm0.66$ & 1,176 & $98.50\pm0.66$ & 1,182\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\textit{Explicit planning.} We paired fresh Luna runs in alternating order on v3.2, keeping decision models fixed (Table~\ref{tab:models}). Plan specified population, period, geography, measure, numerator, denominator and row granularity before SQL in the same call. It gained 13 passes and lost 19 ($-0.50$ percentage points, 95\% interval $[-1.58,0.58]$ from 10,000 paired resamples by question within difficulty). Three losses were API failures. Median latency rose from 20.88 to 27.67 s under variable Flex availability. All three plans for Acre included local discharges in the denominator.
+\textit{Luna interventions.} We alternated order, fixed decision models and resampled paired questions within difficulty 10,000 times. In Flex, Luna specified population, period, geography, measure, numerator, denominator and granularity before SQL in one call. Planning gained 13 passes and lost 19 including three API failures ($-0.50$ percentage points, 95\% interval $[-1.58,0.58]$). Median latency rose from 20.88 to 27.67 s. All three Acre plans included local discharges.
+
+In Standard without planning, Luna reviewed selected ratios, windows and aggregates before execution (18 gains, 16 losses, $+0.17$ points, 95\% interval $[-0.83,1.25]$). Median latency rose from 5.96 to 7.30 s. We recorded 670 review calls and eight SQL edits. Replaying the original queries showed that edits corrected three counting or ranking errors but twice added local admissions to the Acre denominator. Seven API timeouts counted as failures. Scoring stopped on a nonfinite control result. Treating that lost trial as a failure instead of using its rerun gives $+0.25$ points.
 
 \subsection{Which errors reached the verifier?}
-Decisions (\model{}) and Jev (\texttt{jev-1.16.0}) independently reviewed the original 1,200 Luna queries (940 distinct question--SQL pairs) using the same inputs and rubric. Abstentions (two and 13) and four Decisions timeouts produced no alert. We linked scores afterward. Four failures involved unseen text.
+Decisions (\model{}) and Jev (\texttt{jev-1.16.0}) checked the same 1,200 original Luna queries (940 unique pairs) with identical inputs and rubric. Abstentions (two and 13) and four Decisions timeouts gave no alert. We linked scores afterward. Four failures involved unseen text.
 
 \begin{table}[t]
 \caption{Alerts on Luna v3.2 ($n=400$, $K=3$). Accuracy (\%, mean $\pm$ SD) credits alerts on failures and silence on passes.}
@@ -252,7 +251,7 @@ Both models flagged three shared failures. Jev cut false alarms by 15.6 percenta
 Rules caught a filter excluding diabetes subcodes and accepted 667 runs including 17 failures. On 529 uncovered runs, Jev flagged 3/9 failures and 19/520 passes, Decisions 0/9 and 54/520 (Table~\ref{tab:replay}).
 
 \subsection{How did review affect answers?}
-Across 1,200 runs and 662 follow-ups, refusing after repeated population or filter alerts would have lost 99 passes. Reviewing all 1,861 queries without references or forced refusal, Luna recovered 21 answers alone and 19 with Decisions. Each lost four.
+Across 1,200 runs and 662 follow-ups, refusal after repeated alerts would have lost 99 passes. Reviewing 1,861 queries without references or forced refusal recovered 21 answers with Luna alone and 19 with Decisions. Each lost four.
 
 With 124 reviews, local selection recovered three answers. Screening 887 queries with Decisions recovered four and screening all recovered six, without losses.
 
@@ -349,9 +348,9 @@ After two 32-pair pilots, Gemini Helium and Claude Sonnet 5.5 independently revi
 
 Agreement on verdicts (correct, single error, multiple errors, uncertain) rose from 658/734 to 699/731 ($\kappa=0.816$ to 0.913), from 647 to 691 on 722 common items. Both models accepted the reference and confirmed error class and plausibility on 217 then 283 of 372 pairs (94 gains, 28 losses, $+17.7$ points, 95\% interval 12.1--23.4 across 10,000 paired resamples of 362 approximate SQL families). Missing judgments failed confirmation. Costs including 80 retests per model rose from USD 7.05 to 8.32.
 
-Both reviewers initially missed three missing-code errors. A non-null occupation check counted every admission instead of 22,168. Both later labeled this a numerator error (provisional label, eligibility).
+Both missed three missing-code errors. One occupation check counted all admissions instead of 22,168. Both later flagged the numerator (provisional class, eligibility).
 
-After 16 calibration exercises, two human reviewers will independently assess all 744 queries in counterbalanced blocks, blind to labels, results and model judgments. Before arbitration we will report agreement and Cohen's $\kappa$ for verdicts and, on shared single-error judgments, class.
+After 16 calibration exercises, two independent reviewers will assess 744 counterbalanced queries blind to labels, results and model judgments. Before arbitration we will report agreement and Cohen's $\kappa$ on verdicts and shared single-error classes.
 
 \subsection{Exploratory verifier results}
 Both models flagged all 96 alterations across three rounds on 32 pilot pairs. Decisions flagged 24 references and Jev none. Before human adjudication, eight workers ran three rounds on 372 development pairs, separating candidates into blocks and rotating all three methods. Passing required explicit reference acceptance and correct defect classification. Abstentions failed.
@@ -379,17 +378,17 @@ Costs include failures, verification, caching, repairs and fallbacks. Incomplete
 Eight workers will run three paired rounds with shuffled IDs and balanced order. We will resample v3.1 questions within difficulty 10,000 times, preserving rounds, and check sensitivity to related intents. Gains must persist under equivalent review across rounds.
 
 \section{Discussion and Limitations}
-Three rounds can miss rare failures. Missing usage on three Plan calls precludes a cost comparison. We developed checks on known errors. Glossary effects and reviewer accuracy remain uncertain. Luna generated and verified SQL. Runtime and decoding differences limit comparisons with Qwen. Its five timeouts counted as failures. Matching results on one extract cannot establish semantic equivalence.
+Three rounds can miss rare failures. Incomplete usage limits cost comparisons. We developed checks on known errors. Glossary and reviewer effects remain uncertain. Luna checked its own SQL. Qwen ran under different conditions. Its five timeouts counted as failures. Matching results on one extract cannot establish semantic equivalence.
 
 Resolving ties raised historical agreement from 364/365 to 365/365. Facility codes lack relocation histories. Eligibility and time explain 183/372 labels. Jev caught a pooled-state denominator but missed three queries including local admissions on the same referral question.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis added aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), planning (\texttt{f49e92c}) and replay (\path{eval/README.md}). H1 preregistration is pending. Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), planning (\texttt{f49e92c}), review (\texttt{0817cef}) and replay (\path{eval/README.md}). H1 preregistration is pending. Public files exclude sensitive records.
 
 \section{Conclusion}
-Luna and Terra had similar pass rates. Explicit planning showed no clear gain for Luna. Local Qwen passed 272/300 easy runs and 15/300 very hard runs. Decisions improved review in two diagnosis cohorts. Its value after local revisions remains untested on new questions.
+Luna and Terra had similar pass rates. Neither planning nor selective review clearly improved Luna. Qwen passed 272/300 easy and 15/300 very hard runs. Decisions improved review in two diagnosis cohorts. Its value after local revisions remains untested on new questions.
 
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.

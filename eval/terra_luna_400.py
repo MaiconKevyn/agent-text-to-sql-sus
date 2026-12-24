@@ -1,4 +1,4 @@
-"""Comparação pareada no SIHRD9 v3.2 com Flex. Sem --executar só valida."""
+"""Comparação pareada no SIHRD9 v3.2 com três rodadas. Sem --executar só valida."""
 
 import argparse
 import json
@@ -24,6 +24,7 @@ from src import llm, telemetry
 RETRIES = ContextVar("retries")
 SEEDS = [6201, 6202, 6203]
 PLAN_ARMS = ("baseline", "plano")
+CHECK_ARMS = ("baseline", "consistencia")
 
 
 def flex_price(model, tier, *usage):
@@ -49,10 +50,10 @@ def retry_delay(headers, attempt):
         return 2**attempt + random.random()
 
 
-def flex_request(create, **params):
+def flex_request(create, *, tier="flex", **params):
     # Os parâmetros do agente já incluem low apenas na geração inicial.
     params.update(
-        model=MODEL.get(), service_tier="flex", max_completion_tokens=MAX_OUTPUT
+        model=MODEL.get(), service_tier=tier, max_completion_tokens=MAX_OUTPUT
     )
     deadline = time.monotonic() + 900
     for attempt in range(6):
@@ -126,7 +127,7 @@ def completed(output, config, cases):
         raise ValueError("Configuração ou fontes divergentes na retomada")
     expected = {
         (rnd, i, arm): pos
-        for rnd, i, arms in schedule(cases, PLAN_ARMS)
+        for rnd, i, arms in schedule(cases, config.get("arms", PLAN_ARMS))
         for pos, arm in enumerate(arms, 1)
     }
     done = set()
@@ -158,7 +159,13 @@ def account(totals, rec):
     return calls
 
 
-def run(db, output, *, prevalidated=False, planning=False, resume=False):
+def run(
+    db, output, *, prevalidated=False, planning=False, checking=False, resume=False
+):
+    if planning and checking:
+        raise ValueError("Escolha somente uma intervenção")
+    experiment = planning or checking
+    tier = "default" if checking else "flex"
     hashes = sources()
     cases, gold, population = validate(
         db, yaml.safe_load(ev.BENCHMARK.read_text()), prevalidated=prevalidated
@@ -173,7 +180,7 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
         LUNA,
     ) or hashes != sources():
         raise ValueError("Fontes ou configuração divergentes")
-    arms = PLAN_ARMS if planning else (LUNA, TERRA)
+    arms = CHECK_ARMS if checking else PLAN_ARMS if planning else (LUNA, TERRA)
     config = {
         "commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
@@ -182,14 +189,14 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
         "workers": WORKERS,
         "openai": openai.__version__,
         "duckdb": ev.duckdb.__version__,
-        "models": [LUNA] if planning else [LUNA, TERRA],
-        "tier": "flex",
+        "models": [LUNA] if experiment else [LUNA, TERRA],
+        "tier": tier,
         "seeds": SEEDS,
         "max_output": MAX_OUTPUT,
         "overlap": overlap,
         "hashes": hashes,
     }
-    if planning:
+    if experiment:
         config.update(
             arms=list(arms),
             geography="current",
@@ -199,8 +206,8 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
             max_rows=ev.settings.max_rows_to_llm,
         )
     if resume:
-        if not planning:
-            raise ValueError("Retomada apenas para a comparação de planejamento")
+        if not experiment:
+            raise ValueError("Retomada apenas para intervenções no Luna")
         done, totals = completed(output, config, cases)
         print("Preservando", dict(totals), flush=True)
     else:
@@ -208,7 +215,11 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
         output.mkdir(mode=0o700, parents=True, exist_ok=False)
         (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     agents = {
-        arm: ev.TextToSQLAgent(db=db, semantic_planning=(arm == "plano"))
+        arm: ev.TextToSQLAgent(
+            db=db,
+            semantic_planning=(arm == "plano"),
+            semantic_check=(arm == "consistencia"),
+        )
         for arm in arms
     }
     client = llm.client().with_options(max_retries=0, timeout=900)
@@ -218,7 +229,7 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
 
     def call(create, **kwargs):
         def send(**params):
-            return flex_request(create, **params)
+            return flex_request(create, tier=tier, **params)
 
         kwargs["model"] = MODEL.get()
         return measured(send, **kwargs)
@@ -230,11 +241,11 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
                 return
             if (rnd, i, arm) in done:
                 continue
-            model = LUNA if planning else arm
+            model = LUNA if experiment else arm
             MODEL.set(model)
             RETRIES.set([])
             rec = ev.evaluate(agents[arm], cases[i], gold[i], examples)
-            if planning:
+            if experiment:
                 rec["arm"] = arm
             rec.update(model=model, position=position, round=rnd, retries=RETRIES.get())
             with lock:
@@ -257,7 +268,7 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
                 if (
                     not calls
                     or any(
-                        s["tier"] not in ("flex", None)
+                        s["tier"] not in (tier, None)
                         or not s["model"].startswith(model)
                         for s in calls
                     )
@@ -278,7 +289,7 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
     plan = list(schedule(cases, arms))
     with (
         patch.object(llm, "client", return_value=client),
-        patch.object(telemetry, "cost", flex_price),
+        patch.object(telemetry, "cost", telemetry.cost if checking else flex_price),
         patch.object(telemetry, "measured_create", call),
         ThreadPoolExecutor(WORKERS) as pool,
     ):
@@ -290,7 +301,13 @@ def run(db, output, *, prevalidated=False, planning=False, resume=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executar", type=Path, metavar="DIRETORIO_NOVO")
-    parser.add_argument(
+    intervention = parser.add_mutually_exclusive_group()
+    intervention.add_argument(
+        "--consistencia",
+        action="store_true",
+        help="Comparar Luna com e sem revisão semântica em Standard",
+    )
+    intervention.add_argument(
         "--planejamento",
         action="store_true",
         help="Comparar Luna com e sem plano semântico, sem chamar Terra",
@@ -298,13 +315,21 @@ if __name__ == "__main__":
     parser.add_argument(
         "--retomar",
         action="store_true",
-        help="Preservar posições já gravadas em --executar com --planejamento",
+        help="Preservar posições já gravadas no diretório de uma intervenção",
     )
     args = parser.parse_args()
-    if args.retomar and not (args.planejamento and args.executar):
-        parser.error("--retomar requer --planejamento e --executar")
+    if args.retomar and not (
+        (args.planejamento or args.consistencia) and args.executar
+    ):
+        parser.error("--retomar requer uma intervenção e --executar")
     database = ev.Database()
     try:
-        run(database, args.executar, planning=args.planejamento, resume=args.retomar)
+        run(
+            database,
+            args.executar,
+            planning=args.planejamento,
+            checking=args.consistencia,
+            resume=args.retomar,
+        )
     finally:
         database.close()

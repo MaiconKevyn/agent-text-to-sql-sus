@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
+from . import consistency
 from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
 from .filters import check_filters
@@ -201,6 +202,8 @@ class AgentResult:
     chart_discard: str = ""
     # Descreve a proposta inicial. Reparos podem mudar o SQL executado.
     initial_plan: dict | None = None
+    semantic_review: str = ""
+    sql_before_review: str = ""
 
 
 def _clean_sql(sql: str) -> str:
@@ -429,9 +432,11 @@ class TextToSQLAgent:
         *,
         geography: str = "current",
         semantic_planning: bool = settings.semantic_planning,
+        semantic_check: bool = settings.semantic_check,
     ):
         self.geography = geography
         self.semantic_planning = semantic_planning
+        self.semantic_check = semantic_check
         self.db = db or Database()
         self._system = SQL_SYSTEM_PROMPT.format(
             schema=build_schema_prompt(), capabilities=capability_notes()
@@ -556,6 +561,45 @@ class TextToSQLAgent:
         question = contextual_question(question, history)
         out = AgentResult(question, "", attempts=0, value_hints=hints)
         out.initial_plan = plan.get("plano_semantico")
+
+        def validated(candidate: str) -> str:
+            sql = validate_sql(candidate)
+            required = _indicadores_pedidos(base)
+            if geography:
+                required.add(geography)
+            previous_sql = history[-1].sql if geography and history else None
+            sql = check_filters(sql, base, geography, previous_sql)
+            self.db.explain(sql, question=base, required_columns=required)
+            return sql
+
+        def reviewed_result(sql: str) -> QueryResult | None:
+            """Uma revisão opcional. O SQL de entrada já passou pelas validações."""
+            if not self.semantic_check or out.semantic_review:
+                return None
+            if out.attempts > settings.max_repair_attempts:
+                out.semantic_review = "sem_orcamento"
+                return None
+            try:
+                if not consistency.needs_review(base, sql):
+                    out.semantic_review = "dispensada"
+                    return None
+                out.semantic_review, candidate = consistency.review(
+                    self._system, question, sql, self._render_history(history)
+                )
+                if not candidate:
+                    return None
+                out.sql_before_review = sql
+                out.attempts += 1
+                revised = validated(_clean_sql(candidate))
+                if revised == sql:
+                    out.semantic_review = "identica"
+                    return None
+                return self.db.run(revised)
+            except Exception as exc:
+                # A consulta original continua disponível se a revisão falhar.
+                out.semantic_review = f"fallback_{type(exc).__name__}"
+                return None
+
         while True:
             out.reasoning = plan.get("reasoning", "")
             out.assumptions = plan.get("assumptions", [])
@@ -572,14 +616,15 @@ class TextToSQLAgent:
             out.attempts += 1
             sql = _clean_sql(plan["sql"])
             try:
-                sql = validate_sql(sql)
-                required = _indicadores_pedidos(base)
-                if geography:
-                    required.add(geography)
-                previous_sql = history[-1].sql if geography and history else None
-                sql = check_filters(sql, base, geography, previous_sql)
-                self.db.explain(sql, question=base, required_columns=required)
-                res = self.db.run(sql)
+                sql = validated(sql)
+                res = reviewed_result(sql)
+                if res is None:
+                    res = self.db.run(sql)
+                else:
+                    # O gráfico e o texto escalar pertenciam ao SQL anterior.
+                    plan = {}
+                    out.assumptions = []
+                    out.reasoning = ""
             except Exception as exc:
                 msg = f"{type(exc).__name__}: {exc}"
                 out.errors.append(msg)
@@ -775,6 +820,8 @@ class TextToSQLAgent:
             return
         if out.errors:
             yield rastro("executar", "Erros nas tentativas de SQL", "\n\n".join(out.errors))
+        if out.semantic_review:
+            yield rastro("executar", "Verificação de consistência semântica", out.semantic_review)
         if out.continuity:
             yield {"type": "continuity", "continuity": out.continuity}
         if out.assumptions:

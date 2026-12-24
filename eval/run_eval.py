@@ -134,6 +134,10 @@ def evaluate(agent, case, gold, examples):
     )
     if out.initial_plan is not None:
         rec["initial_plan"] = out.initial_plan
+    if out.semantic_review:
+        rec["semantic_review"] = out.semantic_review
+    if out.sql_before_review:
+        rec["sql_before_review"] = out.sql_before_review
     if out.result is not None:
         rec["pred_columns"] = out.result.columns
         rec["pred_rows"] = out.result.rows
@@ -332,6 +336,7 @@ def main():
         model=settings.sql_model,
         answer_model=settings.answer_model,
         semantic_planning=settings.semantic_planning,
+        semantic_check=settings.semantic_check,
         workers=args.workers,
         benchmark=benchmark,
         hashes=hashes,

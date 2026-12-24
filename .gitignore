@@ -67,6 +67,7 @@ data/paineis/
 
 # Respostas e SQL locais das rodadas pareadas
 eval/results/*/rodada_*/
+eval/results/*/privado/
 eval/results/*/continuacao_gold.json
 eval/results/*/snapshot_*/
 eval/results/etapa_23/isolados/

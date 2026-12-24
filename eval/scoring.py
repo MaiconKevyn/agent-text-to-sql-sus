@@ -16,6 +16,10 @@ def normalize(text):
     )
 
 
+class NonFiniteValue(ValueError):
+    """Uma medida não finita invalida a previsão."""
+
+
 def cell(value, places=None):
     # Não converter texto para número. CNES e procedimentos têm zeros significativos.
     # LIST e STRUCT do DuckDB também podem aparecer em colunas extras.
@@ -30,7 +34,7 @@ def cell(value, places=None):
     if isinstance(value, (int, float, Decimal)):
         number = Decimal(str(value))
         if not number.is_finite():
-            raise ValueError("Número não finito")
+            raise NonFiniteValue("Número não finito")
         if places is not None:
             number = number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
         return ("number", number)
@@ -89,7 +93,12 @@ def results_match(
                     else v
                     for v in candidate
                 ]
-            values = tuple(cell(v, places) for v in candidate)
+            try:
+                values = tuple(cell(v, places) for v in candidate)
+            except NonFiniteValue:
+                # A referência continua estrita. Uma previsão inválida reprova
+                # o turno sem encerrar a coleta dos demais pares.
+                return False, "não finito"
             if signature(values) == wanted:
                 matches[j] = values
         if not matches:

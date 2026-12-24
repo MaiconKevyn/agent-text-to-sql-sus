@@ -122,3 +122,13 @@ class TestConsistencia(TestCase):
             self.assertEqual(
                 sum(order == CHECK_ARMS for rnd, _, order in plan if n == rnd), 200
             )
+
+
+class TestNumerosNaoFinitos(TestCase):
+    def test_previsao_falha_referencia_invalida_continua_bloqueando(self):
+        from eval.scoring import NonFiniteValue, results_match
+
+        for v in (float("nan"), float("inf"), float("-inf")):
+            self.assertEqual(results_match([(1,)], [(v,)], True), (False, "não finito"))
+            with self.assertRaises(NonFiniteValue):
+                results_match([(v,)], [(1,)], True)

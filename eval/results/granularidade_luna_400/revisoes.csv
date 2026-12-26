@@ -1,0 +1,10 @@
+id,round,issue,before_ok,after_ok,delta
+gt_gt044,2,grupo_unico,1,0,-1
+gt_gt044,3,grupo_unico,1,0,-1
+gt_gt119,1,grupo_unico,1,0,-1
+gt_gt119,2,grupo_unico,1,0,-1
+gt_gt119,3,grupo_unico,1,0,-1
+gt_gt212,2,grupo_unico,0,1,1
+s54_x49,1,posicao_truncada,0,1,1
+s54_x49,2,posicao_truncada,0,1,1
+s54_x49,3,posicao_truncada,0,1,1

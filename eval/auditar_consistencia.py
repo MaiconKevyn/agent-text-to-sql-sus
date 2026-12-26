@@ -9,7 +9,7 @@ import yaml
 
 from eval import run_eval as ev
 from eval.resumo_terra_luna import turns
-from src.consistency import ISSUES
+from src import consistency, granularity
 
 FIELDS = ("id", "round", "issue", "before_ok", "after_ok", "delta")
 
@@ -19,10 +19,13 @@ def audit(folder, output):
     rows = turns(folder, full=True)
     if "verdict" not in rows[0]:
         raise ValueError("Esperada a comparação de consistência semântica")
+    grain = "granularity_issue" in rows[0]
+    arm = "granularidade" if grain else "consistencia"
+    issues = granularity.ISSUES if grain else consistency.ISSUES
     expected = {
         (r["id"], r["round"]): r["result_ok"]
         for r in rows
-        if r.get("verdict") in ISSUES
+        if r.get("verdict") in issues
     }
     cases = {r["id"]: r for r in yaml.safe_load(ev.BENCHMARK.read_text())["cases"]}
     gold = json.loads(ev.SNAPSHOT.read_text(), object_hook=ev.decode)["cases"]
@@ -33,14 +36,19 @@ def audit(folder, output):
             raise ValueError("Base divergente")
         for line in (folder / "relatorio.jsonl").read_text().splitlines():
             item = json.loads(line)
-            if (
-                item["arm"] != "consistencia"
-                or item.get("semantic_review") not in ISSUES
-            ):
+            if item["arm"] != arm or item.get("semantic_review") not in issues:
                 continue
             key, rnd = item["id"], item["round"]
             # O candidato original já passou pelos filtros do agente. A execução
             # local repete as proteções do banco e o mesmo limite de linhas.
+            if (
+                grain
+                and granularity.detect(
+                    cases[key]["question"], item["sql_before_review"]
+                )
+                != item["semantic_review"]
+            ):
+                raise ValueError(f"Alerta não reproduzido: {key} {rnd}")
             original = db.run(item["sql_before_review"])
             before = ev.score(
                 cases[key], {"action": "sql"}, gold[key]["rows"], original.rows

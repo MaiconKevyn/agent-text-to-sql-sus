@@ -11,6 +11,7 @@ import yaml
 from eval import run_eval as ev
 from eval import summarize_pairs as pairs
 from eval.terra_luna import LUNA, ROOT, SAMPLE, TERRA, price
+from src import consistency, granularity
 
 
 def turns(folder, *, full=False):
@@ -31,12 +32,19 @@ def turns(folder, *, full=False):
     cost = price
     arms = (LUNA, TERRA)
     experiment = "arms" in config
-    checking = False
+    checking = grain = False
     if full:
-        from eval.terra_luna_400 import CHECK_ARMS, PLAN_ARMS, flex_price, schedule
+        from eval.terra_luna_400 import (
+            CHECK_ARMS,
+            GRAIN_ARMS,
+            PLAN_ARMS,
+            flex_price,
+            schedule,
+        )
         from src import telemetry
 
-        checking = tuple(config.get("arms", ())) == CHECK_ARMS
+        grain = tuple(config.get("arms", ())) == GRAIN_ARMS
+        checking = grain or tuple(config.get("arms", ())) == CHECK_ARMS
 
         if (
             config.get("tier") != ("default" if checking else "flex")
@@ -44,7 +52,7 @@ def turns(folder, *, full=False):
         ):
             raise ValueError("Esperado conjunto completo na tarifa prevista")
         if experiment:
-            arms = CHECK_ARMS if checking else PLAN_ARMS
+            arms = GRAIN_ARMS if grain else CHECK_ARMS if checking else PLAN_ARMS
             if tuple(config["arms"]) != arms or config["models"] != [LUNA]:
                 raise ValueError("Braços ou modelos inesperados")
         cost = telemetry.cost if checking else flex_price
@@ -107,7 +115,23 @@ def turns(folder, *, full=False):
                         )
                         or any(c["tier"] not in (None, "default") for c in calls)
                     ):
-                        raise ValueError(f"Revisão incompatível: {key}")
+                        raise ValueError(f"Revisão incompatível: {i} {rnd} {arm}")
+                    if grain:
+                        issue = r.get("granularity_issue", "")
+                        if (
+                            reviews
+                            or (
+                                issue
+                                and (side != "B" or issue not in granularity.ISSUES)
+                            )
+                            or (bool(issue) != bool(r.get("sql_before_review")))
+                            or (verdict in granularity.ISSUES and verdict != issue)
+                            or (
+                                issue and not any(c["stage"] == "reparo" for c in calls)
+                            )
+                        ):
+                            raise ValueError(f"Alerta incompatível: {i} {rnd} {arm}")
+                        usage.update(granularity_issue=issue)
                     usage.update(reviews=reviews, verdict=verdict)
                 if experiment:
                     usage.update(
@@ -192,11 +216,16 @@ def summarize(rows, groups=("total", "erro", "controle"), *, bootstrap=True):
                 ]
                 s = pairs.summarize(selection)
                 if "reviews" in selection[0]:
-                    from src.consistency import ISSUES
+                    issues = consistency.ISSUES
+                    if "granularity_issue" in selection[0]:
+                        issues = granularity.ISSUES
+                        s["alerts"] = sum(
+                            bool(r["granularity_issue"]) for r in selection
+                        )
 
                     s.update(
                         reviews=sum(r["reviews"] for r in selection),
-                        changes=sum(r["verdict"] in ISSUES for r in selection),
+                        changes=sum(r["verdict"] in issues for r in selection),
                         fallbacks=sum(
                             r["verdict"].startswith("fallback_") for r in selection
                         ),

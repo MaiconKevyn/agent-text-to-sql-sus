@@ -22,6 +22,8 @@ A [etapa 5.7](ETAPA_5_7.md) analisa os 31 erros restantes em 22 perguntas, com c
 
 A [etapa 5.8](ETAPA_5_8.md) reavalia a 5.6 na v3.2. Use `--v31` para conservar os [enunciados e critérios anteriores](sihrd9_v31.yaml) e seus [resultados congelados](gold_v31.json). A versão dos pares da etapa 6.3 permanece fixa.
 
+A [verificação determinística de granularidade](GRANULARIDADE.md) empatou com o controle em 1.178/1.200 acertos completos (98,17 ± 0,88% com regras e 98,17 ± 0,63% no controle). A versão corrigida acionou um reparo de ranking e permanece opcional. O relatório também preserva as cinco regressões da primeira versão.
+
 A [verificação de consistência semântica pelo Luna](CONSISTENCIA_SEMANTICA.md) registrou 1.176/1.200 acertos (98,00 ± 0,66%) ante 1.174/1.200 no controle (97,83 ± 0,29%). A diferença de +0,17 p.p. tem IC de 95% de −0,83 a +1,25. O recurso permanece opcional.
 
 O [planejamento semântico com o Luna](PLANO_SEMANTICO.md) teve 1.171/1.200 acertos completos (97,58 ± 0,63%) frente a 1.177/1.200 no controle contemporâneo (98,08 ± 0,95%). A diferença foi de −0,50 p.p. (IC de 95% de −1,58 a +0,58). O recurso permanece opcional.

@@ -144,6 +144,7 @@ SQL_MODEL=gpt-6-luna
 ANSWER_MODEL=gpt-6-luna
 SQL_SEMANTIC_PLAN=0
 SQL_SEMANTIC_CHECK=0
+SQL_GRANULARITY_CHECK=0
 QUERY_TIMEOUT_S=120
 MAX_REPAIR_ATTEMPTS=2
 
@@ -155,6 +156,8 @@ TAVILY_API_KEY=tvly-...
 [`Database`](src/db.py) abre o arquivo com `read_only=True`. Conversas, temas e
 painéis são gravados à parte, por padrão em `data/chats`, `data/temas` e
 `data/paineis`. Esses diretórios ficam fora do Git.
+
+Com `SQL_GRANULARITY_CHECK=1`, o agente [confere a granularidade](eval/GRANULARIDADE.md) na árvore do SQL. As regras locais podem acionar um reparo do Luna para evitar contagens repetidas por AIH, múltiplos vencedores ou posições de ranking descartadas.
 
 Com `SQL_SEMANTIC_CHECK=1`, o agente [revisa a consistência do SQL](eval/CONSISTENCIA_SEMANTICA.md) antes de executar consultas selecionadas. O Luna confere denominadores, granularidade e multiplicação de linhas. As validações e os limites também valem para o SQL revisado.
 
@@ -820,6 +823,8 @@ A [baseline da etapa 5.5](eval/ETAPA_5_5.md) registrou 1.160 acertos completos e
 A [etapa 5.6](eval/ETAPA_5_6.md) corrigiu a exigência de `MORTE` nos indicadores municipais. Em três rodadas pareadas, os acertos completos passaram de 1.157 para 1.169 em 1.200 turnos e o custo estimado por mil caiu 3,85%. Os intervalos de acurácia e latência gerais ainda incluem variação zero.
 
 A [etapa 5.8](eval/ETAPA_5_8.md) revisou dois enunciados e os critérios de equivalência. Ela separa a reavaliação das 398 perguntas preservadas do reteste das duas reformuladas. O protocolo científico e os pares da etapa 6.3 continuam vinculados à v3.1.
+
+A [verificação determinística de granularidade](eval/GRANULARIDADE.md) empatou com o controle em 1.178/1.200 acertos completos (98,17 ± 0,88% com regras e 98,17 ± 0,63% no controle). A versão corrigida acionou um reparo de ranking e permanece opcional. O relatório também preserva as cinco regressões da primeira versão.
 
 A [verificação de consistência semântica pelo Luna](eval/CONSISTENCIA_SEMANTICA.md) registrou 1.176/1.200 acertos (98,00 ± 0,66%) ante 1.174/1.200 no controle (97,83 ± 0,29%). A diferença de +0,17 p.p. tem IC de 95% de −0,83 a +1,25. O recurso permanece opcional.
 

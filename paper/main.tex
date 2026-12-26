@@ -1,4 +1,4 @@
-% CBMS 2027 | SIHRD9 agent ablation | Draft 27
+% CBMS 2027 | SIHRD9 agent ablation | Draft 28
 % Confirm authors, affiliations, contacts, ethics review, data terms,
 % AI disclosure and the final conference template before submission.
 \RequirePackage{iftex}
@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-When an agent can review only a fraction of its SQL queries, which ones should it revisit? We evaluated a Portuguese text-to-SQL agent on 211.8 million Brazilian hospital admissions. Across 400 questions and three rounds, we ran the agent independently with its existing safeguards, with structural selection for review and with a decision model prioritizing reviews. The variants passed 1,177, 1,179 and 1,183 of 1,200 runs, respectively. Adding Decisions to structural selection changed the full pass rate by $+0.33$ percentage points (paired 95\% interval $[-0.33,1.00]$). Each selector allocated 63 reviews. On the same initial queries, a post hoc replay showed that Decisions selected five result mismatches and structural rules selected none. The reviewer corrected none of the five. All differences in pass counts preceded review. Tracing selection, revision and execution separately revealed where the opportunity to improve the final answer was lost.
+Can a decision model help a Portuguese text-to-SQL agent choose which queries to review and how to correct them? We evaluated 400 questions over three rounds on 211.8 million Brazilian hospital admissions. In a three-arm ablation with independent generations, all differences in pass counts preceded review. We then generated 1,200 fresh answers and applied four policies to the same initial SQL. The baseline and structural selection each passed 1,187 runs. With model-guided selection, Luna passed 1,186 both with and without the alert diagnosis. Among 63 selected answers, 53 received an alert. Only two alerted results disagreed with the reference, both on the same question. Neither review corrected them. Both changed a correct denominator on the remaining round of that question. Sharing the diagnosis produced no additional passes. The full intervention increased estimated API cost per turn by 20.0\% over baseline.
 \end{abstract}
 \begin{IEEEkeywords}
 text-to-SQL, public health, semantic verification, decision models, selective clarification, Portuguese
@@ -36,13 +36,13 @@ A Brazilian text-to-SQL agent~\cite{cbms26,archive} grouped admissions by state 
 
 A city in Brazil's Hospital Information System (SIH/SUS) may denote residence or care~\cite{datasus}. This matters for referral networks~\cite{oliveira}. Unnecessary clarification delays analysis. Guessing can change the population.
 
-A second reading of every query adds delay and can undo a correct answer. We ask whether an agent can spend a limited number of reviews more effectively by consulting a decision model. The model chooses among fixed labels. The SQL generator retains responsibility for any revision.
+A second reading of every query adds delay and can undo a correct answer. A decision model can prioritize a limited number of reviews by choosing among fixed labels. The SQL generator retains responsibility for any revision.
 
-We evaluate the agent on three questions. Does selective review improve answers over the existing safeguards? Does model-guided prioritization improve on structural rules at the same review budget? What does each policy cost per passing response? We compare three configurations and trace each revision back to the response it replaced.
+We ask whether selective review improves the final answer, whether a decision model can allocate reviews better than local rules and whether showing the suspected error to the reviewer changes the outcome. We report cost per passing response and trace each revision to the answer it replaced.
 
 \section{Related Work}
 \subsection{From orchestration to individual decisions}
-Moraes et al.~\cite{cbms26} compared LangGraph with a single prompt using GPT-4o-mini and shared SIH-RD guidance. We revisit their errors on the same questions. Divide and Prompt decomposes SQL generation~\cite{divideprompt}. We keep the generator and prompt fixed and vary which executed queries receive a second reading.
+Moraes et al.~\cite{cbms26} compared LangGraph with a single prompt using GPT-4o-mini and shared SIH-RD guidance. We revisit their errors on the same questions. Divide and Prompt decomposes SQL generation~\cite{divideprompt}. We keep the initial generator and prompt fixed and vary selection and feedback during review.
 
 \subsection{Clarification, abstention and verification}
 AmbiQT examines competing SQL interpretations~\cite{ambiqt}. Interactive systems study feedback, ambiguity and missing information~\cite{misp,cosql,practiq}. EHRSQL tests clinical querying and abstention~\cite{ehrsql}. Users can clarify geography but cannot restore missing patient identifiers.
@@ -79,12 +79,12 @@ For \emph{“Quantas internações com diagnóstico principal J189 em Salvador e
 \end{figure}
 
 
-\section{Three-Arm Agent Ablation}
+\section{Agent Ablations}
 \subsection{Questions and references}
 Of 307 existing SQL questions, we retained 301 and reserved six medium questions. We added 99 with alternative calculations to build SIHRD9 v3.1. After observing errors, we clarified two prompts and refined scoring of labels, layouts and warnings in v3.2. We retained all 400 IDs and reference queries. Before inference we reproduced all 29,300 reference rows. Each difficulty level contributes 100 distinct questions. One question occurs verbatim in the prompt. We also examine the other 399 separately.
 
 \subsection{What differs between configurations?}
-We froze the agent at revision \texttt{ce1e13e} and the collection protocol at \texttt{3d11764}. Each arm ran GPT-6 Luna (\model{}, Standard) in fresh sessions with full context, low initial effort and the same safeguards. On December 26, 2026, we used DuckDB 1.5.5 and OpenAI SDK 2.48.0, limiting completions to 8,192 tokens. The planner handled geography. We disabled optional planning, consistency and granularity experiments. Single-turn questions bypassed the dashboard router.
+We froze the agent at revision \texttt{ce1e13e} for both studies. We ran GPT-6 Luna (\model{}, Standard) in fresh sessions with full context, low initial effort and the same safeguards. On December 26, 2026, we used DuckDB 1.5.5 and OpenAI SDK 2.48.0, limiting completions to 8,192 tokens. The planner handled geography. We disabled optional planning, consistency and granularity experiments. Single-turn questions bypassed the dashboard router.
 
 \begin{figure*}[t]
 \centering
@@ -94,12 +94,12 @@ We froze the agent at revision \texttt{ce1e13e} and the collection protocol at \
  task/.style={block,draw=carecolor,fill=carecolor!5},
  pathline/.style={->,>=stealth,thick,black!65}]
 \node[stage] (q) at (0,0) {Portuguese question\\400 IDs $\times$ 3 rounds};
-\node[stage] (g) at (4.35,0) {Generate and validate\\SQL independently};
+\node[stage] (g) at (4.35,0) {Generate and validate\\read-only SQL};
 \node[stage] (a) at (8.7,0) {Execute and produce\\an initial answer};
 \node[stage] (s) at (13.05,0) {Score the SQL result\\and final response};
 \node[task] (b) at (4.35,-1.65) {B. Local violations\\and SQL structure};
-\node[task] (c) at (4.35,-2.95) {C. Same rules plus\\Decisions alerts};
-\node[task] (r) at (8.7,-2.3) {Luna reviews 63 SQLs\\per arm without hints};
+\node[task] (c) at (4.35,-2.95) {C and D. Same rules\\plus Decisions alerts};
+\node[task] (r) at (8.7,-2.3) {Luna reviews 63 SQLs\\per arm. D sees alerts.};
 \node[task] (e) at (13.05,-2.3) {Execute edits or keep\\the original answer};
 \draw[pathline] (q)--(g);
 \draw[pathline] (g)--(a);
@@ -112,7 +112,7 @@ We froze the agent at revision \texttt{ce1e13e} and the collection protocol at \
 \draw[pathline] (r)--(e);
 \draw[pathline] (e)--(s);
 \end{tikzpicture}
-\caption{Agent ablation on SIHRD9 v3.2. A returns its answer directly. In B and C, unselected answers pass through unchanged. Each arm generates 1,200 answers independently. Only C consults Decisions.}
+\caption{Study 1 generated answers independently for A, B and C. Study 2 shared each initial answer across A through D. C and D selected the same queries. Only D showed the suspected error to Luna. Unselected answers passed through unchanged.}
 \label{fig:arms}
 \end{figure*}
 
@@ -122,18 +122,22 @@ We froze the agent at revision \texttt{ce1e13e} and the collection protocol at \
 
 \textit{C. Model-guided selection.} Within the structural group, OpenAI Decisions~\cite{decisions} prioritized possible errors in population, denominator or filter scope. A timeout after two seconds or uncertainty left the priority unchanged. Decisions received the question, SQL and schema notes.
 
-B and C each selected 22, 19 and 22 queries in successive rounds, retaining historical quotas for direct questions. Luna reviewed each selected query once at medium effort without seeing any alert or reference. Changed SQL underwent validation and execution followed by a new answer. Technical failure or unchanged SQL preserved the initial answer. Selection operated on batches, so the quota is a deployment assumption.
+\textit{D. Model-guided selection and feedback.} D used C's selection and passed the alert class and its fixed description to Luna as a fallible hypothesis. For example, a denominator alert asked Luna to check the base of a rate, fraction or mean. We supplied no confidence, reference answer or proposed fix.
+
+Each review policy selected 22, 19 and 22 queries in successive rounds, following historical quotas. Luna reviewed each selected query once at medium effort. Changed SQL underwent validation and execution followed by a new answer. Technical failures or unchanged SQL preserved the original.
+
+\textit{Study 1} (\texttt{3d11764}) ran A, B and C independently. \textit{Study 2} (\texttt{cf34682}) followed inspection of the first study. We generated 1,200 fresh initial answers and froze each before applying A through D. We shared identical reviews and alternated which review ran first for each pair with an alert. Without an alert D used C's neutral review. The 4,800 policy outcomes therefore represent 1,200 initial generations.
 
 \subsection{Outcomes and uncertainty}
-We followed repeated evaluation in text-to-SQL~\cite{blaskovic,cscsql}. Three rounds balance cost and variability. Averaging three independent equal-variance scores reduces conditional generation variance by two thirds~\cite{miller}. We shuffled IDs each round and ran 12 workers. For each ID, we rotated arm order so each arm occupied every position once. We report mean rates and sample standard deviations across rounds.
+We followed repeated evaluation in text-to-SQL~\cite{blaskovic,cscsql}. Three rounds balance cost and variability. Averaging three independent equal-variance scores reduces conditional generation variance by two thirds~\cite{miller}. We shuffled IDs each round and ran 12 workers. Study 1 rotated arm order for each ID. We report mean rates and sample standard deviations across rounds.
 
 SQL agreement requires matching reference values, multiplicities, precision and requested order, allowing extra columns. A full pass also requires the expected action, nonempty text and specified caveats. Failures, refusals and clarification requests count against the agent on these answerable questions.
 
-The primary exploratory contrast is C minus B in full passes. B minus A and C minus A measure each review policy against the baseline. We report percentile intervals from 10,000 paired resamples of questions within difficulty, retaining all nine observations per question. Intervals condition on the realized selections. We separately compare each edited answer with its own initial answer to distinguish the effect of edits from generation variability.
+Study 1 compared C with B. Study 2 compared D with A for the complete intervention and D with C for the effect of feedback. Both studies are exploratory. We formed 95\% percentile intervals from 10,000 paired resamples of IDs within difficulty, retaining all rounds and policies together. Intervals condition on observed selections. We also compared each edited answer with its initial version.
 
 We sum measured service times for each turn, excluding batch queues. We estimate API costs from recorded input, output and cache usage at project rates, including failed calls when metered. These estimates exclude local computation.
 
-\section{Ablation Results}
+\section{Selecting Queries for Review (Study 1)}
 \subsection{Did the agent deliver more correct answers?}
 Across 3,600 runs, all three configurations passed over 98\% of requests (Table~\ref{tab:abc}). C passed four more runs than B. Of these four net passes, one corresponded to a difference in SQL agreement and three to fewer missing warnings about partial coverage in 2025. Every initial pass and failure retained its score after review.
 
@@ -178,7 +182,7 @@ Two other flagged queries matched all reference rows at the required precision w
 A different error involved annual changes in the balance between admissions and discharges. The reviewer separated the two time axes but introduced a malformed SQL identifier. In another case the original query counted every procedure line on eligible admissions. The revision counted only lines for the requested procedure. The two queries returned identical results on this extract.
 
 \begin{table}[t]
-\caption{Service time in seconds and estimated API cost for the ablation. B lacks usage for one synthesis failure. Its known subtotal is USD 0.649.}
+\caption{Service time in seconds and estimated API cost for Study 1. B lacks usage for one synthesis failure. Its known subtotal is USD 0.649.}
 \label{tab:cost}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -196,24 +200,42 @@ C & 7.09 & 5.99 & 16.33 & 0.635 & 0.644\\
 \subsection{What did review cost?}
 A and C completed all turns. In B one synthesis exhausted rate-limit retries after 497 s for the turn. We counted it as a failure and retained its time. No arm refused or asked for clarification. C cost 21.4\% more per run than A at recorded usage (Table~\ref{tab:cost}). Decisions accounted for USD 0.109 of C's USD 0.762. Missing usage precludes a complete economic comparison with B. Concurrent load and caching also affect these measurements.
 
+\section{Showing the Diagnosis to Luna (Study 2)}
+\subsection{Does feedback change the answer?}
+The full intervention (D) lost one pass and gained none against A ($-0.08$ percentage points, paired 95\% interval $[-0.25,0.00]$). Excluding the prompt example left the same loss over 1,197 turns. B preserved all original scores. C and D each passed 1,186/1,200 turns versus 1,187 for A and B. C and D agreed on every pass and failure (Table~\ref{tab:feedback}). With no discordant scores, resampling these questions cannot quantify uncertainty about unseen disagreements.
+
+\begin{table}[t]
+\caption{Study 2 on shared initial answers. Full passes per round of 400 questions and full and SQL rates in \% (mean $\pm$ sample SD across three rounds). Each arm has 1,200 outcomes.}
+\label{tab:feedback}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Policy} & \textbf{R1} & \textbf{R2} & \textbf{R3} & \textbf{Full pass} & \textbf{SQL match}\\
+\midrule
+A. Baseline & 397 & 396 & 394 & $98.92\pm0.38$ & $99.25\pm0.25$\\
+B. Structural & 397 & 396 & 394 & $98.92\pm0.38$ & $99.25\pm0.25$\\
+C. Selection & 396 & 396 & 394 & $98.83\pm0.29$ & $99.17\pm0.14$\\
+D. Plus feedback & 396 & 396 & 394 & $98.83\pm0.29$ & $99.17\pm0.14$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All initial queries executed. Nine results disagreed with the reference. Four additional answers omitted the warning about incomplete 2025 data. B selected 63 passing answers. Of 553 Decisions calls, 39 flagged population and 14 flagged denominators. All 53 alerts reached review alongside ten unflagged queries. Only two of the nine mismatches reached review. Both occurred on the Acre question from Study 1. The other 51 alerts concerned answers that already passed. These selections gave us only two opportunities to observe a correction and 51 opportunities to lose a pass.
+
+\subsection{One warning on three different drafts}
+Decisions flagged the denominator in all three rounds. In rounds two and three, both review conditions retained the incorrect 0.81\%. In round one, both changed the correct 40.68\% to 0.81\%. The feedback-guided edit removed the out-of-state restriction before summing the denominator. The neutral edit counted all discharges by state of residence. A separate count confirmed 395 admissions in Rondônia among 971 outside Acre and 49,054 overall. Thus the label identified a topic to check without distinguishing correct from incorrect drafts.
+
+\subsection{Resource use}
+Median service times for A through D were 5.56, 5.66, 5.67 and 5.66 s. The corresponding 95th percentiles were 13.25, 13.97, 14.57 and 14.57 s. Estimated USD per 1,000 passes were 0.530, 0.547, 0.636 and 0.637. D cost 20.0\% more per turn than A. The additional cost of feedback alone (D versus C) was USD 0.00024 over 1,200 turns. Sharing calls across policies required 161 distinct reviews and cost USD 0.786 for the entire study, including generation, selection and synthesis.
 \section{Earlier Agent Experiments}
-\subsection{Revisiting the 2026 benchmark}
-The 2026 study used 18,671,329 records from Rio Grande do Sul and Maranhão (2008--2023) and 40 questions at each of three difficulty levels. We matched archived execution labels by ID and verified identical questions and reference SQL~\cite{archive}.
+\subsection{From the 2026 study to SIHRD9}
+In the 2026 archive~\cite{archive}, the agent matched 112/120 references and the prompt 108/120. Six wins and two losses gave a two-sided exact McNemar $p=0.289$. Both losses attributed to table selection included the expected tables. One query combined two states and the other excluded survivors. The earlier study used two states and a different generator.
 
-The graph matched 112/120 references versus 108/120 for the prompt (two-sided exact McNemar $p=0.289$). Both agent-only losses attributed to table selection included the expected tables. GT070 combined two states under ambiguous wording. GT084 excluded survivors. Six of eight failures included all reference tables, while 13 of 15 incomplete selections yielded matches. Logs cannot establish what reached generation.
+On SIHRD9 v3.1, correcting a rule that required inpatient death flags for municipal indicators raised passes from 1,157 to 1,169/1,200 (31 gains, 19 losses, paired 95\% interval $[-0.33,2.58]$ points).
 
-In GT079, both predictions followed the requested states (MS and RS). The reference used MA and RS. We retained the published labels.
-
-\subsection{Paired agent comparisons}
-In an earlier v3.1 trial the validator wrongly required the inpatient death flag (\texttt{MORTE}) for municipal infant and traffic deaths. Exempting nonhospital indicators restored 15/15 runs on five known failures and eliminated 28 repairs. The old rule blocked 13 correct queries and twice substituted inpatient deaths.
-
-In alternating order, passes rose from 1,157 to 1,169/1,200 (31 gains, 19 losses, 95\% interval $[-0.33,2.58]$ percentage points from 2,000 paired question resamples). Median latency fell from 6.94 to 6.81 s under variable load and estimated USD per 1,000 runs from 0.543 to 0.522.
-
-\textit{Scoring audit.} On 398 unchanged questions, v3.2 accepted equivalent state codes, labels, layouts and plural warnings, restoring one original and five revised passes. Both agents passed all six fresh trials on two reworded cost and procedure questions (combined totals 1,161 and 1,178 of 1,200). The earlier protocol retains v3.1 because observed errors informed v3.2.
-
-\textit{Paired generators.} GPT-6.1 Terra passed 116/120 pilot runs versus Luna's 108 (17 prior failures, 23 controls). On v3.2, Terra gained ten pilot passes and lost eight elsewhere ($+0.17$ points, paired 95\% interval $[-1.33,1.75]$, Table~\ref{tab:models}). Estimated USD per 1,000 runs were 1.91 and 0.27.
-
-\textit{Local generation.} Qwen3.5 4B~\cite{qwen35} generated SQL, repairs and free text on an M4 Pro (Ollama 0.40.24, NVFP4, one worker, temperature 0.2, thinking off). We kept the agent and scorer fixed. No run invoked Decisions. Of 921 executed queries, 362 mismatched. Qwen confused age in days with length of stay on one question in every round.
+\subsection{Generators and safeguards}
+On v3.2, GPT-6.1 Terra gained ten passes on pilot cases and lost eight elsewhere against Luna (Table~\ref{tab:models}). Qwen3.5 4B~\cite{qwen35} ran separately on an M4 Pro (Ollama 0.40.24, NVFP4, one worker, temperature 0.2, thinking off). Of 921 executed queries, 362 mismatched.
 
 \begin{table}[t]
 \caption{SIHRD9 v3.2 ($n=400$, $K=3$). Mean $\pm$ SD in \% and totals per 1,200 runs. Each Luna intervention has its own paired control. Qwen ran separately.}
@@ -243,11 +265,9 @@ Granularity 2 & $98.17\pm0.88$ & 1,178 & $99.17\pm0.52$ & 1,190\\
 \end{tabular*}
 \end{table}
 
-\textit{Luna interventions.} We alternated order, fixed decision models and resampled paired questions within difficulty 10,000 times. In Flex, Luna specified population, period, geography, measure, numerator, denominator and granularity before SQL in one call. Planning gained 13 passes and lost 19 including three API failures ($-0.50$ percentage points, 95\% interval $[-1.58,0.58]$). Median latency rose from 20.88 to 27.67 s. All three plans for the Acre referral question included local discharges.
+In separate paired trials we alternated order and resampled IDs within difficulty 10,000 times. Explicit planning changed full passes by $-0.50$ points (95\% interval $[-1.58,0.58]$). Selective pre-execution review changed them by $+0.17$ points ($[-0.83,1.25]$). It corrected three results but introduced two Acre denominator errors. Seven timeouts failed. A lost nonfinite control output was rerun. Counting it as a failure gives $+0.25$ points.
 
-In Standard without planning, 670 selective Luna reviews yielded eight documented edits. SQL replay showed three fixes and two new Acre denominator errors. Full passes rose by 0.17 points (18 gains, 16 losses, 95\% interval $[-0.83,1.25]$). Median latency rose from 5.96 to 7.30 s. Seven timeouts failed. Counting a lost nonfinite control result as a failure in place of its rerun gives $+0.25$ points.
-
-\textit{Granularity.} Local rules compared questions with SQL trees for repeated admissions, multiple winners and truncated ranks. Only alerts triggered a Luna repair. In Standard, nine edits from ten alerts corrected four results and lost five by confusing age labels or thresholds with extrema. We then required an explicit extreme and matching sort direction. In fresh paired runs, the sole repair restored a diagnosis rank outside the annual top 20. SQL replay confirmed the fix. Across independent generations, the revised agent matched five more SQL results but omitted five more warnings about partial 2025 coverage. Full passes tied (14 gains, 14 losses, 95\% interval $[-1,1]$ points).
+Local granularity checks initially corrected four results and lost five by misreading age labels or thresholds as extrema. After refinement the sole repair restored a missing diagnosis rank. Full passes tied (14 wins and 14 losses).
 
 \section{Where Else Did Decisions Help?}
 \subsection{Routing dashboard requests}
@@ -288,35 +308,32 @@ Rules caught a filter excluding diabetes subcodes and accepted 667 runs includin
 \subsection{How did review affect answers?}
 Across 1,200 earlier runs and 662 follow-ups, refusal after repeated alerts would have lost 99 passes. Reviewing 1,861 queries without references or forced refusal recovered 21 answers with Luna alone and 19 with Decisions. Each lost four.
 
-With 124 reviews, local selection recovered three answers. Screening 887 queries with Decisions recovered four and screening all recovered six, without losses.
-
-We froze six policies and dual references (\texttt{7693a4d}) for 30 tasks across six populations (120 direct questions, 60 scripted follow-ups). Over three rounds, each policy selected 63 direct and 61 follow-up runs from shared outputs. Both structural policies prioritized violations, then branching, division, windows, filtered aggregates or nested queries. One preferred Decisions alerts within this subset. A fixed hash broke ties. Passing required the scalar, perspective and text. Three nonfinite results failed.
-
-Luna passed 498/540 turns. Structural selection recovered eight errors alone and 16 with Decisions, with no losses ($+1.48$ percentage points, 95\% interval $[0.37,2.59]$ from 10,000 resamples by task within sets). Six extra gains involved diagnoses starting with I or J and two involved ranges of K or N codes. Screening all queries recovered 11. The hybrid policy used 470 calls. Of 26 remaining failures, 25 followed geographic clarification.
-
-\textit{Post hoc changes.} We replayed 540 plans without generation, remote repair or synthesis. Revision one recovered 15 results (\texttt{164f24d}). Revision two preserved all 513 matches and recovered 23 across 19 questions. We removed municipal grouping from 13 state measures, corrected eight diagnosis filters and used both admission and discharge dates in two queries. Three incomplete conditions still needed repair. One misplaced urgency filter went undetected.
+On 180 synthetic questions across 30 tasks (120 direct and 60 scripted follow-ups), we froze six policies and dual references. Each policy selected 124/540 shared outputs for review. Passing required the scalar, perspective and text. Luna passed 498 initially. Structural selection recovered eight errors alone and 16 with Decisions, without losses ($+1.48$ points, 95\% interval $[0.37,2.59]$ from 10,000 resamples by task within sets). Two diagnosis patterns accounted for all eight extra gains. Later rule changes recovered 38 results on the same plans in a local replay without generation or synthesis.
 
 \subsection{Separate verifier study}
 In a related v3.1 experiment we altered one semantic choice in 372 reference queries. Both candidates returned nonempty results of equal width. We tested whether a verifier accepted the reference and identified the induced error. Over three rounds, Jev passed 818/1,116 pairs, Decisions 591 and local rules 264. Labels remain provisional. Two automated reviewers confirmed 283 pairs after glossary revisions. Their agreement cannot replace independent human review.
 
-The earlier protocol (\path{eval/ETAPA_6_2.md}) retains a planned confirmatory comparison of a selected verifier against rules on 180 unseen intent families. It also describes an agent policy that can force refusal after repeated alerts. Neither experiment is the present v3.2 ablation. Human adjudication and preregistration remain pending.
+The earlier protocol (\path{eval/ETAPA_6_2.md}) retains a planned confirmatory comparison of a selected verifier against rules on 180 unseen intent families. It also describes an agent policy that can force refusal after repeated alerts. These planned tests are separate from both v3.2 studies. Human adjudication and preregistration remain pending.
 
 \section{Discussion and Limitations}
-The agent's main bottleneck in the selected cases was converting a warning into a correction. A decision model found mismatches that a structural selector missed, yet the neutral reviewer often reproduced the original reasoning. The review prompt deliberately withheld the alert to isolate prioritization. These data leave open whether targeted feedback or a different reviewer would help.
+The decision model directed attention to some mismatches that structural selection missed. Showing its diagnosis did not improve the outcome in Study 2. Both review conditions introduced the same denominator error on an initially correct draft. Most of the extra cost came from model-guided selection. Supplying the resulting label required little additional expenditure.
 
-The earlier gain on 180 questions involved two diagnosis patterns, shared initial queries and reviews on 23.0\% of turns. The current trial used independent generations, a revised agent and a 5.25\% review budget. It included no scripted follow-ups. These differences prevent attributing the change in findings to any one factor.
+The diagnosis consisted of a category and a fixed description. We did not test explanations tied to specific predicates. Only one distinct question contributed incorrect results among the 53 alerts. These data cannot establish equivalence or rule out useful feedback on other questions.
 
-This is a development study on one database. We reused questions and revised safeguards after inspecting earlier failures. Related questions may reduce effective sample size. Three rounds can miss rare errors. The intervals allow both benefit and harm. Batch priorities depend on the other questions in the round.
+The earlier trial on 180 questions reviewed 23.0\% of turns. Both v3.2 ablations used a revised agent, a 5.25\% review budget and no scripted follow-ups. These differences prevent attributing the change in findings to any one factor.
+
+This is a development study on one database. We reused questions and revised safeguards after inspecting earlier failures. Related questions may reduce effective sample size. Three rounds can miss rare errors. The first study's intervals allow both benefit and harm. Batch priorities depend on the other questions in the round.
 
 One database can produce the same answer for semantically different queries. Automated scoring checks selected warnings but does not adjudicate all text, silent errors or clinical validity. Facility codes also lack relocation histories. The earlier local Qwen comparison used different inference conditions and counted five timeouts as failures.
 
 \subsection{Ethics and reproducibility}
 We recruited no participants. Review used questions, SQL and schema descriptions. Synthesis added aggregates and public catalogs. Further evaluation requires documented ethics review, consent requirements, data terms and permitted inputs. We assume no exemption.
 
-The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), planning (\texttt{f49e92c}), review (\texttt{0817cef}), granularity (\texttt{c7c739b}) and the ablation (\path{eval/ABLACAO_PROTOCOLO.md}). Public files exclude sensitive records.
+The repository\footnote{\url{https://github.com/MaiconKevyn/agent-text-to-sql-sus}} documents the v3.1 agent (\texttt{7aeca24}), baseline (\texttt{12a71fb}), safeguards (\texttt{31c3f9a}), planning (\texttt{f49e92c}), review (\texttt{0817cef}), granularity (\texttt{c7c739b}) and both studies (\path{eval/ABLACAO_PROTOCOLO.md} and \path{eval/DIAGNOSTICO_PROTOCOLO.md}). Public files exclude sensitive records.
 
 \section{Conclusion}
-For this agent and review budget, we retain the baseline for single-turn SQL requests. Decisions brought five mismatches to review, yet none became a passing answer. Evaluating the same draft before and after review prevented us from crediting the intervention for differences already present at generation. Future evaluations should track both the errors selected and the answers actually corrected on unseen questions.
+We retain the baseline for single-turn requests at this review budget. On shared drafts, exposing the suspected error to Luna produced no additional passes over neutral review. Both review conditions replaced one correct denominator and left two incorrect ones intact. Evaluations should track which errors reach review and whether a revision improves the delivered answer.
+
 \section*{Acknowledgment}
 OpenAI ChatGPT (Codex) assisted with software development, synthetic scenario design, SQL pair construction and provisional labeling, automated review and model comparisons, reanalysis of saved outputs, protocol design, drafting all sections and preparing figures and tables. Author review and approval are pending.
 

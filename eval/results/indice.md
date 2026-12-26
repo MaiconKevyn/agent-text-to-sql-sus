@@ -1,5 +1,7 @@
 # Execuções da avaliação
 
+Na [ablação com diagnóstico do Decisions](../DIAGNOSTICO_LUNA.md), quatro políticas compartilharam 1.200 respostas iniciais novas (400 perguntas × 3 rodadas). O agente original e a seleção estrutural passaram em 1.187 turnos. Com a seleção do Decisions, o Luna passou em 1.186 com ou sem o parecer. As duas revisões perderam o mesmo acerto e não corrigiram os dois erros selecionados, ambos da mesma pergunta. Mantivemos o chat inalterado.
+
 **26/12/2026** · [Ablação do agente Luna na v3.2](../ABLACAO_LUNA.md). Três variantes, 400 perguntas e três rodadas por variante. Decisions encaminhou cinco divergências para revisão e nenhuma das 126 revisões em B e C mudou a nota final.
 
 Compare apenas medições do mesmo conjunto, versão, base e recorte.

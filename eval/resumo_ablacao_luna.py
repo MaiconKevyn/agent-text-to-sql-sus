@@ -74,8 +74,8 @@ def audit_selection(records, rows):
         row["local_on_c"] = picks.get(key, "") if row["arm"] == "C" else ""
 
 
-def summarize(rows):
-    for arm in ARMS:
+def summarize(rows, arms=ARMS):
+    for arm in arms:
         group = [r for r in rows if r["arm"] == arm]
         for level in ("all", *ev.LEVELS):
             sample = [r for r in group if level == "all" or r["difficulty"] == level]
@@ -99,8 +99,8 @@ def summarize(rows):
                 }
 
 
-def resources(rows):
-    for arm in ARMS:
+def resources(rows, arms=ARMS):
+    for arm in arms:
         group = [r for r in rows if r["arm"] == arm]
         elapsed = [r["seconds"] for r in group]
         cost = sum(r["known_usd"] for r in group)
@@ -137,16 +137,16 @@ def resources(rows):
         }
 
 
-def intervals(rows, reps=10000):
+def intervals(rows, reps=10000, *, arms=ARMS, pairs=("CB", "BA", "CA")):
     lookup = {(r["id"], r["round"], r["arm"]): r for r in rows}
     levels = [
         sorted({r["id"] for r in rows if r["difficulty"] == level})
         for level in ev.LEVELS
     ]
-    size = len(lookup) // 3
+    size = len(lookup) // len(arms)
     if size != 3 * sum(map(len, levels)) or len(lookup) != len(rows):
         raise ValueError("Desenho incompleto ou duplicado")
-    for new, old in ("CB", "BA", "CA"):
+    for new, old in pairs:
         for metric in ("full", "sql"):
 
             def diff(i, j, new=new, old=old, metric=metric):
@@ -202,16 +202,18 @@ def main(out):
 
 
 def reports(rows, cfg):
-    yield "acertos.csv", list(summarize(rows))
-    yield "recursos.csv", list(resources(rows))
-    yield "intervalos.csv", list(intervals(rows))
+    arms = cfg["arms"]
+    opts = {"arms": arms, "pairs": cfg.get("pairs", ("CB", "BA", "CA"))}
+    yield "acertos.csv", list(summarize(rows, arms))
+    yield "recursos.csv", list(resources(rows, arms))
+    yield "intervalos.csv", list(intervals(rows, **opts))
     yield (
         "sem_exemplo.csv",
-        list(intervals([r for r in rows if r["id"] not in cfg["overlap"]])),
+        list(intervals([r for r in rows if r["id"] not in cfg["overlap"]], **opts)),
     )
 
 
-def verify(out):
+def public_rows(out):
     """Confere as tabelas publicadas usando só CSV e manifesto."""
     with (out / "turnos.csv").open() as f:
         rows = list(csv.DictReader(f))
@@ -231,9 +233,21 @@ def verify(out):
             row[k] = int(row[k])
         for k in ("known_usd", "seconds"):
             row[k] = float(row[k])
-    if len(rows) != 3600 or len({r["id"] for r in rows}) != 400:
+    return rows
+
+
+def verify(out, *, arms=ARMS, audit=None):
+    rows = public_rows(out)
+    cfg = read(out / "config.json")
+    if (
+        list(arms) != cfg["arms"]
+        or len(rows) != len(arms) * 1200
+        or len({r["id"] for r in rows}) != 400
+    ):
         raise ValueError("Denominadores divergentes")
-    for name, summary in reports(rows, read(out / "config.json")):
+    if audit:
+        audit(rows)
+    for name, summary in reports(rows, cfg):
         with (out / name).open() as f:
             if list(csv.DictReader(f)) != [
                 {k: str(v) if v is not None else "" for k, v in row.items()}

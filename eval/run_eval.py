@@ -136,6 +136,8 @@ def evaluate(agent, case, gold, examples):
         rec["initial_plan"] = out.initial_plan
     if out.semantic_review:
         rec["semantic_review"] = out.semantic_review
+    if out.granularity_issue:
+        rec["granularity_issue"] = out.granularity_issue
     if out.sql_before_review:
         rec["sql_before_review"] = out.sql_before_review
     if out.result is not None:
@@ -337,6 +339,7 @@ def main():
         answer_model=settings.answer_model,
         semantic_planning=settings.semantic_planning,
         semantic_check=settings.semantic_check,
+        granularity_check=settings.granularity_check,
         workers=args.workers,
         benchmark=benchmark,
         hashes=hashes,

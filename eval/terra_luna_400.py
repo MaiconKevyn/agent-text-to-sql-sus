@@ -25,6 +25,7 @@ RETRIES = ContextVar("retries")
 SEEDS = [6201, 6202, 6203]
 PLAN_ARMS = ("baseline", "plano")
 CHECK_ARMS = ("baseline", "consistencia")
+GRAIN_ARMS = ("baseline", "granularidade")
 
 
 def flex_price(model, tier, *usage):
@@ -160,12 +161,19 @@ def account(totals, rec):
 
 
 def run(
-    db, output, *, prevalidated=False, planning=False, checking=False, resume=False
+    db,
+    output,
+    *,
+    prevalidated=False,
+    planning=False,
+    checking=False,
+    grain=False,
+    resume=False,
 ):
-    if planning and checking:
+    if sum((planning, checking, grain)) > 1:
         raise ValueError("Escolha somente uma intervenção")
-    experiment = planning or checking
-    tier = "default" if checking else "flex"
+    experiment = planning or checking or grain
+    tier = "default" if checking or grain else "flex"
     hashes = sources()
     cases, gold, population = validate(
         db, yaml.safe_load(ev.BENCHMARK.read_text()), prevalidated=prevalidated
@@ -180,7 +188,9 @@ def run(
         LUNA,
     ) or hashes != sources():
         raise ValueError("Fontes ou configuração divergentes")
-    arms = CHECK_ARMS if checking else PLAN_ARMS if planning else (LUNA, TERRA)
+    arms = (LUNA, TERRA)
+    if experiment:
+        arms = GRAIN_ARMS if grain else CHECK_ARMS if checking else PLAN_ARMS
     config = {
         "commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
@@ -219,6 +229,7 @@ def run(
             db=db,
             semantic_planning=(arm == "plano"),
             semantic_check=(arm == "consistencia"),
+            granularity_check=(arm == "granularidade"),
         )
         for arm in arms
     }
@@ -289,7 +300,9 @@ def run(
     plan = list(schedule(cases, arms))
     with (
         patch.object(llm, "client", return_value=client),
-        patch.object(telemetry, "cost", telemetry.cost if checking else flex_price),
+        patch.object(
+            telemetry, "cost", telemetry.cost if tier == "default" else flex_price
+        ),
         patch.object(telemetry, "measured_create", call),
         ThreadPoolExecutor(WORKERS) as pool,
     ):
@@ -302,6 +315,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executar", type=Path, metavar="DIRETORIO_NOVO")
     intervention = parser.add_mutually_exclusive_group()
+    intervention.add_argument(
+        "--granularidade",
+        action="store_true",
+        help="Comparar Luna com e sem regras de granularidade em Standard",
+    )
     intervention.add_argument(
         "--consistencia",
         action="store_true",
@@ -319,7 +337,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     if args.retomar and not (
-        (args.planejamento or args.consistencia) and args.executar
+        (args.planejamento or args.consistencia or args.granularidade) and args.executar
     ):
         parser.error("--retomar requer uma intervenção e --executar")
     database = ev.Database()
@@ -329,6 +347,7 @@ if __name__ == "__main__":
             args.executar,
             planning=args.planejamento,
             checking=args.consistencia,
+            grain=args.granularidade,
             resume=args.retomar,
         )
     finally:

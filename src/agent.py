@@ -16,7 +16,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
-from . import consistency
+from . import consistency, granularity
 from .config import settings
 from .db import Database, QueryResult, linhas_json, validate_sql
 from .filters import check_filters
@@ -203,6 +203,7 @@ class AgentResult:
     # Descreve a proposta inicial. Reparos podem mudar o SQL executado.
     initial_plan: dict | None = None
     semantic_review: str = ""
+    granularity_issue: str = ""
     sql_before_review: str = ""
 
 
@@ -433,10 +434,12 @@ class TextToSQLAgent:
         geography: str = "current",
         semantic_planning: bool = settings.semantic_planning,
         semantic_check: bool = settings.semantic_check,
+        granularity_check: bool = settings.granularity_check,
     ):
         self.geography = geography
         self.semantic_planning = semantic_planning
         self.semantic_check = semantic_check
+        self.granularity_check = granularity_check
         self.db = db or Database()
         self._system = SQL_SYSTEM_PROMPT.format(
             schema=build_schema_prompt(), capabilities=capability_notes()
@@ -523,11 +526,13 @@ class TextToSQLAgent:
     def repair_sql(
         self, question: str, bad_sql: str, error: str, hints: str = "",
         history: list[Turn] | None = None, contexto_tema: str = "",
+        *, structural: bool = False,
     ) -> dict:
+        label = "Conflito de granularidade" if structural else "Erro do DuckDB"
         user = (
             f"Pergunta: {question}\n\n"
             f"Esta query falhou:\n```sql\n{bad_sql}\n```\n\n"
-            f"Erro do DuckDB:\n{error}\n\n"
+            f"{label}:\n{error}\n\n"
             "Corrija a query. Verifique nomes de coluna e tabela contra o schema "
             "acima e reconfira as REGRAS CRÍTICAS."
         )
@@ -574,23 +579,41 @@ class TextToSQLAgent:
 
         def reviewed_result(sql: str) -> QueryResult | None:
             """Uma revisão opcional. O SQL de entrada já passou pelas validações."""
-            if not self.semantic_check or out.semantic_review:
+            if out.semantic_review or not (self.semantic_check or self.granularity_check):
                 return None
             if out.attempts > settings.max_repair_attempts:
                 out.semantic_review = "sem_orcamento"
                 return None
             try:
-                if not consistency.needs_review(base, sql):
+                if self.granularity_check:
+                    out.granularity_issue = granularity.detect(base, sql) or ""
+                if out.granularity_issue:
+                    out.semantic_review = out.granularity_issue
+                    out.sql_before_review = sql
+                    out.attempts += 1
+                    fix = self.repair_sql(
+                        question, sql, granularity.ISSUES[out.granularity_issue],
+                        hints, history, contexto_tema, structural=True,
+                    )
+                    candidate = fix.get("sql")
+                    if not candidate or not fix.get("answerable", True) or fix.get("esclarecer_geografia"):
+                        out.semantic_review = "sem_correcao"
+                        return None
+                elif self.semantic_check and consistency.needs_review(base, sql):
+                    out.semantic_review, candidate = consistency.review(
+                        self._system, question, sql, self._render_history(history)
+                    )
+                    if not candidate:
+                        return None
+                    out.sql_before_review = sql
+                    out.attempts += 1
+                else:
                     out.semantic_review = "dispensada"
                     return None
-                out.semantic_review, candidate = consistency.review(
-                    self._system, question, sql, self._render_history(history)
-                )
-                if not candidate:
-                    return None
-                out.sql_before_review = sql
-                out.attempts += 1
                 revised = validated(_clean_sql(candidate))
+                if out.granularity_issue and granularity.detect(base, revised):
+                    out.semantic_review = "conflito_persistente"
+                    return None
                 if revised == sql:
                     out.semantic_review = "identica"
                     return None

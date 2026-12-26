@@ -20,6 +20,7 @@ class Settings:
     # Modelo para redigir a resposta final — tarefa mais leve.
     answer_model: str = os.getenv("ANSWER_MODEL", "gpt-6-luna")
     semantic_planning: bool = os.getenv("SQL_SEMANTIC_PLAN", "0") == "1"
+    granularity_check: bool = os.getenv("SQL_GRANULARITY_CHECK", "0") == "1"
     semantic_check: bool = os.getenv("SQL_SEMANTIC_CHECK", "0") == "1"
 
     # Só o roteador de pedidos em linguagem natural dos painéis.

@@ -1,5 +1,7 @@
 # Execuções da avaliação
 
+**26/12/2026** · [Ablação do agente Luna na v3.2](../ABLACAO_LUNA.md). Três variantes, 400 perguntas e três rodadas por variante. Decisions encaminhou cinco divergências para revisão e nenhuma das 126 revisões em B e C mudou a nota final.
+
 Compare apenas medições do mesmo conjunto, versão, base e recorte.
 A série histórica anterior à SIHRD9 usa outro esquema, outro critério e outras referências.
 A coluna de execução considera apenas casos com SQL. A coluna geral inclui as exigências de texto.

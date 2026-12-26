@@ -1,5 +1,7 @@
 # Avaliação do SIHRD9
 
+**26/12/2026** · [Ablação do agente Luna na v3.2](ABLACAO_LUNA.md). Três variantes, 400 perguntas e três rodadas por variante. Decisions encaminhou cinco divergências para revisão e nenhuma das 126 revisões em B e C mudou a nota final.
+
 Para consultar a cobertura da base e as limitações conhecidas dos gabaritos, veja o [perfil do SIHRD9](auditoria/PERFIL.md) e a [auditoria das 338 perguntas](auditoria/README.md).
 
 Execute os comandos na raiz do repositório, após [configurar o projeto](../README.md#começar-em-5-minutos). O caminho mais curto para verificar uma alteração é rodar os testes locais e validar os gabaritos no banco. A validação não chama o modelo.

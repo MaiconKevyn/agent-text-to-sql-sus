@@ -1,5 +1,7 @@
 # CBMS 2027 · Em quais decisões o agente melhora?
 
+**26/12/2026** · [Ablação do agente Luna na v3.2](ABLACAO_LUNA.md). Três variantes, 400 perguntas e três rodadas por variante. Decisions encaminhou cinco divergências para revisão e nenhuma das 126 revisões em B e C mudou a nota final.
+
 **Objetivo geral.** Melhorar o agente submetido ao CBMS 2026 para responder em português sobre o SIH/SUS, preservando a população, o período e a granularidade pedidos. Identificar em que etapa consultar um modelo de decisão reduz erros relevantes, espera ou custo por resposta correta, preservando o recorte solicitado e evitando interrupções indevidas.
 
 **Pergunta de pesquisa.** Com o mesmo gerador, banco e proteções, o que o usuário ganha quando uma decisão específica passa do fluxo atual ou de uma regra local para uma política que também consulta um modelo?

@@ -72,6 +72,22 @@ class TestGranularidade(TestCase):
         self.assertIsNone(detect("Quais hospitais têm mais altas?", s))
         self.assertIsNone(detect(q, "SELECT 'GROUP BY x ORDER BY y'"))
 
+    def test_limite_numerico_e_rotulo_nao_sao_extremos(self):
+        sql = "SELECT x, avg(v) AS valor FROM t GROUP BY x ORDER BY valor DESC"
+        for question in (
+            "Qual a média por sexo com valor maior que zero?",
+            "Qual o custo por faixa? Use a menor (até 17) e a adulta.",
+            "Qual o total por unidade com a maior de 18 anos?",
+            "Qual unidade tem a menor média?",
+            "Qual o total por ano? Liste a maior taxa também.",
+            "Qual o maior que zero por categoria?",
+        ):
+            self.assertIsNone(detect(question, sql))
+        self.assertEqual(
+            detect("Qual unidade tem a menor média?", sql.replace("DESC", "ASC")),
+            "grupo_unico",
+        )
+
     def setUp(self):
         self.db = Mock()
         self.db.run.side_effect = lambda sql: QueryResult(["n"], [(2,)], 0.01, sql=sql)

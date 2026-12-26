@@ -101,19 +101,25 @@ def _multiplied(root, text):
 
 
 def _single_group(root, text):
-    if not re.search(r"\bqual (?:o |a )?\w+", text) or not re.search(
-        r"\b(?:maior|menor|mais frequente)\b", text
-    ):
-        return False
-    if re.search(
+    # Um extremo precisa pertencer à pergunta principal e ser compatível
+    # com a ordenação. "Maior que zero" e rótulos de faixa não são rankings.
+    question = re.split(r"[?.!;]", text, maxsplit=1)[0]
+    match = re.search(
+        r"\bqual\b.*?\b(?:o|a) (maior|menor|mais frequente)\b"
+        r"(?!\s*(?:que\b|do que\b|de\b|[0-9(]))",
+        question,
+    )
+    if not match or re.search(
         r"\b(?:empates?|empatad\w*|todos|todas|cada|respectiv\w*|por ano|por mes)\b",
         text,
     ):
         return False
     modifiers = {m["type"]: m for m in root["modifiers"]}
-    if "ORDER_MODIFIER" not in modifiers or root.get("qualify"):
+    order = modifiers.get("ORDER_MODIFIER", {}).get("orders")
+    if not order or root.get("qualify"):
         return False
-    if any(m.startswith("LIMIT") for m in modifiers):
+    direction = "ASCENDING" if match[1] == "menor" else "DESCENDING"
+    if order[0]["type"] != direction:
         return False
     return any(n.get("group_expressions") for n in _nodes(root)) and not any(
         n.get("class") == "WINDOW" or n.get("type") == "LIMIT_MODIFIER"

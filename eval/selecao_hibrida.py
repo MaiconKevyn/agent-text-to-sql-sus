@@ -94,7 +94,7 @@ def decide(mode, rule, risk, verdict):
     return "uncovered" if uncertain else "other"
 
 
-def plan(mode, signals, positive):
+def plan(mode, signals, positive, *, quotas=QUOTAS):
     if mode not in MODES:
         raise ValueError(mode)
     calls = set()
@@ -109,7 +109,7 @@ def plan(mode, signals, positive):
     for k, (rule, risk) in signals.items():
         level = decide(mode, rule, risk, lambda k=k: consult(k))
         tiers[k[0], int(k[2]), level].append(k)
-    for group, limits in QUOTAS.items():
+    for group, limits in quotas.items():
         for n, limit in enumerate(limits, 1):
             left = limit
             for level in ("direct", "alert", "risk", "uncovered", "other"):
